@@ -1,26 +1,112 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #fdfdfe;
+  --panel: #fefeff;
+  --panel-alt: #f5f8fe;
+  --ink: #0032a0;
+  --ink-strong: #00238a;
+  --ink-soft: #546588;
+  --ink-muted: #7d96c6;
+  --line: #6f94c9;
+  --line-mid: #c8d6ec;
+  --line-soft: #e3e9f3;
+  --active: #1f5fe0;
+  --blue: #0a78f5;
+  --green: #00a86b;
+  --amber: #e19b00;
+  --red: #dc2626;
+  --violet: #7656e0;
+  --grey: #64748b;
+  --grid-dot: rgba(11, 58, 168, 0.08);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #080d1a;
+  --panel: #0c1324;
+  --panel-alt: #101930;
+  --ink: #b9cdf7;
+  --ink-strong: #e4edff;
+  --ink-soft: #8aa2d1;
+  --ink-muted: #5d74a6;
+  --line: #344d82;
+  --line-mid: #233458;
+  --line-soft: #17233d;
+  --active: #4c86ff;
+  --blue: #3b93ff;
+  --green: #12cc82;
+  --amber: #f5b30a;
+  --red: #f87171;
+  --violet: #9a80f0;
+  --grey: #94a3b8;
+  --grid-dot: rgba(111, 151, 245, 0.08);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  -webkit-font-smoothing: antialiased;
+}
+
+.blueprint-grid {
+  background-color: var(--panel);
+  background-image:
+    linear-gradient(to right, var(--grid-dot) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-dot) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+@keyframes stepSpin {
+  to {
+    transform: rotate(360deg);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@keyframes laneFlow {
+  to {
+    stroke-dashoffset: -14;
+  }
+}
+
+@keyframes pulseRing {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.75;
+  }
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+.animate-step-spin {
+  animation: stepSpin 1.1s linear infinite;
+}
+
+.animate-lane-flow {
+  animation: laneFlow 1.4s linear infinite;
+}
+
+.animate-pulse-ring {
+  animation: pulseRing 1.4s var(--ease-out) infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-step-spin,
+  .animate-lane-flow,
+  .animate-pulse-ring {
+    animation: none !important;
+  }
 }

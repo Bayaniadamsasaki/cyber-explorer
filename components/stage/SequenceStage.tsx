@@ -1,0 +1,152 @@
+"use client";
+
+import { TOPOLOGY_NODES } from "@/data/topology/nodes";
+import type { ColorTone } from "@/types/inspector";
+import type { ScenarioBranch, TrafficEvent } from "@/types/scenario";
+
+interface SequenceStageProps {
+  branch: ScenarioBranch;
+  visibleEvents: TrafficEvent[];
+  inspectedEventId: string | null;
+  onInspectEvent: (eventId: string) => void;
+}
+
+const TONE_COLOR: Record<ColorTone, string> = {
+  blue: "var(--blue)",
+  green: "var(--green)",
+  amber: "var(--amber)",
+  red: "var(--red)",
+  violet: "var(--violet)",
+  grey: "var(--grey)",
+};
+
+export function SequenceStage({
+  branch,
+  visibleEvents,
+  inspectedEventId,
+  onInspectEvent,
+}: SequenceStageProps) {
+  const colWidth = 100 / Math.max(branch.nodes.length, 1);
+
+  return (
+    <div className="blueprint-grid h-full w-full overflow-auto px-5 pb-10 pt-14">
+      <div className="min-w-[640px]">
+        {/* Actor Column Headers */}
+        <div
+          className="grid border-b border-[var(--line-mid)] pb-3 text-center"
+          style={{
+            gridTemplateColumns: `repeat(${branch.nodes.length}, minmax(0, 1fr))`,
+          }}
+        >
+          {branch.nodes.map((nodeId) => {
+            const meta = TOPOLOGY_NODES[nodeId];
+            const override = branch.nodeLabels?.[nodeId];
+            return (
+              <div key={nodeId} className="px-2">
+                <div className="text-xs font-extrabold text-[var(--ink-strong)]">
+                  {override?.name ?? meta.defaultLabel}
+                </div>
+                <div className="text-[11px] text-[var(--ink-soft)]">
+                  {override?.address ?? meta.defaultAddress}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Lifelines & Message Arrows */}
+        <div className="relative mt-2 space-y-2 py-2">
+          {/* Vertical dashed lifelines */}
+          <div className="pointer-events-none absolute inset-0 flex">
+            {branch.nodes.map((nodeId) => (
+              <div
+                key={nodeId}
+                className="flex-1 flex justify-center"
+              >
+                <div className="h-full border-l border-dashed border-[var(--line-mid)]" />
+              </div>
+            ))}
+          </div>
+
+          {branch.events.map((ev, idx) => {
+            const isVisible = idx < visibleEvents.length;
+            const prevStep = idx > 0 ? branch.events[idx - 1].stepIndex : -1;
+            const showStepBand = ev.stepIndex !== prevStep;
+            const stepMeta = branch.steps[ev.stepIndex];
+
+            const fromCol = branch.nodes.indexOf(ev.from);
+            const toCol = branch.nodes.indexOf(ev.to);
+            const leftCol = Math.min(fromCol, toCol);
+            const rightCol = Math.max(fromCol, toCol);
+            const goingRight = toCol >= fromCol;
+
+            const leftPct = (leftCol + 0.5) * colWidth;
+            const spanPct = Math.max((rightCol - leftCol) * colWidth, 6);
+            const color = TONE_COLOR[ev.tone];
+            const isInspected = inspectedEventId === ev.id;
+
+            return (
+              <div key={ev.id} className="relative z-10">
+                {showStepBand && stepMeta && (
+                  <div className="my-2 flex items-center gap-2 border-y border-[var(--line-soft)] bg-[color-mix(in_srgb,var(--panel)_85%,transparent)] px-2 py-1 text-[10px] font-extrabold tracking-widest text-[var(--ink-muted)] uppercase">
+                    <span>
+                      STEP {stepMeta.index + 1} · {stepMeta.title}
+                    </span>
+                  </div>
+                )}
+
+                <button
+                  type="button"
+                  disabled={!isVisible || !ev.inspector}
+                  onClick={() => ev.inspector && onInspectEvent(ev.id)}
+                  className={`relative block w-full py-2 text-left transition-opacity ${
+                    isVisible ? "opacity-100" : "opacity-25"
+                  } ${ev.inspector && isVisible ? "cursor-pointer hover:bg-[color-mix(in_srgb,var(--active)_8%,transparent)]" : "cursor-default"} ${
+                    isInspected ? "bg-[color-mix(in_srgb,var(--active)_14%,transparent)]" : ""
+                  }`}
+                >
+                  <div
+                    className="relative flex flex-col items-center"
+                    style={{
+                      marginLeft: `${leftPct}%`,
+                      width: `${spanPct}%`,
+                    }}
+                  >
+                    <span
+                      className="mb-1 rounded-[2px] border bg-[var(--panel)] px-2 py-0.5 text-[10px] font-bold text-[var(--ink-strong)]"
+                      style={{ borderColor: color }}
+                    >
+                      #{ev.row.no} {ev.packetLabel}
+                    </span>
+                    <div className="relative flex w-full items-center">
+                      {!goingRight && (
+                        <span
+                          className="text-xs font-bold leading-none"
+                          style={{ color }}
+                        >
+                          ◀
+                        </span>
+                      )}
+                      <div
+                        className="h-[2px] flex-1"
+                        style={{ backgroundColor: color }}
+                      />
+                      {goingRight && (
+                        <span
+                          className="text-xs font-bold leading-none"
+                          style={{ color }}
+                        >
+                          ▶
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
