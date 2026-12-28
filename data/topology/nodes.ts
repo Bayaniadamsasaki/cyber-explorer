@@ -9,31 +9,30 @@ export const KILL_CHAIN_PHASES: ReadonlyArray<{
   short: string;
   name: string;
 }> = [
-  { phase: 1, short: "REC", name: "Reconnaissance" },
-  { phase: 2, short: "WPN", name: "Weaponization" },
-  { phase: 3, short: "INI", name: "Initial Access" },
-  { phase: 4, short: "EXE", name: "Execution" },
-  { phase: 5, short: "PRI", name: "Privilege Escalation" },
-  { phase: 6, short: "LAT", name: "Lateral / C2" },
-  { phase: 7, short: "EXF", name: "Exfiltration & Impact" },
+  { phase: 1, short: "INT", name: "Pengintaian" },
+  { phase: 2, short: "SNJ", name: "Persenjataan" },
+  { phase: 3, short: "AKS", name: "Akses Awal" },
+  { phase: 4, short: "EKS", name: "Eksekusi" },
+  { phase: 5, short: "PRV", name: "Eskalasi Hak" },
+  { phase: 6, short: "LAT", name: "Gerak Lateral / C2" },
+  { phase: 7, short: "DMP", name: "Eksfiltrasi & Dampak" },
 ];
 
 export const CATEGORY_LABELS: Record<SecurityCategory, string> = {
   web: "WEB / APPSEC",
-  network: "NETWORK",
+  network: "JARINGAN",
   auth: "AUTH & IAM",
   cloud: "CLOUD / INFRA",
-  defense: "DEFENSE",
+  defense: "PERTAHANAN",
 };
 
 /**
- * Shared isometric layout coordinates inside the 1200x720 SVG stage.
- * Nodes sit along clean isometric diagonals so packet pulses align naturally.
+ * Koordinat layout isometrik bersama pada kanvas SVG 1200x720.
  */
 export const TOPOLOGY_NODES: Record<TopologyNodeId, TopologyNodeMeta> = {
   attacker: {
     id: "attacker",
-    defaultLabel: "Attacker",
+    defaultLabel: "Penyerang",
     defaultAddress: "198.51.100.44",
     position: { x: 185, y: 470 },
     bounds: { width: 170, height: 150 },
@@ -41,7 +40,7 @@ export const TOPOLOGY_NODES: Record<TopologyNodeId, TopologyNodeMeta> = {
   },
   "victim-browser": {
     id: "victim-browser",
-    defaultLabel: "Victim Browser",
+    defaultLabel: "Browser Korban",
     defaultAddress: "192.0.2.15",
     position: { x: 185, y: 245 },
     bounds: { width: 170, height: 145 },
@@ -49,7 +48,7 @@ export const TOPOLOGY_NODES: Record<TopologyNodeId, TopologyNodeMeta> = {
   },
   router: {
     id: "router",
-    defaultLabel: "Edge Router",
+    defaultLabel: "Router Tepi",
     defaultAddress: "192.0.2.1",
     position: { x: 405, y: 420 },
     bounds: { width: 150, height: 135 },
@@ -58,7 +57,7 @@ export const TOPOLOGY_NODES: Record<TopologyNodeId, TopologyNodeMeta> = {
   internet: {
     id: "internet",
     defaultLabel: "Internet",
-    defaultAddress: "Public Transit",
+    defaultAddress: "Jalur Publik",
     position: { x: 515, y: 575 },
     bounds: { width: 180, height: 135 },
     iconKind: "internet",
@@ -73,7 +72,7 @@ export const TOPOLOGY_NODES: Record<TopologyNodeId, TopologyNodeMeta> = {
   },
   "web-server": {
     id: "web-server",
-    defaultLabel: "Web App",
+    defaultLabel: "Aplikasi Web",
     defaultAddress: "203.0.113.10",
     position: { x: 765, y: 215 },
     bounds: { width: 165, height: 160 },
@@ -81,7 +80,7 @@ export const TOPOLOGY_NODES: Record<TopologyNodeId, TopologyNodeMeta> = {
   },
   "app-server": {
     id: "app-server",
-    defaultLabel: "Internal API",
+    defaultLabel: "API Internal",
     defaultAddress: "10.0.10.20",
     position: { x: 965, y: 315 },
     bounds: { width: 160, height: 150 },
@@ -89,7 +88,7 @@ export const TOPOLOGY_NODES: Record<TopologyNodeId, TopologyNodeMeta> = {
   },
   database: {
     id: "database",
-    defaultLabel: "Database",
+    defaultLabel: "Basis Data",
     defaultAddress: "10.0.20.30",
     position: { x: 1010, y: 505 },
     bounds: { width: 155, height: 150 },
@@ -105,7 +104,7 @@ export const TOPOLOGY_NODES: Record<TopologyNodeId, TopologyNodeMeta> = {
   },
   dns: {
     id: "dns",
-    defaultLabel: "DNS Resolver",
+    defaultLabel: "Resolver DNS",
     defaultAddress: "198.51.100.53",
     position: { x: 585, y: 135 },
     bounds: { width: 150, height: 140 },
@@ -129,7 +128,7 @@ export const TOPOLOGY_NODES: Record<TopologyNodeId, TopologyNodeMeta> = {
   },
   "c2-server": {
     id: "c2-server",
-    defaultLabel: "C2 Listener",
+    defaultLabel: "Server C2",
     defaultAddress: "198.51.100.99",
     position: { x: 350, y: 135 },
     bounds: { width: 160, height: 140 },

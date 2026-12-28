@@ -90,7 +90,7 @@ export function SequenceStage({
                 {showStepBand && stepMeta && (
                   <div className="my-2 flex items-center gap-2 border-y border-[var(--line-soft)] bg-[color-mix(in_srgb,var(--panel)_85%,transparent)] px-2 py-1 text-[10px] font-extrabold tracking-widest text-[var(--ink-muted)] uppercase">
                     <span>
-                      STEP {stepMeta.index + 1} · {stepMeta.title}
+                      LANGKAH {stepMeta.index + 1} · {stepMeta.title}
                     </span>
                   </div>
                 )}

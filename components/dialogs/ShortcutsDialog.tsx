@@ -7,27 +7,27 @@ interface ShortcutsDialogProps {
 
 const GROUPS = [
   {
-    title: "PLAYBACK",
+    title: "PEMUTARAN",
     items: [
-      { keys: ["Space"], desc: "Play or pause" },
-      { keys: ["→"], desc: "Next step" },
-      { keys: ["←"], desc: "Previous step" },
-      { keys: ["S"], desc: "One event at a time" },
-      { keys: ["1–9"], desc: "Jump to step 1..9" },
-      { keys: ["[", "]"], desc: "Slower / faster" },
-      { keys: ["Esc"], desc: "Close inspector or reset" },
+      { keys: ["Spasi"], desc: "Mulai atau jeda" },
+      { keys: ["→"], desc: "Langkah berikutnya" },
+      { keys: ["←"], desc: "Langkah sebelumnya" },
+      { keys: ["S"], desc: "Maju satu event" },
+      { keys: ["1–9"], desc: "Lompat ke langkah 1..9" },
+      { keys: ["[", "]"], desc: "Perlambat / percepat" },
+      { keys: ["Esc"], desc: "Tutup inspektor atau reset" },
     ],
   },
   {
-    title: "VIEW & MODES",
+    title: "TAMPILAN & MODE",
     items: [
-      { keys: ["M"], desc: "Toggle Attack / Defend mode" },
-      { keys: ["V"], desc: "Network or Sequence view" },
-      { keys: ["D"], desc: "Diagram-only mode" },
-      { keys: ["L"], desc: "Show / hide scenario list" },
-      { keys: ["T"], desc: "Light or dark theme" },
-      { keys: ["Ctrl K", "/"], desc: "Search scenarios" },
-      { keys: ["N", "P"], desc: "Next / previous scenario" },
+      { keys: ["M"], desc: "Ganti mode Serangan / Pertahanan" },
+      { keys: ["V"], desc: "Tampilan Jaringan atau Urutan" },
+      { keys: ["D"], desc: "Mode diagram saja" },
+      { keys: ["L"], desc: "Tampilkan / sembunyikan sidebar" },
+      { keys: ["T"], desc: "Tema terang atau gelap" },
+      { keys: ["Ctrl K", "/"], desc: "Cari skenario" },
+      { keys: ["N", "P"], desc: "Skenario berikutnya / sebelumnya" },
     ],
   },
 ];
@@ -41,7 +41,7 @@ export function ShortcutsDialog({ open, onClose }: ShortcutsDialogProps) {
       onClick={onClose}
       role="dialog"
       aria-modal="true"
-      aria-label="Keyboard shortcuts"
+      aria-label="Pintasan keyboard"
     >
       <div
         className="w-full max-w-2xl border border-[var(--line)] bg-[var(--panel)] shadow-2xl"
@@ -49,7 +49,7 @@ export function ShortcutsDialog({ open, onClose }: ShortcutsDialogProps) {
       >
         <div className="flex items-center justify-between border-b border-[var(--line-mid)] px-5 py-3.5">
           <h2 className="text-sm font-extrabold tracking-widest text-[var(--ink-strong)] uppercase">
-            Keyboard Shortcuts
+            Pintasan Keyboard
           </h2>
           <button
             type="button"

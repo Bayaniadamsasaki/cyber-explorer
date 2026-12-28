@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { CATEGORY_LABELS } from "@/data/topology/nodes";
 import type {
   ScenarioBranch,
   ScenarioDefinition,
@@ -22,11 +21,34 @@ interface ScenarioSidebarProps {
   onSelectScenario: (id: string, stepIndex?: number) => void;
 }
 
-const SEVERITY_BADGE: Record<ScenarioDefinition["severity"], string> = {
-  low: "text-[var(--blue)] border-[var(--blue)]",
-  medium: "text-[var(--amber)] border-[var(--amber)]",
-  high: "text-[var(--amber)] border-[var(--amber)]",
-  critical: "text-[var(--red)] border-[var(--red)]",
+const COMPACT_CAT_LABELS: Record<SecurityCategory, string> = {
+  web: "WEB",
+  network: "JAR",
+  auth: "AUTH",
+  cloud: "CLOUD",
+  defense: "DEF",
+};
+
+const SEVERITY_STYLE: Record<
+  ScenarioDefinition["severity"],
+  { text: string; bg: string }
+> = {
+  low: {
+    text: "text-[var(--blue)]",
+    bg: "bg-[color-mix(in_srgb,var(--blue)_12%,transparent)]",
+  },
+  medium: {
+    text: "text-[var(--amber)]",
+    bg: "bg-[color-mix(in_srgb,var(--amber)_14%,transparent)]",
+  },
+  high: {
+    text: "text-[var(--amber)]",
+    bg: "bg-[color-mix(in_srgb,var(--amber)_16%,transparent)]",
+  },
+  critical: {
+    text: "text-[var(--red)]",
+    bg: "bg-[color-mix(in_srgb,var(--red)_14%,transparent)]",
+  },
 };
 
 export function ScenarioSidebar({
@@ -60,127 +82,221 @@ export function ScenarioSidebar({
 
   return (
     <aside className="flex h-full min-h-0 flex-col border border-[var(--line-mid)] bg-[var(--panel)]">
-      <div className="border-b border-[var(--line-soft)] px-4 py-3">
-        <h2 className="text-xs font-extrabold tracking-[0.12em] text-[var(--ink-strong)] uppercase">
-          Security Scenarios
-        </h2>
+      {/* Sidebar Header */}
+      <div className="border-b border-[var(--line-soft)] px-4 pt-3">
+        <div className="flex items-center justify-between">
+          <h2 className="text-[11px] font-extrabold tracking-[0.14em] text-[var(--ink-strong)] uppercase">
+            Skenario Keamanan
+          </h2>
+          <span className="text-[10px] font-bold text-[var(--ink-muted)]">
+            {filtered.length} MATERI
+          </span>
+        </div>
 
-        <div className="mt-2.5 flex flex-wrap gap-1.5" role="tablist">
+        {/* Single-row underline category tabs */}
+        <div
+          className="mt-2.5 flex items-center gap-1 overflow-x-auto"
+          role="tablist"
+          aria-label="Kategori skenario"
+        >
           <button
             type="button"
             role="tab"
             aria-selected={filter === "all"}
             onClick={() => setFilter("all")}
-            className={`rounded-[2px] border px-2 py-1 text-[10px] font-bold tracking-wider transition-colors ${
+            className={`inline-flex shrink-0 items-center gap-1.5 border-b-2 px-2 pb-2 pt-1 text-[10px] font-extrabold tracking-wider transition-colors ${
               filter === "all"
-                ? "border-[var(--active)] bg-[var(--active)] text-white"
-                : "border-[var(--line-mid)] bg-[var(--panel-alt)] text-[var(--ink-soft)] hover:text-[var(--ink-strong)]"
+                ? "border-[var(--active)] text-[var(--ink-strong)]"
+                : "border-transparent text-[var(--ink-muted)] hover:text-[var(--ink-soft)]"
             }`}
           >
-            ALL {scenarios.length}
-          </button>
-
-          {categories.map(([cat, count]) => (
-            <button
-              key={cat}
-              type="button"
-              role="tab"
-              aria-selected={filter === cat}
-              onClick={() => setFilter(cat)}
-              className={`rounded-[2px] border px-2 py-1 text-[10px] font-bold tracking-wider transition-colors ${
-                filter === cat
-                  ? "border-[var(--active)] bg-[var(--active)] text-white"
-                  : "border-[var(--line-mid)] bg-[var(--panel-alt)] text-[var(--ink-soft)] hover:text-[var(--ink-strong)]"
+            <span>SEMUA</span>
+            <span
+              className={`rounded-full px-1.5 py-0.2 text-[9px] font-extrabold ${
+                filter === "all"
+                  ? "bg-[var(--active)] text-white"
+                  : "bg-[var(--panel-alt)] text-[var(--ink-soft)]"
               }`}
             >
-              {CATEGORY_LABELS[cat]} {count}
-            </button>
-          ))}
+              {scenarios.length}
+            </span>
+          </button>
+
+          {categories.map(([cat, count]) => {
+            const active = filter === cat;
+            return (
+              <button
+                key={cat}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setFilter(cat)}
+                className={`inline-flex shrink-0 items-center gap-1.5 border-b-2 px-2 pb-2 pt-1 text-[10px] font-extrabold tracking-wider transition-colors ${
+                  active
+                    ? "border-[var(--active)] text-[var(--ink-strong)]"
+                    : "border-transparent text-[var(--ink-muted)] hover:text-[var(--ink-soft)]"
+                }`}
+              >
+                <span>{COMPACT_CAT_LABELS[cat]}</span>
+                <span
+                  className={`rounded-full px-1.5 py-0.2 text-[9px] font-extrabold ${
+                    active
+                      ? "bg-[var(--active)] text-white"
+                      : "bg-[var(--panel-alt)] text-[var(--ink-soft)]"
+                  }`}
+                >
+                  {count}
+                </span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      <div className="flex-1 overflow-y-auto p-2.5 space-y-2">
+      {/* Scenario Accordion List */}
+      <div className="flex-1 overflow-y-auto divide-y divide-[var(--line-soft)]">
         {filtered.map((item) => {
           const isOpen = item.id === activeScenarioId;
           const prog = progressMap[item.id];
-          const isCompleted = prog?.completedAttack || prog?.completedDefend;
+          const atkDone = Boolean(prog?.completedAttack);
+          const defDone = Boolean(prog?.completedDefend);
+          const sev = SEVERITY_STYLE[item.severity];
+          const modeAccent =
+            activeMode === "attack" ? "var(--red)" : "var(--green)";
 
           return (
             <div
               key={item.id}
-              className={`rounded-[2px] border transition-colors ${
+              className="relative transition-colors"
+              style={
                 isOpen
-                  ? activeMode === "attack"
-                    ? "border-[var(--red)] bg-[var(--panel-alt)]"
-                    : "border-[var(--green)] bg-[var(--panel-alt)]"
-                  : "border-[var(--line-soft)] bg-[var(--panel)] hover:border-[var(--line-mid)]"
-              }`}
+                  ? {
+                      backgroundColor:
+                        "color-mix(in srgb, var(--panel-alt) 85%, var(--panel))",
+                      boxShadow: `inset 3px 0 0 ${modeAccent}`,
+                    }
+                  : undefined
+              }
             >
               <button
                 type="button"
                 aria-expanded={isOpen}
                 onClick={() => onSelectScenario(item.id)}
-                className="flex w-full items-start justify-between gap-2 px-3 py-2.5 text-left"
+                className="group flex w-full items-start justify-between gap-2 px-4 py-3 text-left transition-colors hover:bg-[color-mix(in_srgb,var(--panel-alt)_60%,transparent)]"
               >
-                <div className="flex items-start gap-2.5 min-w-0">
+                <div className="flex items-start gap-3 min-w-0">
+                  {/* Status Dot */}
                   <span
-                    className={`mt-1 h-2.5 w-2.5 shrink-0 rounded-full border-2 ${
-                      isCompleted
+                    className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full border-2 transition-transform group-hover:scale-110 ${
+                      atkDone && defDone
                         ? "border-[var(--green)] bg-[var(--green)]"
                         : isOpen
                           ? activeMode === "attack"
                             ? "border-[var(--red)] bg-[var(--red)]"
                             : "border-[var(--green)] bg-[var(--green)]"
-                          : "border-[var(--line)]"
+                          : atkDone || defDone
+                            ? "border-[var(--green)] bg-[color-mix(in_srgb,var(--green)_35%,transparent)]"
+                            : "border-[var(--line)] bg-transparent"
                     }`}
                   />
+
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="truncate text-sm font-extrabold text-[var(--ink-strong)]">
+                      <span className="truncate text-[13px] font-extrabold tracking-tight text-[var(--ink-strong)]">
                         {item.name}
                       </span>
                       <span
-                        className={`rounded-[2px] border px-1 py-0.2 text-[9px] font-bold uppercase ${SEVERITY_BADGE[item.severity]}`}
+                        className={`rounded-[2px] px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wider ${sev.bg} ${sev.text}`}
                       >
                         {item.severity}
                       </span>
                     </div>
+
                     <p className="mt-0.5 truncate text-[11px] text-[var(--ink-soft)]">
                       {item.subtitle}
                     </p>
+
+                    <div className="mt-1.5 flex items-center gap-2 text-[9px] font-bold text-[var(--ink-muted)]">
+                      <span className="rounded-[2px] border border-[var(--line-soft)] bg-[var(--panel)] px-1.5 py-0.5">
+                        {item.tags[0]}
+                      </span>
+                      <span
+                        className={atkDone ? "text-[var(--red)]" : "opacity-45"}
+                        title="Simulasi serangan selesai"
+                      >
+                        ⚔ {atkDone ? "✓" : "·"}
+                      </span>
+                      <span
+                        className={defDone ? "text-[var(--green)]" : "opacity-45"}
+                        title="Simulasi pertahanan selesai"
+                      >
+                        🛡 {defDone ? "✓" : "·"}
+                      </span>
+                    </div>
                   </div>
                 </div>
 
-                <span
-                  className={`mt-0.5 text-xs text-[var(--ink-muted)] transition-transform ${
-                    isOpen ? "rotate-90" : ""
+                {/* Chevron */}
+                <svg
+                  viewBox="0 0 10 16"
+                  className={`mt-1 h-3.5 w-2.5 shrink-0 text-[var(--ink-muted)] transition-transform duration-300 ${
+                    isOpen ? "rotate-90 text-[var(--ink-strong)]" : ""
                   }`}
+                  fill="none"
+                  aria-hidden="true"
                 >
-                  ›
-                </span>
+                  <path
+                    d="M2 2l6 6-6 6"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
               </button>
 
-              {isOpen && (
-                <div className="border-t border-[var(--line-soft)] px-3 py-2">
-                  <ol className="space-y-1.5">
-                    {activeBranch.steps.map((step) => {
-                      const isStepActive = started && !done && activeStep === step.index;
+              {/* Smooth Accordion Steps with Vertical Timeline Connector */}
+              <div
+                className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out ${
+                  isOpen
+                    ? "grid-rows-[1fr] opacity-100"
+                    : "grid-rows-[0fr] opacity-0 pointer-events-none"
+                }`}
+              >
+                <div className="overflow-hidden">
+                  <ol className="border-t border-[var(--line-soft)] px-4 py-2.5">
+                    {activeBranch.steps.map((step, sIdx) => {
+                      const isStepActive =
+                        started && !done && activeStep === step.index;
                       const isStepDone =
                         started && (done || step.index < activeStep);
+                      const isLast = sIdx === activeBranch.steps.length - 1;
 
                       return (
-                        <li key={step.index}>
+                        <li key={step.index} className="relative">
+                          {/* Vertical timeline connector */}
+                          {!isLast && (
+                            <span
+                              aria-hidden="true"
+                              className={`absolute left-[15px] top-7 bottom-0 w-[1.5px] transition-colors ${
+                                isStepDone
+                                  ? "bg-[var(--green)]"
+                                  : "bg-[var(--line-mid)]"
+                              }`}
+                            />
+                          )}
+
                           <button
                             type="button"
                             onClick={() => onSelectScenario(item.id, step.index)}
-                            className={`flex w-full items-start gap-2.5 rounded-[2px] px-1.5 py-1 text-left transition-colors ${
+                            className={`relative flex w-full items-start gap-3 rounded-[2px] px-1.5 py-2 text-left transition-colors ${
                               isStepActive
                                 ? "bg-[color-mix(in_srgb,var(--active)_12%,transparent)]"
-                                : "hover:bg-[var(--panel)]"
+                                : "hover:bg-[color-mix(in_srgb,var(--panel)_75%,transparent)]"
                             }`}
                           >
                             <span
-                              className={`relative mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full text-[10px] font-extrabold ${
+                              className={`relative z-10 mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full text-[10px] font-extrabold transition-colors ${
                                 isStepDone
                                   ? "bg-[var(--green)] text-white"
                                   : isStepActive
@@ -195,10 +311,16 @@ export function ScenarioSidebar({
                             </span>
 
                             <div className="min-w-0">
-                              <div className="text-[11px] font-bold uppercase tracking-wide text-[var(--ink-strong)]">
+                              <div
+                                className={`text-[11px] font-extrabold uppercase tracking-wide ${
+                                  isStepActive
+                                    ? "text-[var(--active)]"
+                                    : "text-[var(--ink-strong)]"
+                                }`}
+                              >
                                 {step.title}
                               </div>
-                              <div className="text-[10px] leading-snug text-[var(--ink-soft)]">
+                              <div className="mt-0.5 text-[10px] leading-snug text-[var(--ink-soft)]">
                                 {step.summary}
                               </div>
                             </div>
@@ -208,10 +330,25 @@ export function ScenarioSidebar({
                     })}
                   </ol>
                 </div>
-              )}
+              </div>
             </div>
           );
         })}
+      </div>
+
+      {/* Compact Sidebar Footer */}
+      <div className="flex items-center justify-between border-t border-[var(--line-soft)] bg-[var(--panel-alt)] px-4 py-2 text-[10px] text-[var(--ink-muted)]">
+        <span>Klik langkah untuk lompat</span>
+        <span>
+          <kbd className="rounded-[2px] border border-[var(--line-mid)] bg-[var(--panel)] px-1 font-bold text-[var(--ink-soft)]">
+            N
+          </kbd>{" "}
+          /{" "}
+          <kbd className="rounded-[2px] border border-[var(--line-mid)] bg-[var(--panel)] px-1 font-bold text-[var(--ink-soft)]">
+            P
+          </kbd>{" "}
+          ganti
+        </span>
       </div>
     </aside>
   );

@@ -16,7 +16,7 @@ export interface ArpPacketInput {
   seenOn: string;
   srcMac: string;
   dstMac: string;
-  opcode: 1 | 2; // 1 = request, 2 = reply
+  opcode: 1 | 2;
   senderMac: string;
   senderIp: string;
   targetMac: string;
@@ -25,19 +25,19 @@ export interface ArpPacketInput {
 }
 
 /**
- * Generates an authentic 42-byte Ethernet II + ARP frame with exact byte offsets
- * so the WireHexView inspector highlights matching bytes on hover/selection.
+ * Merakit frame Ethernet II + ARP 42-byte dengan offset byte akurat
+ * untuk inspeksi interaktif pada WireHexView.
  */
 export function buildArpWirePayload(input: ArpPacketInput): WireHexPayload {
   const dstMacBytes = parseMac(input.dstMac);
   const srcMacBytes = parseMac(input.srcMac);
-  const ethertype = [0x08, 0x06]; // ARP
+  const ethertype = [0x08, 0x06];
 
   const arpBytes = [
-    0x00, 0x01, // HTYPE Ethernet (1)
-    0x08, 0x00, // PTYPE IPv4 (0x0800)
-    0x06,       // HLEN
-    0x04,       // PLEN
+    0x00, 0x01,
+    0x08, 0x00,
+    0x06,
+    0x04,
     ...uint16Bytes(input.opcode),
     ...parseMac(input.senderMac),
     ...parseIpv4(input.senderIp),
@@ -58,8 +58,10 @@ export function buildArpWirePayload(input: ArpPacketInput): WireHexPayload {
     },
     {
       id: "arp",
-      name: input.isSpoofed ? "ARP (Spoofed Gratuitous Reply)" : "Address Resolution Protocol",
-      summary: input.opcode === 1 ? "Who has?" : "Is at",
+      name: input.isSpoofed
+        ? "ARP (Balasan Palsu / Spoofed)"
+        : "Address Resolution Protocol",
+      summary: input.opcode === 1 ? "Siapa pemilik IP?" : "Berada di MAC",
       tone: input.isSpoofed ? "red" : "amber",
       from: 14,
       to: 42,
@@ -69,21 +71,21 @@ export function buildArpWirePayload(input: ArpPacketInput): WireHexPayload {
   const fields: WireField[] = [
     {
       layerId: "eth",
-      name: "Destination MAC",
+      name: "MAC Tujuan",
       value: input.dstMac,
       note:
         input.dstMac === "ff:ff:ff:ff:ff:ff"
-          ? "Broadcast frame sent to every host on the L2 segment."
-          : "Target L2 hardware address on the local switch.",
+          ? "Frame broadcast yang dikirim ke semua host dalam segmen L2."
+          : "Alamat hardware Layer-2 tujuan di switch lokal.",
       from: 0,
       to: 6,
       isExample: true,
     },
     {
       layerId: "eth",
-      name: "Source MAC",
+      name: "MAC Sumber",
       value: input.srcMac,
-      note: "Network card transmitting this frame.",
+      note: "Kartu jaringan yang memancarkan frame ini.",
       from: 6,
       to: 12,
       isExample: true,
@@ -92,7 +94,7 @@ export function buildArpWirePayload(input: ArpPacketInput): WireHexPayload {
       layerId: "eth",
       name: "EtherType",
       value: "0x0806 (ARP)",
-      note: "Identifies the payload as an ARP message.",
+      note: "Menandakan isi frame adalah pesan ARP.",
       from: 12,
       to: 14,
     },
@@ -102,35 +104,35 @@ export function buildArpWirePayload(input: ArpPacketInput): WireHexPayload {
       value: input.opcode === 1 ? "1 (Request)" : "2 (Reply)",
       note:
         input.opcode === 2 && input.isSpoofed
-          ? "Unsolicited ARP Reply: overwrites victim ARP cache without a prior request."
-          : "ARP operation code.",
+          ? "ARP Reply tanpa permintaan: menimpa cache ARP korban secara sepihak."
+          : "Kode operasi ARP.",
       from: 20,
       to: 22,
     },
     {
       layerId: "arp",
-      name: "Sender MAC address",
+      name: "Alamat MAC Pengirim",
       value: input.senderMac,
       note: input.isSpoofed
-        ? "Attacker inserts its own MAC address while claiming the gateway IP."
-        : "Hardware address of the sender.",
+        ? "Penyerang menyisipkan MAC miliknya sambil mengklaim IP gateway."
+        : "Alamat hardware pengirim.",
       from: 22,
       to: 28,
       isExample: true,
     },
     {
       layerId: "arp",
-      name: "Sender IP address",
+      name: "Alamat IP Pengirim",
       value: input.senderIp,
       note: input.isSpoofed
-        ? "Forged identity: claims to be the default gateway!"
-        : "IPv4 address of the sender.",
+        ? "Identitas palsu: mengaku sebagai default gateway!"
+        : "Alamat IPv4 pengirim.",
       from: 28,
       to: 32,
     },
     {
       layerId: "arp",
-      name: "Target MAC address",
+      name: "Alamat MAC Target",
       value: input.targetMac,
       from: 32,
       to: 38,
@@ -138,7 +140,7 @@ export function buildArpWirePayload(input: ArpPacketInput): WireHexPayload {
     },
     {
       layerId: "arp",
-      name: "Target IP address",
+      name: "Alamat IP Target",
       value: input.targetIp,
       from: 38,
       to: 42,

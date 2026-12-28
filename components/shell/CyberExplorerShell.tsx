@@ -115,8 +115,8 @@ export function CyberExplorerShell({ scenarios }: CyberExplorerShellProps) {
           style={{
             gridTemplateColumns: isListOpen
               ? isFocusMode
-                ? "320px minmax(0, 1fr)"
-                : "320px minmax(0, 1fr) 310px"
+                ? "340px minmax(0, 1fr)"
+                : "340px minmax(0, 1fr) 310px"
               : isFocusMode
                 ? "minmax(0, 1fr)"
                 : "minmax(0, 1fr) 310px",
@@ -148,7 +148,7 @@ export function CyberExplorerShell({ scenarios }: CyberExplorerShellProps) {
             <div className="absolute left-3 top-3 z-10 flex flex-wrap items-center gap-2">
               <div
                 role="tablist"
-                aria-label="Stage view"
+                aria-label="Tampilan panggung"
                 className="flex overflow-hidden rounded-[2px] border border-[var(--line-mid)] bg-[var(--panel)] shadow-sm"
               >
                 <button
@@ -162,7 +162,7 @@ export function CyberExplorerShell({ scenarios }: CyberExplorerShellProps) {
                       : "text-[var(--ink-soft)] hover:text-[var(--ink-strong)]"
                   }`}
                 >
-                  ◈ NETWORK
+                  ◈ JARINGAN
                 </button>
                 <button
                   type="button"
@@ -175,14 +175,14 @@ export function CyberExplorerShell({ scenarios }: CyberExplorerShellProps) {
                       : "text-[var(--ink-soft)] hover:text-[var(--ink-strong)]"
                   }`}
                 >
-                  ⇅ SEQUENCE
+                  ⇅ URUTAN
                 </button>
               </div>
 
               {/* Attack vs Defend Dual-Mode Switcher */}
               <div
                 role="group"
-                aria-label="Simulation mode"
+                aria-label="Mode simulasi"
                 className="flex overflow-hidden rounded-[2px] border border-[var(--line-mid)] bg-[var(--panel)] shadow-sm"
               >
                 <button
@@ -195,7 +195,7 @@ export function CyberExplorerShell({ scenarios }: CyberExplorerShellProps) {
                       : "text-[var(--ink-soft)] hover:text-[var(--ink-strong)]"
                   }`}
                 >
-                  ⚔ ATTACK
+                  ⚔ SERANGAN
                 </button>
                 <button
                   type="button"
@@ -207,7 +207,7 @@ export function CyberExplorerShell({ scenarios }: CyberExplorerShellProps) {
                       : "text-[var(--ink-soft)] hover:text-[var(--ink-strong)]"
                   }`}
                 >
-                  🛡 DEFEND
+                  🛡 PERTAHANAN
                 </button>
               </div>
             </div>
@@ -217,6 +217,7 @@ export function CyberExplorerShell({ scenarios }: CyberExplorerShellProps) {
                 branch={branch}
                 activeStep={state.activeStep}
                 started={state.started}
+                speed={state.speed}
                 activeEvent={activeEvent}
               />
             ) : (

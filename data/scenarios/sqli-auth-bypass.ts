@@ -9,50 +9,50 @@ const SQLI_IDX = SQLI_BODY.indexOf(SQLI_PAYLOAD);
 export const sqliAuthBypassScenario: ScenarioDefinition = {
   id: "sqli-auth-bypass",
   name: "SQL Injection",
-  subtitle: "Login bypass via string concatenation",
+  subtitle: "Bypass login lewat penggabungan string",
   category: "web",
   severity: "critical",
   primaryPhase: 3,
   tags: ["OWASP A03", "CWE-89", "MITRE T1190"],
   overview: {
-    fullName: "SQL Injection Authentication Bypass",
+    fullName: "Bypass Autentikasi dengan SQL Injection",
     description:
-      "When user input is concatenated directly into a SQL query string instead of using bound parameters, specially crafted quotes and boolean operators alter the query's AST and trick the database into returning the first user record.",
+      "Saat input pengguna digabungkan langsung ke dalam string query SQL tanpa parameter terikat, tanda kutip dan operator logika mengubah struktur sintaks query sehingga basis data meloloskan login tanpa memeriksa kata sandi.",
     facts: [
-      { label: "Category", value: "Web / AppSec (OWASP A03)" },
-      { label: "Weakness", value: "CWE-89 (SQL Injection)" },
-      { label: "ATT&CK", value: "T1190 (Exploit Public-Facing App)" },
-      { label: "Target", value: "PostgreSQL / Auth Query" },
-      { label: "Mitigation", value: "Parameterized Queries ($1, $2)" },
+      { label: "Kategori", value: "Web / AppSec (OWASP A03)" },
+      { label: "Kelemahan", value: "CWE-89 (SQL Injection)" },
+      { label: "ATT&CK", value: "T1190 (Eksploitasi Aplikasi Publik)" },
+      { label: "Target", value: "PostgreSQL / Query Autentikasi" },
+      { label: "Mitigasi", value: "Parameterized Query ($1, $2)" },
     ],
   },
   legend: [
-    { tone: "amber", label: "Untrusted Input" },
-    { tone: "red", label: "Mutated SQL / Exploit" },
-    { tone: "green", label: "Parameterized / Blocked" },
-    { tone: "violet", label: "WAF / DB Telemetry" },
+    { tone: "amber", label: "Input Tak Tepercaya" },
+    { tone: "red", label: "SQL Termutasi / Eksploit" },
+    { tone: "green", label: "Terparameterisasi / Diblokir" },
+    { tone: "violet", label: "Telemetri WAF / DB" },
   ],
   mitigation: {
-    title: "Replace string interpolation with parameterized queries",
+    title: "Ganti interpolasi string dengan parameterized queries",
     language: "sql",
-    vulnerableSnippet: `-- Vulnerable: input changes SQL syntax tree
+    vulnerableSnippet: `-- Rentan: input mengubah struktur sintaks SQL
 const sql = "SELECT id, role FROM users WHERE username = '" + user + "' AND pass = '" + pass + "'";`,
-    secureSnippet: `-- Secure: database compiles query plan before binding values
+    secureSnippet: `-- Aman: database mengompilasi query sebelum mengikat nilai
 const res = await db.query(
   "SELECT id, role FROM users WHERE username = $1 AND pass_hash = $2",
   [user, hashedPass]
 );`,
     explanation:
-      "Parameterized queries send the SQL structure and the user values separately, so quotes inside input are treated strictly as literal data—never SQL syntax.",
+      "Parameterized query mengirim struktur SQL dan nilai input secara terpisah, sehingga tanda kutip di dalam input diperlakukan murni sebagai teks data—bukan perintah SQL.",
   },
   branches: {
     attack: {
       nodes: ["attacker", "internet", "web-server", "database"],
       nodeLabels: {
-        attacker: { name: "Attacker", address: "198.51.100.44" },
-        internet: { name: "Internet", address: "Public Transit" },
-        "web-server": { name: "Auth API", address: "203.0.113.10" },
-        database: { name: "Users DB", address: "10.0.20.30" },
+        attacker: { name: "Penyerang", address: "198.51.100.44" },
+        internet: { name: "Internet", address: "Jalur Publik" },
+        "web-server": { name: "API Login", address: "203.0.113.10" },
+        database: { name: "DB Pengguna", address: "10.0.20.30" },
       },
       latency: {
         "attacker-internet": 0.014,
@@ -62,51 +62,51 @@ const res = await db.query(
       steps: [
         {
           index: 0,
-          title: "Submit Tautology Payload",
-          summary: "Inject quote and OR '1'='1' into username",
+          title: "Kirim Payload Tautologi",
+          summary: "Sisipkan kutip dan OR '1'='1' pada username",
           detail:
-            "The attacker submits admin' OR '1'='1' -- in the login form to break out of the single-quoted SQL string literal and comment out the password check.",
+            "Penyerang mengirim admin' OR '1'='1' -- pada formulir login untuk menutup literal string SQL dan mengomentari sisa pengecekan kata sandi.",
           killChainPhase: 3,
-          focusNodes: ["attacker", "web-server"],
+          focusNodes: ["attacker", "internet", "web-server"],
           nodeStates: {
             attacker: { badge: "SQLI", tone: "attacker" },
           },
           facts: [
-            { label: "Vector", value: "POST /login (username)" },
-            { label: "Comment Token", value: "-- truncates password check" },
+            { label: "Vektor", value: "POST /login (username)" },
+            { label: "Token Komentar", value: "-- memotong pengecekan password" },
           ],
         },
         {
           index: 1,
-          title: "Concatenated Query Hits DB",
-          summary: "Database evaluates WHERE ... OR TRUE",
+          title: "Query Gabungan Mengenai DB",
+          summary: "Basis data mengevaluasi WHERE ... OR TRUE",
           detail:
-            "Auth API builds an unsafe string query and sends it to PostgreSQL. Because '1'='1' always evaluates to true, the WHERE clause matches the admin row without checking the password.",
+            "API Login merangkai string query tidak aman dan mengirimkannya ke PostgreSQL. Karena '1'='1' selalu bernilai benar, klausa WHERE mengembalikan baris admin tanpa memeriksa password.",
           killChainPhase: 4,
           focusNodes: ["web-server", "database"],
           nodeStates: {
-            "web-server": { badge: "UNSAFE SQL", tone: "compromised" },
-            database: { badge: "BYPASSED", tone: "compromised" },
+            "web-server": { badge: "SQL RENTAN", tone: "compromised" },
+            database: { badge: "TERTEMBUS", tone: "compromised" },
           },
           facts: [
-            { label: "Executed SQL", value: "WHERE username='admin' OR '1'='1' --" },
-            { label: "Matched Row", value: "id=1, role=admin" },
+            { label: "SQL Dieksekusi", value: "WHERE username='admin' OR '1'='1' --" },
+            { label: "Baris Cocok", value: "id=1, role=admin" },
           ],
         },
         {
           index: 2,
-          title: "Session Cookie Issued as Admin",
-          summary: "Attacker logs in with zero credentials",
+          title: "Cookie Sesi Admin Diterbitkan",
+          summary: "Penyerang masuk tanpa kata sandi yang valid",
           detail:
-            "Auth API treats the returned row as a valid authentication and returns Set-Cookie with an administrator session token.",
+            "API Login menganggap baris yang dikembalikan sebagai autentikasi sah dan mengirim Set-Cookie berisi token sesi administrator.",
           killChainPhase: 5,
-          focusNodes: ["attacker", "web-server", "database"],
+          focusNodes: ["attacker", "internet", "web-server", "database"],
           nodeStates: {
-            attacker: { badge: "ADMIN SESSION", tone: "attacker" },
+            attacker: { badge: "SESI ADMIN", tone: "attacker" },
           },
           facts: [
-            { label: "Impact", value: "Full Auth Bypass" },
-            { label: "Privilege", value: "role=admin" },
+            { label: "Dampak", value: "Bypass Autentikasi Penuh" },
+            { label: "Hak Akses", value: "role=admin" },
           ],
         },
       ],
@@ -116,6 +116,7 @@ const res = await db.query(
           stepIndex: 0,
           type: "packet",
           from: "attacker",
+          via: ["internet"],
           to: "web-server",
           tone: "amber",
           packetLabel: "POST /login (admin' OR '1'='1' --)",
@@ -131,7 +132,7 @@ const res = await db.query(
           },
           inspector: {
             kind: "http",
-            seenOn: "Public edge → Auth API",
+            seenOn: "Tepi Publik → API Login",
             direction: "request",
             rawHead: SQLI_HEAD,
             rawBody: SQLI_BODY,
@@ -139,19 +140,19 @@ const res = await db.query(
               {
                 start: SQLI_HEAD.length + 2 + SQLI_IDX,
                 end: SQLI_HEAD.length + 2 + SQLI_IDX + SQLI_PAYLOAD.length,
-                label: "SQL Tautology Injection",
+                label: "Injeksi Tautologi SQL",
                 tone: "danger",
                 explanation:
-                  "Single quote closes the string literal; OR '1'='1' forces true; '--' comments out AND password=... check.",
+                  "Tanda kutip menutup literal string; OR '1'='1' memaksa kondisi benar; '--' mengabaikan pengecekan AND password=...",
               },
             ],
             decodedSections: [
               {
-                title: "Resulting SQL AST",
+                title: "Perubahan Struktur Query (AST)",
                 entries: [
-                  { key: "Intended", value: "WHERE username = ? AND pass = ?", tone: "green" },
+                  { key: "Seharusnya", value: "WHERE username = ? AND pass = ?", tone: "green" },
                   {
-                    key: "Actual",
+                    key: "Aktual",
                     value: "WHERE username = 'admin' OR '1'='1' --' AND pass = 'anything'",
                     tone: "red",
                   },
@@ -186,7 +187,7 @@ const res = await db.query(
           from: "database",
           to: "web-server",
           tone: "red",
-          packetLabel: "Row: { id: 1, role: 'admin' }",
+          packetLabel: "Baris: { id: 1, role: 'admin' }",
           quick: true,
           row: {
             no: 3,
@@ -204,6 +205,7 @@ const res = await db.query(
           stepIndex: 2,
           type: "packet",
           from: "web-server",
+          via: ["internet"],
           to: "attacker",
           tone: "red",
           packetLabel: "302 Found + Set-Cookie: session=admin",
@@ -213,30 +215,30 @@ const res = await db.query(
             source: "203.0.113.10",
             destination: "198.51.100.44",
             protocol: "HTTPS",
-            info: "HTTP/1.1 302 Found (Authenticated as admin)",
+            info: "HTTP/1.1 302 Found (Terautentikasi sebagai admin)",
             sizeLabel: "290 B",
             status: "exploit",
           },
         },
       ],
       outro: {
-        title: "Authentication Bypassed",
-        subtitle: "Data and code mixed inside a single SQL string",
+        title: "Autentikasi Berhasil Ditembus",
+        subtitle: "Data dan perintah tercampur dalam satu string SQL",
         summary:
-          "Because the SQL engine parsed attacker-supplied quotes as syntax rather than data, the password verification clause was neutralized.",
+          "Karena mesin SQL menafsirkan tanda kutip dari penyerang sebagai sintaks perintah, verifikasi kata sandi berhasil dilewati.",
         facts: [
-          { label: "Root Cause", value: "String concatenation in SQL" },
-          { label: "Primary Fix", value: "Prepared statements ($1, $2)" },
+          { label: "Akar Masalah", value: "Penggabungan string pada SQL" },
+          { label: "Perbaikan Utama", value: "Prepared statements ($1, $2)" },
         ],
       },
     },
     defend: {
       nodes: ["attacker", "waf", "web-server", "database", "siem"],
       nodeLabels: {
-        attacker: { name: "Attacker", address: "198.51.100.44" },
+        attacker: { name: "Penyerang", address: "198.51.100.44" },
         waf: { name: "WAF", address: "203.0.113.5" },
-        "web-server": { name: "Auth API", address: "203.0.113.10" },
-        database: { name: "Users DB", address: "10.0.20.30" },
+        "web-server": { name: "API Login", address: "203.0.113.10" },
+        database: { name: "DB Pengguna", address: "10.0.20.30" },
         siem: { name: "SIEM / SOC", address: "10.0.99.50" },
       },
       latency: {
@@ -248,36 +250,36 @@ const res = await db.query(
       steps: [
         {
           index: 0,
-          title: "Parameterized Query Neutralizes Input",
-          summary: "Input reaches Auth API safely bound as $1",
+          title: "Parameterized Query Menetralkan Input",
+          summary: "Input dikirim ke API sebagai parameter terikat $1",
           detail:
-            "Even if an attacker bypasses edge filters, the Auth API passes username as a bound parameter ($1). PostgreSQL searches literally for a user named \"admin' OR '1'='1' --\".",
+            "Kalaupun melewati filter tepi, API Login mengirim username sebagai parameter $1. PostgreSQL mencari secara harfiah pengguna bernama \"admin' OR '1'='1' --\".",
           killChainPhase: 4,
           focusNodes: ["web-server", "database"],
           nodeStates: {
-            "web-server": { badge: "BIND $1", tone: "defense" },
-            database: { badge: "0 ROWS", tone: "defense" },
+            "web-server": { badge: "IKAT $1", tone: "defense" },
+            database: { badge: "0 BARIS", tone: "defense" },
           },
           facts: [
-            { label: "Protocol", value: "PGSQL Parse + Bind" },
-            { label: "Matched Rows", value: "0" },
+            { label: "Protokol", value: "PGSQL Parse + Bind" },
+            { label: "Baris Cocok", value: "0" },
           ],
         },
         {
           index: 1,
-          title: "Login Rejected & Attempt Logged",
-          summary: "401 Unauthorized returned; alert sent to SIEM",
+          title: "Login Ditolak & Percobaan Dicatat",
+          summary: "Respons 401 dikembalikan; alert dikirim ke SIEM",
           detail:
-            "Authentication fails cleanly with 401 Unauthorized while telemetry logs the suspicious SQL pattern.",
+            "Autentikasi gagal bersih dengan status 401 Unauthorized sementara telemetri mencatat pola SQL mencurigakan.",
           killChainPhase: 7,
-          focusNodes: ["attacker", "web-server", "siem"],
+          focusNodes: ["attacker", "waf", "web-server", "siem"],
           nodeStates: {
-            attacker: { badge: "401 DENIED", tone: "neutral" },
-            siem: { badge: "LOGGED", tone: "defense" },
+            attacker: { badge: "401 DITOLAK", tone: "neutral" },
+            siem: { badge: "TERCATAT", tone: "defense" },
           },
           facts: [
-            { label: "Response", value: "401 Unauthorized" },
-            { label: "Bypass Possible?", value: "No" },
+            { label: "Respons", value: "401 Unauthorized" },
+            { label: "Bisa Ditembus?", value: "Tidak" },
           ],
         },
       ],
@@ -287,6 +289,7 @@ const res = await db.query(
           stepIndex: 0,
           type: "packet",
           from: "attacker",
+          via: ["waf"],
           to: "web-server",
           tone: "amber",
           packetLabel: "POST /login (admin' OR '1'='1' --)",
@@ -308,7 +311,7 @@ const res = await db.query(
           from: "web-server",
           to: "database",
           tone: "green",
-          packetLabel: "Bind $1 = literal string",
+          packetLabel: "Bind $1 = string harfiah",
           row: {
             no: 2,
             timeSec: 0.022,
@@ -327,27 +330,27 @@ const res = await db.query(
           from: "web-server",
           to: "siem",
           tone: "violet",
-          packetLabel: "SIEM Telemetry: SQLI_PATTERN_OBSERVED",
+          packetLabel: "Telemetri SIEM: SQLI_PATTERN_OBSERVED",
           row: {
             no: 3,
             timeSec: 0.027,
             source: "203.0.113.10",
             destination: "10.0.99.50",
             protocol: "SYSLOG",
-            info: "Auth failed cleanly; SQL tautology signature logged",
+            info: "Login gagal aman; signature tautologi SQL tercatat",
             sizeLabel: "210 B",
             status: "blocked",
           },
           inspector: {
             kind: "telemetry",
-            sensor: "Prepared Statement + Auth Telemetry",
+            sensor: "Prepared Statement + Telemetri Auth",
             action: "BLOCK",
             severity: "medium",
             ruleId: "AUTH-SQLI-PARAM",
-            ruleName: "Parameterized Query Prevents Syntax Injection",
+            ruleName: "Parameterized Query Mencegah Injeksi Sintaks",
             matchedInput: "admin' OR '1'='1' --",
             explanation:
-              "PostgreSQL extended query protocol separates Parse (SQL structure) from Bind (literal parameter bytes), making syntax breakout impossible.",
+              "Protokol extended query PostgreSQL memisahkan fase Parse (struktur SQL) dari Bind (nilai parameter), sehingga manipulasi sintaks mustahil terjadi.",
           },
         },
         {
@@ -355,6 +358,7 @@ const res = await db.query(
           stepIndex: 1,
           type: "block",
           from: "web-server",
+          via: ["waf"],
           to: "attacker",
           tone: "green",
           packetLabel: "401 Unauthorized",
@@ -364,20 +368,20 @@ const res = await db.query(
             source: "203.0.113.10",
             destination: "198.51.100.44",
             protocol: "HTTPS",
-            info: "HTTP/1.1 401 Unauthorized (Invalid credentials)",
+            info: "HTTP/1.1 401 Unauthorized (Kredensial tidak valid)",
             sizeLabel: "148 B",
             status: "blocked",
           },
         },
       ],
       outro: {
-        title: "Injection Neutralized",
-        subtitle: "Code and data stayed strictly separated",
+        title: "Injeksi Berhasil Dinetralkan",
+        subtitle: "Kode dan data tetap terpisah sepenuhnya",
         summary:
-          "Prepared statements make SQL injection structurally impossible regardless of quotes or boolean operators in user input.",
+          "Prepared statements membuat SQL injection mustahil secara struktural meskipun input mengandung tanda kutip atau operator logika.",
         facts: [
-          { label: "Mechanism", value: "Extended Query Parse + Bind" },
-          { label: "Outcome", value: "0 rows matched, 401 returned" },
+          { label: "Mekanisme", value: "Extended Query Parse + Bind" },
+          { label: "Hasil", value: "0 baris cocok, kembali 401" },
         ],
       },
     },

@@ -9,10 +9,31 @@ export const PLAYBACK_SPEEDS: readonly PlaybackSpeed[] = [0.5, 1, 1.5, 2];
 
 export const PLAYBACK_TIMINGS: Record<
   StageViewMode,
-  { packetMs: number; quickMs: number; stepPauseMs: number }
+  {
+    flightMs: number;
+    multiHopFlightMs: number;
+    quickFlightMs: number;
+    dwellMs: number;
+    stepPauseMs: number;
+    cameraMs: number;
+  }
 > = {
-  network: { packetMs: 1150, quickMs: 520, stepPauseMs: 850 },
-  sequence: { packetMs: 680, quickMs: 360, stepPauseMs: 550 },
+  network: {
+    flightMs: 1200,
+    multiHopFlightMs: 1450,
+    quickFlightMs: 550,
+    dwellMs: 350,
+    stepPauseMs: 750,
+    cameraMs: 650,
+  },
+  sequence: {
+    flightMs: 650,
+    multiHopFlightMs: 650,
+    quickFlightMs: 320,
+    dwellMs: 250,
+    stepPauseMs: 500,
+    cameraMs: 450,
+  },
 };
 
 export interface PlaybackState {

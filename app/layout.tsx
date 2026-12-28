@@ -9,9 +9,9 @@ const notoSansMono = Noto_Sans_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Cyber Explorer · Interactive Attack & Defense Simulator",
+  title: "Cyber Explorer · Simulator Interaktif Serangan & Pertahanan",
   description:
-    "Watch cyber attacks and defenses unfold packet by packet. Interactive isometric simulations of SSRF, SQL Injection, ARP Spoofing, and mitigation controls.",
+    "Pelajari cara kerja serangan siber dan mitigasinya paket demi paket. Simulasi isometrik interaktif SSRF, SQL Injection, ARP Spoofing, dan kontrol pertahanan.",
 };
 
 const THEME_INIT_SCRIPT = `
@@ -27,7 +27,7 @@ try {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
-      lang="en"
+      lang="id"
       suppressHydrationWarning
       className={`${notoSansMono.variable} h-full`}
     >

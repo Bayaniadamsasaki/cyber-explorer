@@ -9,56 +9,56 @@ const SSRF_START = SSRF_RAW_BODY.indexOf(SSRF_TARGET_TOKEN);
 export const ssrfImdsScenario: ScenarioDefinition = {
   id: "ssrf-imds",
   name: "SSRF → IMDS",
-  subtitle: "Cloud metadata credential theft",
+  subtitle: "Pencurian kredensial metadata cloud",
   category: "cloud",
   severity: "critical",
   primaryPhase: 4,
   tags: ["OWASP A10", "CWE-918", "MITRE T1552.005"],
   overview: {
-    fullName: "Server-Side Request Forgery to Cloud Instance Metadata",
+    fullName: "Server-Side Request Forgery ke Cloud Instance Metadata",
     description:
-      "When a web backend fetches a user-supplied URL without validating destination IP ranges, an attacker can pivot through the server into private loopback or link-local endpoints—such as 169.254.169.254—to steal temporary cloud IAM credentials.",
+      "Ketika backend web mengambil URL dari input pengguna tanpa memvalidasi rentang IP tujuan, penyerang dapat memanfaatkan server sebagai perantara untuk mengakses endpoint privat atau link-local—seperti 169.254.169.254—demi mencuri kredensial IAM sementara.",
     facts: [
-      { label: "Category", value: "Cloud / AppSec (OWASP A10)" },
-      { label: "Weakness", value: "CWE-918 (SSRF)" },
+      { label: "Kategori", value: "Cloud / AppSec (OWASP A10)" },
+      { label: "Kelemahan", value: "CWE-918 (SSRF)" },
       { label: "ATT&CK", value: "T1552.005 (Cloud Instance Metadata API)" },
-      { label: "Target IP", value: "169.254.169.254 (Link-Local)" },
-      { label: "Mitigation", value: "IMDSv2 + Egress IP Allowlist" },
+      { label: "IP Target", value: "169.254.169.254 (Link-Local)" },
+      { label: "Mitigasi", value: "IMDSv2 + Allowlist IP Egress" },
     ],
   },
   legend: [
-    { tone: "blue", label: "Normal / Recon" },
-    { tone: "amber", label: "Suspicious Pivot" },
-    { tone: "red", label: "Exploit / Exfil" },
-    { tone: "green", label: "Blocked / Secure" },
-    { tone: "violet", label: "Telemetry / Alert" },
+    { tone: "blue", label: "Normal / Intai" },
+    { tone: "amber", label: "Pivot Mencurigakan" },
+    { tone: "red", label: "Eksploitasi / Bocor" },
+    { tone: "green", label: "Diblokir / Aman" },
+    { tone: "violet", label: "Telemetri / Alert" },
   ],
   mitigation: {
-    title: "Enforce URL allowlist + private CIDR rejection + IMDSv2",
+    title: "Terapkan allowlist URL + blokir CIDR privat + wajibkan IMDSv2",
     language: "typescript",
-    vulnerableSnippet: `// Vulnerable: fetches any URL supplied by client
+    vulnerableSnippet: `// Rentan: langsung mengambil URL apa pun dari klien
 export async function fetchPreview(url: string) {
   const res = await fetch(url);
   return await res.text();
 }`,
-    secureSnippet: `// Secure: resolve DNS, block RFC1918/link-local CIDRs, disable redirects
+    secureSnippet: `// Aman: resolve DNS, tolak CIDR RFC1918/link-local, matikan redirect
 export async function fetchPreview(rawUrl: string) {
   const url = new URL(rawUrl);
-  if (url.protocol !== "https:") throw new Error("HTTPS required");
-  await assertPublicHostNotLinkLocal(url.hostname); // blocks 169.254.0.0/16, 10.0.0.0/8, 127.0.0.0/8
+  if (url.protocol !== "https:") throw new Error("Wajib HTTPS");
+  await assertPublicHostNotLinkLocal(url.hostname); // blokir 169.254.0.0/16, 10.0.0.0/8, 127.0.0.0/8
   const res = await fetch(url, { redirect: "error" });
   return await res.text();
 }`,
     explanation:
-      "Validate both the scheme and the resolved IP address right before connecting (to stop DNS rebinding), and require AWS IMDSv2 session tokens (PUT /latest/api/token) at the infrastructure layer.",
+      "Validasi protokol dan alamat IP hasil resolusi DNS tepat sebelum koneksi dibuka (mencegah DNS rebinding), serta wajibkan token sesi AWS IMDSv2 (PUT /latest/api/token) di lapisan infrastruktur.",
   },
   branches: {
     attack: {
       nodes: ["attacker", "internet", "web-server", "cloud-imds"],
       nodeLabels: {
-        attacker: { name: "Attacker", address: "198.51.100.44" },
-        internet: { name: "Internet", address: "Public Transit" },
-        "web-server": { name: "Web App", address: "203.0.113.10" },
+        attacker: { name: "Penyerang", address: "198.51.100.44" },
+        internet: { name: "Internet", address: "Jalur Publik" },
+        "web-server": { name: "Aplikasi Web", address: "203.0.113.10" },
         "cloud-imds": { name: "Cloud IMDSv1", address: "169.254.169.254" },
       },
       latency: {
@@ -69,70 +69,70 @@ export async function fetchPreview(rawUrl: string) {
       steps: [
         {
           index: 0,
-          title: "Probe URL Preview Endpoint",
-          summary: "Attacker spots a server-side URL fetcher",
+          title: "Uji Endpoint Pratinjau URL",
+          summary: "Penyerang menemukan fitur fetch URL di server",
           detail:
-            "The attacker discovers /api/fetch-preview, which accepts a JSON url field and returns the fetched response back to the user.",
+            "Penyerang menemukan endpoint /api/fetch-preview yang menerima field JSON url dan mengembalikan isi halaman yang diambil server ke pengguna.",
           killChainPhase: 1,
-          focusNodes: ["attacker", "web-server"],
+          focusNodes: ["attacker", "internet", "web-server"],
           nodeStates: {
-            attacker: { badge: "PROBE", tone: "attacker" },
+            attacker: { badge: "INTAI", tone: "attacker" },
           },
           facts: [
             { label: "Endpoint", value: "POST /api/fetch-preview" },
             { label: "Input", value: "JSON { url }" },
-            { label: "Next", value: "Test link-local target" },
+            { label: "Lanjut", value: "Uji alamat link-local" },
           ],
         },
         {
           index: 1,
-          title: "Inject Link-Local Metadata URL",
-          summary: "Payload targets 169.254.169.254",
+          title: "Sisipkan URL Metadata Link-Local",
+          summary: "Payload diarahkan ke 169.254.169.254",
           detail:
-            "Instead of an external website, the attacker supplies the link-local cloud metadata address 169.254.169.254 inside the request body.",
+            "Alih-alih situs eksternal, penyerang memasukkan alamat metadata cloud link-local 169.254.169.254 ke dalam body request.",
           killChainPhase: 3,
           focusNodes: ["attacker", "internet", "web-server"],
           nodeStates: {
-            attacker: { badge: "EXPLOIT", tone: "attacker" },
-            "web-server": { badge: "PARSING", tone: "target" },
+            attacker: { badge: "EKSPLOIT", tone: "attacker" },
+            "web-server": { badge: "MEMPROSES", tone: "target" },
           },
           facts: [
             { label: "Payload", value: "169.254.169.254" },
-            { label: "Trust Boundary", value: "Crossed into VPC host" },
+            { label: "Batas Kepercayaan", value: "Menembus jaringan internal VPC" },
           ],
         },
         {
           index: 2,
-          title: "Server Pivots to IMDSv1",
-          summary: "Web App queries metadata on attacker's behalf",
+          title: "Server Melakukan Pivot ke IMDSv1",
+          summary: "Aplikasi Web mengambil metadata atas nama penyerang",
           detail:
-            "Because IMDSv1 requires only a plain HTTP GET from inside the instance and the app performs no CIDR check, the server fetches the IAM role credentials.",
+            "Karena IMDSv1 hanya meminta HTTP GET biasa dari dalam instance dan aplikasi tidak memeriksa rentang CIDR, server mengambil kredensial IAM role.",
           killChainPhase: 4,
           focusNodes: ["web-server", "cloud-imds"],
           nodeStates: {
             "web-server": { badge: "PIVOT", tone: "compromised" },
-            "cloud-imds": { badge: "EXPOSED", tone: "compromised" },
+            "cloud-imds": { badge: "TERBUKA", tone: "compromised" },
           },
           facts: [
-            { label: "Auth Required", value: "None (IMDSv1)" },
-            { label: "Exposure", value: "AccessKeyId + Secret + Token" },
+            { label: "Autentikasi", value: "Tidak ada (IMDSv1)" },
+            { label: "Data Bocor", value: "AccessKeyId + Secret + Token" },
           ],
         },
         {
           index: 3,
-          title: "Exfiltrate IAM Credentials",
-          summary: "Temporary role keys leak in HTTP response",
+          title: "Eksfiltrasi Kredensial IAM",
+          summary: "Kunci role sementara bocor di respons HTTP",
           detail:
-            "The vulnerable preview endpoint reflects the raw IMDS JSON back to the attacker, yielding temporary cloud credentials for lateral movement.",
+            "Endpoint pratinjau yang rentan memantulkan JSON IMDS mentah kembali ke penyerang, memberikan kredensial cloud sementara untuk pergerakan lateral.",
           killChainPhase: 7,
-          focusNodes: ["attacker", "web-server", "cloud-imds"],
+          focusNodes: ["attacker", "internet", "web-server", "cloud-imds"],
           nodeStates: {
-            attacker: { badge: "OWNED KEYS", tone: "attacker" },
-            "web-server": { badge: "LEAKED", tone: "compromised" },
+            attacker: { badge: "KUNCI DICURI", tone: "attacker" },
+            "web-server": { badge: "BOCOR", tone: "compromised" },
           },
           facts: [
-            { label: "Impact", value: "IAM Role Compromise" },
-            { label: "Blast Radius", value: "S3 / Secrets / Internal APIs" },
+            { label: "Dampak", value: "Kompromi IAM Role" },
+            { label: "Radius Dampak", value: "S3 / Secrets / API Internal" },
           ],
         },
       ],
@@ -142,9 +142,10 @@ export async function fetchPreview(rawUrl: string) {
           stepIndex: 0,
           type: "packet",
           from: "attacker",
+          via: ["internet"],
           to: "web-server",
           tone: "blue",
-          packetLabel: "POST /api/fetch-preview (probe)",
+          packetLabel: "POST /api/fetch-preview (uji)",
           row: {
             no: 1,
             timeSec: 0.0,
@@ -161,9 +162,10 @@ export async function fetchPreview(rawUrl: string) {
           stepIndex: 1,
           type: "packet",
           from: "attacker",
+          via: ["internet"],
           to: "web-server",
           tone: "amber",
-          packetLabel: "SSRF Payload → 169.254.169.254",
+          packetLabel: "Payload SSRF → 169.254.169.254",
           row: {
             no: 2,
             timeSec: 0.042,
@@ -176,7 +178,7 @@ export async function fetchPreview(rawUrl: string) {
           },
           inspector: {
             kind: "http",
-            seenOn: "Public edge → Web App",
+            seenOn: "Tepi Publik → Aplikasi Web",
             direction: "request",
             rawHead: SSRF_RAW_HEAD,
             rawBody: SSRF_RAW_BODY,
@@ -184,18 +186,28 @@ export async function fetchPreview(rawUrl: string) {
               {
                 start: SSRF_RAW_HEAD.length + 2 + SSRF_START,
                 end: SSRF_RAW_HEAD.length + 2 + SSRF_START + SSRF_TARGET_TOKEN.length,
-                label: "Link-Local SSRF Target",
+                label: "Target SSRF Link-Local",
                 tone: "danger",
                 explanation:
-                  "169.254.169.254 is non-routable from the internet, but reachable directly from inside cloud compute instances.",
+                  "169.254.169.254 tidak bisa diakses dari internet, tetapi dapat dijangkau langsung dari dalam instance komputasi cloud.",
               },
             ],
             decodedSections: [
               {
-                title: "URL Parser Breakdown",
+                title: "Rincian Parser URL",
                 entries: [
-                  { key: "Scheme", value: "http:", tone: "amber", note: "Plaintext scheme allowed without restriction." },
-                  { key: "Host", value: "169.254.169.254", tone: "red", note: "Link-local metadata IPv4 (RFC 3927)." },
+                  {
+                    key: "Skema",
+                    value: "http:",
+                    tone: "amber",
+                    note: "Protokol plaintext diizinkan tanpa pembatasan.",
+                  },
+                  {
+                    key: "Host",
+                    value: "169.254.169.254",
+                    tone: "red",
+                    note: "Alamat IPv4 metadata link-local (RFC 3927).",
+                  },
                   { key: "Path", value: "/latest/meta-data/iam/", tone: "red" },
                 ],
               },
@@ -246,22 +258,23 @@ export async function fetchPreview(rawUrl: string) {
           stepIndex: 3,
           type: "packet",
           from: "web-server",
+          via: ["internet"],
           to: "attacker",
           tone: "red",
-          packetLabel: "200 OK (Leaked IAM Creds)",
+          packetLabel: "200 OK (Kredensial IAM Bocor)",
           row: {
             no: 5,
             timeSec: 0.088,
             source: "203.0.113.10",
             destination: "198.51.100.44",
             protocol: "HTTPS",
-            info: "200 OK preview body contains temporary IAM credentials",
+            info: "200 OK body pratinjau berisi kredensial IAM sementara",
             sizeLabel: "1.6 KB",
             status: "exploit",
           },
           inspector: {
             kind: "http",
-            seenOn: "Web App → Attacker",
+            seenOn: "Aplikasi Web → Penyerang",
             direction: "response",
             rawHead: "HTTP/1.1 200 OK\nContent-Type: application/json",
             rawBody:
@@ -269,10 +282,14 @@ export async function fetchPreview(rawUrl: string) {
             highlights: [],
             decodedSections: [
               {
-                title: "Compromised Asset Summary",
+                title: "Ringkasan Aset Terkompromi",
                 entries: [
-                  { key: "Credential Type", value: "STS Temporary Session", tone: "red" },
-                  { key: "Impact", value: "Attacker can assume EC2 IAM Role externally", tone: "red" },
+                  { key: "Tipe Kredensial", value: "Sesi STS Sementara", tone: "red" },
+                  {
+                    key: "Dampak",
+                    value: "Penyerang dapat mengambil alih IAM Role EC2 dari luar",
+                    tone: "red",
+                  },
                 ],
               },
             ],
@@ -280,22 +297,22 @@ export async function fetchPreview(rawUrl: string) {
         },
       ],
       outro: {
-        title: "IAM Credentials Compromised",
-        subtitle: "Unvalidated server fetch exposed VPC metadata",
+        title: "Kredensial IAM Berhasil Dicuri",
+        subtitle: "Fetch server tanpa validasi membocorkan metadata VPC",
         summary:
-          "Because the app trusted client URLs and the host accepted IMDSv1 GET requests without a session token, an external request pivoted straight into internal metadata. Toggle DEFEND above to see how IMDSv2 + CIDR filtering stops this.",
+          "Karena aplikasi mempercayai URL klien dan host menerima GET IMDSv1 tanpa token sesi, permintaan eksternal langsung menembus metadata internal. Aktifkan mode BERTAHAN di atas untuk melihat cara IMDSv2 + filter CIDR mencegahnya.",
         facts: [
-          { label: "Root Cause", value: "No CIDR validation + IMDSv1" },
-          { label: "Fix Layer", value: "App Allowlist + Host IMDSv2" },
+          { label: "Akar Masalah", value: "Tanpa validasi CIDR + IMDSv1" },
+          { label: "Lapisan Perbaikan", value: "Allowlist App + Host IMDSv2" },
         ],
       },
     },
     defend: {
       nodes: ["attacker", "waf", "web-server", "cloud-imds", "siem"],
       nodeLabels: {
-        attacker: { name: "Attacker", address: "198.51.100.44" },
-        waf: { name: "Egress Guard", address: "203.0.113.5" },
-        "web-server": { name: "Web App", address: "203.0.113.10" },
+        attacker: { name: "Penyerang", address: "198.51.100.44" },
+        waf: { name: "Penjaga Egress", address: "203.0.113.5" },
+        "web-server": { name: "Aplikasi Web", address: "203.0.113.10" },
         "cloud-imds": { name: "Cloud IMDSv2", address: "169.254.169.254" },
         siem: { name: "SIEM / SOC", address: "10.0.99.50" },
       },
@@ -308,54 +325,54 @@ export async function fetchPreview(rawUrl: string) {
       steps: [
         {
           index: 0,
-          title: "Attacker Sends SSRF Payload",
-          summary: "Same link-local URL submitted to preview API",
+          title: "Penyerang Mengirim Payload SSRF",
+          summary: "URL link-local yang sama dikirim ke API pratinjau",
           detail:
-            "The attacker sends the identical 169.254.169.254 payload through the edge proxy toward the hardened Web App.",
+            "Penyerang mengirim payload 169.254.169.254 yang identik melalui proxy tepi menuju Aplikasi Web yang sudah diperkeras.",
           killChainPhase: 3,
           focusNodes: ["attacker", "waf", "web-server"],
           nodeStates: {
             attacker: { badge: "PAYLOAD", tone: "attacker" },
-            waf: { badge: "INSPECT", tone: "defense" },
+            waf: { badge: "PERIKSA", tone: "defense" },
           },
           facts: [
-            { label: "Defense 1", value: "App CIDR Blocklist" },
-            { label: "Defense 2", value: "IMDSv2 Token Enforcement" },
+            { label: "Pertahanan 1", value: "Blokir CIDR di Aplikasi" },
+            { label: "Pertahanan 2", value: "Wajib Token IMDSv2" },
           ],
         },
         {
           index: 1,
-          title: "App Blocks Link-Local CIDR",
-          summary: "DNS/IP guard rejects 169.254.0.0/16 before fetch",
+          title: "Aplikasi Memblokir CIDR Link-Local",
+          summary: "Penjaga DNS/IP menolak 169.254.0.0/16 sebelum fetch",
           detail:
-            "Before opening any socket, the backend resolves the host and rejects RFC 3927 link-local, RFC 1918 private, and loopback addresses, logging a security event to SIEM.",
+            "Sebelum membuka soket keluar, backend memeriksa alamat IP hasil DNS dan menolak rentang link-local RFC 3927, IP privat RFC 1918, dan loopback, lalu mencatat kejadian ke SIEM.",
           killChainPhase: 4,
           focusNodes: ["web-server", "siem", "cloud-imds"],
           nodeStates: {
-            "web-server": { badge: "DENIED", tone: "defense" },
-            "cloud-imds": { badge: "IMDSv2 ONLY", tone: "defense" },
-            siem: { badge: "ALERT", tone: "defense" },
+            "web-server": { badge: "DITOLAK", tone: "defense" },
+            "cloud-imds": { badge: "KHUSUS IMDSv2", tone: "defense" },
+            siem: { badge: "PERINGATAN", tone: "defense" },
           },
           facts: [
-            { label: "HTTP Status", value: "403 Forbidden" },
-            { label: "IMDSv2 Status", value: "401 if PUT token missing" },
+            { label: "Status HTTP", value: "403 Forbidden" },
+            { label: "Status IMDSv2", value: "401 jika tanpa token PUT" },
           ],
         },
         {
           index: 2,
-          title: "Request Rejected & SOC Alerted",
-          summary: "Zero internal traffic reaches IMDS",
+          title: "Permintaan Ditolak & SOC Diperingatkan",
+          summary: "Nol trafik internal mencapai IMDS",
           detail:
-            "Attacker receives a generic 403 error without leaking internal topology, while SIEM flags the SSRF attempt for SOC triage.",
+            "Penyerang menerima respons 403 generik tanpa bocoran topologi internal, sementara SIEM menandai percobaan SSRF untuk ditindaklanjuti tim SOC.",
           killChainPhase: 7,
           focusNodes: ["attacker", "waf", "web-server", "siem"],
           nodeStates: {
-            attacker: { badge: "403 BLOCKED", tone: "neutral" },
-            "web-server": { badge: "SAFE", tone: "defense" },
+            attacker: { badge: "403 DIBLOKIR", tone: "neutral" },
+            "web-server": { badge: "AMAN", tone: "defense" },
           },
           facts: [
-            { label: "Credential Leak", value: "None (0 bytes)" },
-            { label: "Detection", value: "Real-time SIEM rule" },
+            { label: "Kebocoran Kredensial", value: "Tidak ada (0 byte)" },
+            { label: "Deteksi", value: "Aturan SIEM real-time" },
           ],
         },
       ],
@@ -365,6 +382,7 @@ export async function fetchPreview(rawUrl: string) {
           stepIndex: 0,
           type: "packet",
           from: "attacker",
+          via: ["waf"],
           to: "web-server",
           tone: "amber",
           packetLabel: "POST /api/fetch-preview (169.254.169.254)",
@@ -386,28 +404,28 @@ export async function fetchPreview(rawUrl: string) {
           from: "web-server",
           to: "siem",
           tone: "violet",
-          packetLabel: "SIEM Alert: SSRF_LINK_LOCAL_BLOCKED",
+          packetLabel: "Alert SIEM: SSRF_LINK_LOCAL_BLOCKED",
           row: {
             no: 2,
             timeSec: 0.024,
             source: "203.0.113.10",
             destination: "10.0.99.50",
             protocol: "SYSLOG",
-            info: "BLOCKED SSRF target 169.254.169.254 (RFC3927)",
+            info: "DIBLOKIR target SSRF 169.254.169.254 (RFC3927)",
             sizeLabel: "256 B",
             status: "blocked",
           },
           inspector: {
             kind: "telemetry",
-            sensor: "App Egress Guard + IMDSv2",
+            sensor: "Penjaga Egress App + IMDSv2",
             action: "BLOCK",
             severity: "high",
             ruleId: "APPSEC-SSRF-002",
-            ruleName: "Block Non-Public & Link-Local Egress Targets",
+            ruleName: "Blokir Target Egress Non-Publik & Link-Local",
             matchedInput: "http://169.254.169.254/latest/meta-data/iam/",
             explanation:
-              "Egress guard matched link-local range 169.254.0.0/16 and aborted outbound socket creation. Even if bypassed, IMDSv2 rejects GET requests lacking X-aws-ec2-metadata-token.",
-            mitigationHint: "Keep HttpTokens=required and HopLimit=1 on cloud instances.",
+              "Penjaga egress mendeteksi rentang link-local 169.254.0.0/16 dan membatalkan koneksi keluar. Kalaupun lolos, IMDSv2 tetap menolak GET tanpa header X-aws-ec2-metadata-token.",
+            mitigationHint: "Aktifkan HttpTokens=required dan HopLimit=1 pada instance cloud.",
           },
         },
         {
@@ -415,29 +433,30 @@ export async function fetchPreview(rawUrl: string) {
           stepIndex: 2,
           type: "block",
           from: "web-server",
+          via: ["waf"],
           to: "attacker",
           tone: "green",
-          packetLabel: "403 Forbidden (Target not allowed)",
+          packetLabel: "403 Forbidden (Target dilarang)",
           row: {
             no: 3,
             timeSec: 0.042,
             source: "203.0.113.10",
             destination: "198.51.100.44",
             protocol: "HTTPS",
-            info: "HTTP/1.1 403 Forbidden (Disallowed URL target)",
+            info: "HTTP/1.1 403 Forbidden (Target URL tidak diizinkan)",
             sizeLabel: "192 B",
             status: "blocked",
           },
         },
       ],
       outro: {
-        title: "SSRF Mitigated in Depth",
-        subtitle: "Defense-in-depth stopped both app pivot and metadata access",
+        title: "SSRF Berhasil Dicegah Berlapis",
+        subtitle: "Defense-in-depth menghentikan pivot aplikasi & akses metadata",
         summary:
-          "Combining strict outbound IP validation in application code with IMDSv2 token enforcement at the cloud layer prevents metadata theft even if one layer is misconfigured.",
+          "Kombinasi validasi IP keluar di kode aplikasi dan kewajiban token IMDSv2 di lapisan cloud mencegah pencurian metadata bahkan jika salah satu lapisan salah konfigurasi.",
         facts: [
-          { label: "Layer 7 Fix", value: "CIDR & Scheme Allowlist" },
-          { label: "Infra Fix", value: "IMDSv2 (HttpTokens=required)" },
+          { label: "Perbaikan Lapisan 7", value: "Allowlist CIDR & Skema" },
+          { label: "Perbaikan Infra", value: "IMDSv2 (HttpTokens=required)" },
         ],
       },
     },

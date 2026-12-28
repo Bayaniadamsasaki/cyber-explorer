@@ -29,7 +29,7 @@ export function OverviewPanel({
     <aside className="flex h-full min-h-0 flex-col border border-[var(--line-mid)] bg-[var(--panel)]">
       <div className="flex items-center justify-between gap-2 border-b border-[var(--line-soft)] px-4 py-3">
         <h2 className="text-xs font-extrabold tracking-[0.12em] text-[var(--ink-strong)] uppercase">
-          {started ? (done ? "Summary" : "Step Details") : "Scenario Overview"}
+          {started ? (done ? "Ringkasan Akhir" : "Detail Langkah") : "Ringkasan Skenario"}
         </h2>
 
         {started && (
@@ -38,7 +38,7 @@ export function OverviewPanel({
             onClick={onBackToOverview}
             className="rounded-[2px] border border-[var(--line-mid)] bg-[var(--panel-alt)] px-2 py-1 text-[10px] font-bold tracking-wider text-[var(--ink-strong)] transition-colors hover:border-[var(--active)]"
           >
-            ‹ OVERVIEW
+            ‹ RINGKASAN
           </button>
         )}
       </div>
@@ -56,7 +56,7 @@ export function OverviewPanel({
                     mode === "attack" ? "bg-[var(--red)]" : "bg-[var(--green)]"
                   }`}
                 >
-                  {mode}
+                  {mode === "attack" ? "SERANGAN" : "PERTAHANAN"}
                 </span>
               </div>
               <p className="mt-0.5 text-xs font-semibold text-[var(--ink-soft)]">
@@ -102,7 +102,7 @@ export function OverviewPanel({
                   mode === "attack" ? "bg-[var(--red)]" : "bg-[var(--green)]"
                 }`}
               >
-                {mode === "attack" ? "EXPLOIT COMPLETE" : "THREAT MITIGATED"}
+                {mode === "attack" ? "EKSPLOITASI BERHASIL" : "ANCAMAN DICEGAH"}
               </span>
               <h3 className="mt-2 text-base font-extrabold text-[var(--ink-strong)]">
                 {branch.outro.title}
@@ -137,14 +137,14 @@ export function OverviewPanel({
                 onClick={() => onSwitchMode("defend")}
                 className="w-full rounded-[2px] border border-[var(--green)] bg-[color-mix(in_srgb,var(--green)_15%,transparent)] px-3 py-2 text-xs font-extrabold text-[var(--green)] transition-colors hover:bg-[var(--green)] hover:text-white"
               >
-                SWITCH TO DEFEND MODE ›
+                PINDAH KE MODE PERTAHANAN ›
               </button>
             )}
 
             {scenario.mitigation && (
               <div className="rounded-[2px] border border-[var(--line-mid)] bg-[var(--panel-alt)] p-3 space-y-2">
                 <div className="text-[10px] font-extrabold uppercase tracking-wider text-[var(--green)]">
-                  SECURE FIX · {scenario.mitigation.title}
+                  PERBAIKAN AMAN · {scenario.mitigation.title}
                 </div>
                 <pre className="overflow-x-auto rounded-[2px] border border-[var(--line-soft)] bg-[var(--bg)] p-2 text-[10px] leading-relaxed text-[var(--ink-strong)]">
                   <code>{scenario.mitigation.secureSnippet}</code>
@@ -160,7 +160,7 @@ export function OverviewPanel({
             <>
               <div>
                 <div className="text-[10px] font-extrabold tracking-[0.12em] text-[var(--active)] uppercase">
-                  STEP {step.index + 1} OF {branch.steps.length}
+                  LANGKAH {step.index + 1} DARI {branch.steps.length}
                 </div>
                 <h3 className="mt-1 text-base font-extrabold uppercase text-[var(--ink-strong)]">
                   {step.title}

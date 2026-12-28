@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { renderIsometricNodeIcon } from "@/components/stage/IsometricIcons";
 import { TOPOLOGY_NODES } from "@/data/topology/nodes";
 import {
   computeFocusViewBox,
@@ -8,14 +9,16 @@ import {
   formatViewBox,
   interpolateViewBox,
 } from "@/engine/camera";
+import { PLAYBACK_TIMINGS } from "@/engine/playback";
 import type { ColorTone } from "@/types/inspector";
-import type { ScenarioBranch, TrafficEvent } from "@/types/scenario";
+import type { PlaybackSpeed, ScenarioBranch, TrafficEvent } from "@/types/scenario";
 import type { NodeSemanticTone, TopologyNodeId, ViewBoxRect } from "@/types/topology";
 
 interface IsometricStageProps {
   branch: ScenarioBranch;
   activeStep: number;
   started: boolean;
+  speed: PlaybackSpeed;
   activeEvent: TrafficEvent | null;
 }
 
@@ -36,96 +39,47 @@ const NODE_ACCENT: Record<NodeSemanticTone, string> = {
   compromised: "var(--red)",
 };
 
-function renderIsometricIcon(id: TopologyNodeId, stroke: string) {
-  switch (id) {
-    case "attacker":
-      return (
-        <g stroke={stroke} strokeWidth="2" strokeLinejoin="round" fill="none">
-          {/* Isometric laptop + skull/terminal accent */}
-          <polygon points="-32,-24 8,-44 38,-28 -2,-8" fill="color-mix(in srgb, var(--red) 12%, var(--panel))" />
-          <polygon points="-2,-8 38,-28 38,6 -2,26" fill="color-mix(in srgb, var(--red) 8%, var(--panel))" />
-          <polygon points="-42,10 -2,-8 38,14 -2,34" fill="var(--panel)" />
-          <path d="M6,-18 L18,-12 M6,-11 L14,-7" strokeWidth="1.6" />
-        </g>
-      );
-    case "victim-browser":
-      return (
-        <g stroke={stroke} strokeWidth="2" strokeLinejoin="round" fill="none">
-          <polygon points="-30,-24 10,-44 36,-30 -4,-10" fill="color-mix(in srgb, var(--blue) 12%, var(--panel))" />
-          <polygon points="-4,-10 36,-30 36,4 -4,24" fill="var(--panel)" />
-          <polygon points="-40,12 -4,-6 34,14 -2,32" fill="var(--panel)" />
-        </g>
-      );
-    case "waf":
-      return (
-        <g stroke={stroke} strokeWidth="2" strokeLinejoin="round" fill="none">
-          {/* Shield wall / proxy prism */}
-          <polygon points="0,-36 30,-20 30,14 0,30 -30,14 -30,-20" fill="color-mix(in srgb, var(--green) 14%, var(--panel))" />
-          <path d="M0,-22 L16,-13 L16,4 C16,14 0,21 0,21 C0,21 -16,14 -16,4 L-16,-13 Z" />
-          <path d="M-6,1 L-1,6 L8,-5" strokeWidth="2.2" />
-        </g>
-      );
-    case "database":
-      return (
-        <g stroke={stroke} strokeWidth="2" strokeLinejoin="round" fill="none">
-          {/* Isometric cylinder stack */}
-          <ellipse cx="0" cy="-22" rx="28" ry="13" fill="color-mix(in srgb, var(--blue) 12%, var(--panel))" />
-          <path d="M-28,-22 L-28,16 A28,13 0 0,0 28,16 L28,-22" fill="var(--panel)" />
-          <path d="M-28,-9 A28,13 0 0,0 28,-9" />
-          <path d="M-28,4 A28,13 0 0,0 28,4" />
-        </g>
-      );
-    case "cloud-imds":
-    case "internet":
-      return (
-        <g stroke={stroke} strokeWidth="2" strokeLinejoin="round" fill="none">
-          <path
-            d="M-34,12 C-44,12 -48,-4 -34,-8 C-30,-26 -4,-30 10,-18 C28,-24 46,-8 36,12 Z"
-            fill="color-mix(in srgb, var(--amber) 12%, var(--panel))"
-          />
-          <circle cx="0" cy="-2" r="10" />
-          <ellipse cx="0" cy="-2" rx="4.5" ry="10" />
-          <line x1="-10" y1="-2" x2="10" y2="-2" />
-        </g>
-      );
-    case "siem":
-      return (
-        <g stroke={stroke} strokeWidth="2" strokeLinejoin="round" fill="none">
-          <polygon points="-32,-18 0,-34 32,-18 0,-2" fill="color-mix(in srgb, var(--violet) 14%, var(--panel))" />
-          <polygon points="-32,-18 0,-2 0,28 -32,12" fill="var(--panel)" />
-          <polygon points="32,-18 0,-2 0,28 32,12" fill="var(--panel)" />
-          <circle cx="0" cy="-18" r="6" />
-        </g>
-      );
-    case "router":
-      return (
-        <g stroke={stroke} strokeWidth="2" strokeLinejoin="round" fill="none">
-          <polygon points="0,-24 34,-7 0,10 -34,-7" fill="color-mix(in srgb, var(--blue) 12%, var(--panel))" />
-          <polygon points="-34,-7 0,10 0,26 -34,9" fill="var(--panel)" />
-          <polygon points="34,-7 0,10 0,26 34,9" fill="var(--panel)" />
-          <line x1="12" y1="-15" x2="12" y2="-38" />
-          <circle cx="12" cy="-40" r="2.5" fill={stroke} />
-        </g>
-      );
-    default:
-      // Server tower (web-server, app-server, dns, domain-controller, c2-server)
-      return (
-        <g stroke={stroke} strokeWidth="2" strokeLinejoin="round" fill="none">
-          <polygon points="0,-38 30,-23 0,-8 -30,-23" fill="color-mix(in srgb, var(--blue) 14%, var(--panel))" />
-          <polygon points="-30,-23 0,-8 0,34 -30,19" fill="var(--panel)" />
-          <polygon points="30,-23 0,-8 0,34 30,19" fill="var(--panel)" />
-          <line x1="-22" y1="-8" x2="-6" y2="0" />
-          <line x1="-22" y1="2" x2="-6" y2="10" />
-          <line x1="-22" y1="12" x2="-6" y2="20" />
-        </g>
-      );
+function computePacketPosition(
+  activeEvent: TrafficEvent | null,
+  packetProgress: number
+): { x: number; y: number } | null {
+  if (!activeEvent) return null;
+  const hops = [activeEvent.from, ...(activeEvent.via ?? []), activeEvent.to]
+    .map((id) => TOPOLOGY_NODES[id]?.position)
+    .filter((pos): pos is { x: number; y: number } => Boolean(pos));
+  if (hops.length < 2) return null;
+
+  const segLengths: number[] = [];
+  let totalLen = 0;
+  for (let i = 0; i < hops.length - 1; i++) {
+    const len = Math.hypot(hops[i + 1].x - hops[i].x, hops[i + 1].y - hops[i].y);
+    segLengths.push(len);
+    totalLen += len;
   }
+  if (totalLen <= 0) return hops[0];
+
+  const targetDist = totalLen * packetProgress;
+  let walked = 0;
+  for (let i = 0; i < segLengths.length; i++) {
+    const segLen = segLengths[i];
+    if (walked + segLen >= targetDist || i === segLengths.length - 1) {
+      const localT =
+        segLen > 0 ? Math.min(1, Math.max(0, (targetDist - walked) / segLen)) : 0;
+      return {
+        x: hops[i].x + (hops[i + 1].x - hops[i].x) * localT,
+        y: hops[i].y + (hops[i + 1].y - hops[i].y) * localT,
+      };
+    }
+    walked += segLen;
+  }
+  return hops[hops.length - 1];
 }
 
 export function IsometricStage({
   branch,
   activeStep,
   started,
+  speed,
   activeEvent,
 }: IsometricStageProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -137,6 +91,10 @@ export function IsometricStage({
     height: 720,
   });
   const currentViewBoxRef = useRef<ViewBoxRect>(viewBox);
+  const speedRef = useRef<PlaybackSpeed>(speed);
+  useEffect(() => {
+    speedRef.current = speed;
+  }, [speed]);
   const [packetProgress, setPacketProgress] = useState(0);
 
   // Measure container via ResizeObserver for responsive camera calculation
@@ -185,7 +143,7 @@ export function IsometricStage({
     }
 
     const start = performance.now();
-    const duration = 650;
+    const duration = Math.round(PLAYBACK_TIMINGS.network.cameraMs / speedRef.current);
 
     const tick = (now: number) => {
       const t = Math.min(1, (now - start) / duration);
@@ -201,17 +159,26 @@ export function IsometricStage({
     return () => window.cancelAnimationFrame(rafId);
   }, [targetViewBox]);
 
-  // Animate packet dot traveling between source & target nodes
+  // Animate packet dot traveling between source & target nodes scaled by speed
   useEffect(() => {
     if (!activeEvent) return;
     let rafId = 0;
-    const start = performance.now();
-    const duration = activeEvent.quick ? 380 : 720;
+    let lastTime = performance.now();
+    let progress = 0;
+    const timing = PLAYBACK_TIMINGS.network;
+    const baseDuration = activeEvent.quick
+      ? timing.quickFlightMs
+      : activeEvent.via && activeEvent.via.length > 0
+        ? timing.multiHopFlightMs
+        : timing.flightMs;
 
     const tick = (now: number) => {
-      const t = Math.min(1, (now - start) / duration);
-      setPacketProgress(t);
-      if (t < 1) {
+      const dt = Math.max(0, now - lastTime);
+      lastTime = now;
+      // Scale progress dynamically by speedRef so changing 0.5x/1x/2x mid-flight responds immediately
+      progress = Math.min(1, progress + (dt * speedRef.current) / baseDuration);
+      setPacketProgress(progress);
+      if (progress < 1) {
         rafId = window.requestAnimationFrame(tick);
       }
     };
@@ -219,32 +186,50 @@ export function IsometricStage({
     return () => window.cancelAnimationFrame(rafId);
   }, [activeEvent]);
 
-  // Unique edges derived from events + sequential topology chain
+  // Unique edges derived from declared topology links (latency) + consecutive event hop segments
   const edges = useMemo(() => {
     const pairs = new Map<string, { from: TopologyNodeId; to: TopologyNodeId }>();
-    for (const ev of branch.events) {
-      if (ev.from === ev.to) continue;
-      const key = [ev.from, ev.to].sort().join("--");
+    const nodeSet = new Set(branch.nodes);
+
+    for (const linkKey of Object.keys(branch.latency)) {
+      const match = branch.nodes.find((n) => linkKey.startsWith(`${n}-`));
+      if (!match) continue;
+      const other = linkKey.slice(match.length + 1) as TopologyNodeId;
+      if (!nodeSet.has(other) || match === other) continue;
+      const key = [match, other].sort().join("--");
       if (!pairs.has(key)) {
-        pairs.set(key, { from: ev.from, to: ev.to });
+        pairs.set(key, { from: match, to: other });
+      }
+    }
+
+    for (const ev of branch.events) {
+      const hops = [ev.from, ...(ev.via ?? []), ev.to];
+      for (let i = 0; i < hops.length - 1; i++) {
+        const a = hops[i];
+        const b = hops[i + 1];
+        if (a === b) continue;
+        const key = [a, b].sort().join("--");
+        if (!pairs.has(key)) {
+          pairs.set(key, { from: a, to: b });
+        }
       }
     }
     return Array.from(pairs.values());
-  }, [branch.events]);
+  }, [branch.nodes, branch.latency, branch.events]);
+
+  const activeHopSegments = useMemo(() => {
+    if (!activeEvent) return new Set<string>();
+    const hops = [activeEvent.from, ...(activeEvent.via ?? []), activeEvent.to];
+    const segs = new Set<string>();
+    for (let i = 0; i < hops.length - 1; i++) {
+      segs.add([hops[i], hops[i + 1]].sort().join("--"));
+    }
+    return segs;
+  }, [activeEvent]);
 
   const stepNodeStates = started ? branch.steps[activeStep]?.nodeStates : undefined;
   const labelScale = computeInverseLabelScale(viewBox.width);
-
-  const packetPos = useMemo(() => {
-    if (!activeEvent) return null;
-    const a = TOPOLOGY_NODES[activeEvent.from]?.position;
-    const b = TOPOLOGY_NODES[activeEvent.to]?.position;
-    if (!a || !b) return null;
-    return {
-      x: a.x + (b.x - a.x) * packetProgress,
-      y: a.y + (b.y - a.y) * packetProgress,
-    };
-  }, [activeEvent, packetProgress]);
+  const packetPos = computePacketPosition(activeEvent, packetProgress);
 
   return (
     <div ref={containerRef} className="blueprint-grid relative h-full w-full overflow-hidden">
@@ -260,9 +245,8 @@ export function IsometricStage({
             const p1 = TOPOLOGY_NODES[from].position;
             const p2 = TOPOLOGY_NODES[to].position;
             const isActiveEdge =
-              activeEvent &&
-              ((activeEvent.from === from && activeEvent.to === to) ||
-                (activeEvent.from === to && activeEvent.to === from));
+              activeEvent !== null &&
+              activeHopSegments.has([from, to].sort().join("--"));
             const edgeColor = isActiveEdge
               ? TONE_COLOR[activeEvent.tone]
               : "var(--line)";
@@ -315,7 +299,7 @@ export function IsometricStage({
                   />
                 )}
 
-                {renderIsometricIcon(nodeId, accent)}
+                {renderIsometricNodeIcon(nodeId, accent)}
 
                 {/* Node Label with inverse scaling so text stays legible when zoomed */}
                 <g transform={`translate(0 54) scale(${labelScale.toFixed(3)})`}>

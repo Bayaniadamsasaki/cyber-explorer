@@ -73,7 +73,7 @@ export function Topbar({
             CYBER <span className="italic text-[var(--active)]">EXPLORER</span>
           </h1>
           <p className="text-[10px] tracking-[0.14em] text-[var(--ink-soft)] uppercase">
-            Attack &amp; Defense Blueprint Lab
+            Lab Blueprint Serangan &amp; Pertahanan
           </p>
         </div>
       </div>
@@ -81,18 +81,18 @@ export function Topbar({
       {/* Kill Chain 7-Phase Bar */}
       <div className="hidden lg:flex flex-col gap-1">
         <div className="flex items-center justify-between gap-4 text-[10px] font-bold tracking-[0.1em]">
-          <span className="text-[var(--ink-muted)]">KILL CHAIN</span>
+          <span className="text-[var(--ink-muted)]">FASE SERANGAN</span>
           <span className="text-[var(--ink-strong)] uppercase">
             {activePhaseMeta.name}
           </span>
         </div>
-        <div className="flex items-center gap-1" role="group" aria-label="Kill Chain Phase">
+        <div className="flex items-center gap-1" role="group" aria-label="Fase Kill Chain">
           {KILL_CHAIN_PHASES.map((item) => {
             const isActive = item.phase === activePhase;
             return (
               <span
                 key={item.phase}
-                title={`Phase ${item.phase}: ${item.name}`}
+                title={`Fase ${item.phase}: ${item.name}`}
                 className={`grid h-6 min-w-8 place-items-center rounded-[2px] border px-1.5 text-[11px] font-bold transition-colors ${
                   isActive
                     ? "border-[var(--active)] bg-[var(--active)] text-white"
@@ -113,7 +113,7 @@ export function Topbar({
           onClick={onOpenSearch}
           className="flex h-9 items-center gap-3 rounded-[2px] border border-[var(--line-mid)] bg-[var(--panel)] px-3 text-xs text-[var(--ink-soft)] transition-colors hover:border-[var(--active)] hover:text-[var(--ink-strong)]"
         >
-          <span className="opacity-80">⌕ Search attacks &amp; CWE</span>
+          <span className="opacity-80">⌕ Cari serangan &amp; CWE</span>
           <kbd className="rounded-[2px] border border-[var(--line-mid)] bg-[var(--panel-alt)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--ink-muted)]">
             Ctrl K
           </kbd>
@@ -121,10 +121,10 @@ export function Topbar({
 
         <div
           className="hidden xl:flex items-center gap-2 rounded-[2px] border border-[var(--line-mid)] bg-[var(--panel)] px-2.5 h-9 text-[11px]"
-          title="Scenarios completed"
+          title="Skenario selesai"
         >
           <span className="font-bold tracking-wider text-[var(--ink-muted)]">
-            PROGRESS
+            PROGRES
           </span>
           <span className="font-extrabold text-[var(--ink-strong)]">
             {completedCount}/{scenarioCount}
@@ -138,7 +138,7 @@ export function Topbar({
           type="button"
           onClick={onToggleList}
           aria-pressed={isListOpen}
-          title="Show/Hide scenario list (L)"
+          title="Tampilkan/Sembunyikan daftar skenario (L)"
           className={`grid h-9 w-9 place-items-center rounded-[2px] border text-xs font-bold transition-colors ${
             isListOpen
               ? "border-[var(--active)] bg-[var(--panel-alt)] text-[var(--ink-strong)]"
@@ -151,7 +151,7 @@ export function Topbar({
           type="button"
           onClick={onToggleFocus}
           aria-pressed={isFocusMode}
-          title="Diagram only mode (D)"
+          title="Mode diagram saja (D)"
           className={`hidden md:grid h-9 w-9 place-items-center rounded-[2px] border text-xs font-bold transition-colors ${
             isFocusMode
               ? "border-[var(--active)] bg-[var(--active)] text-white"
@@ -163,7 +163,7 @@ export function Topbar({
         <button
           type="button"
           onClick={onOpenShortcuts}
-          title="Keyboard shortcuts (?)"
+          title="Pintasan keyboard (?)"
           className="grid h-9 w-9 place-items-center rounded-[2px] border border-[var(--line-mid)] bg-[var(--panel)] text-xs font-bold text-[var(--ink-soft)] transition-colors hover:border-[var(--active)] hover:text-[var(--ink-strong)]"
         >
           ?
@@ -171,14 +171,14 @@ export function Topbar({
 
         <div
           role="group"
-          aria-label="Theme"
+          aria-label="Tema"
           className="ml-1 flex h-9 overflow-hidden rounded-[2px] border border-[var(--line-mid)] bg-[var(--panel)]"
         >
           <button
             type="button"
             onClick={() => onSetTheme("light")}
             aria-pressed={theme === "light"}
-            title="Light blueprint theme (T)"
+            title="Tema blueprint terang (T)"
             className={`px-2.5 text-xs font-bold transition-colors ${
               theme === "light"
                 ? "bg-[var(--active)] text-white"
@@ -191,7 +191,7 @@ export function Topbar({
             type="button"
             onClick={() => onSetTheme("dark")}
             aria-pressed={theme === "dark"}
-            title="Dark blueprint theme (T)"
+            title="Tema blueprint gelap (T)"
             className={`px-2.5 text-xs font-bold transition-colors ${
               theme === "dark"
                 ? "bg-[var(--active)] text-white"

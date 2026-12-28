@@ -163,29 +163,43 @@ export function usePlayback(
     const currentEvents = branch.events;
     if (state.visibleEventCount >= currentEvents.length) return;
 
-    const upcoming = currentEvents[state.visibleEventCount];
-    const prevEvent =
-      state.visibleEventCount > 0 ? currentEvents[state.visibleEventCount - 1] : null;
     const timing = PLAYBACK_TIMINGS[state.view];
+    const isInitialEvent = state.visibleEventCount === 0 && state.activeEventIndex === null;
 
-    let delay = upcoming.quick ? timing.quickMs : timing.packetMs;
-    if (prevEvent && upcoming.stepIndex !== prevEvent.stepIndex) {
-      delay += timing.stepPauseMs;
-    }
-    if (!state.started) {
-      delay = 120;
+    let delayMs: number;
+    if (isInitialEvent) {
+      // Launch the first packet promptly when PLAY is pressed
+      delayMs = Math.round(120 / speed);
+    } else {
+      const currentShowing =
+        state.activeEventIndex !== null ? currentEvents[state.activeEventIndex] : null;
+      const upcoming = currentEvents[state.visibleEventCount];
+
+      const flightBase = currentShowing
+        ? currentShowing.quick
+          ? timing.quickFlightMs
+          : currentShowing.via && currentShowing.via.length > 0
+            ? timing.multiHopFlightMs
+            : timing.flightMs
+        : timing.flightMs;
+
+      let baseTotal = flightBase + timing.dwellMs;
+      if (currentShowing && upcoming.stepIndex !== currentShowing.stepIndex) {
+        baseTotal += timing.stepPauseMs;
+      }
+      delayMs = Math.round(baseTotal / speed);
     }
 
     timerRef.current = window.setTimeout(() => {
       advanceOneEvent();
-    }, Math.round(delay / speed));
+    }, delayMs);
 
     return clearScheduled;
   }, [
     state.playing,
     state.visibleEventCount,
+    state.activeEventIndex,
     state.view,
-    state.started,
     speed,
     branch.events,
     advanceOneEvent,

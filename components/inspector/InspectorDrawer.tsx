@@ -123,8 +123,8 @@ function WireHexView({ payload }: { payload: WireHexPayload }) {
         {/* Hex & ASCII Dump */}
         <div className="overflow-y-auto bg-[var(--panel-alt)] p-4 font-mono text-[11px]">
           <div className="mb-2 flex items-center justify-between text-[10px] font-extrabold tracking-wider text-[var(--ink-muted)] uppercase">
-            <span>BYTES</span>
-            <span>{payload.bytes.length} in this frame</span>
+            <span>BYTE</span>
+            <span>{payload.bytes.length} byte pada frame ini</span>
           </div>
           <div className="space-y-1">
             {rows.map(({ offset, slice }) => (
@@ -215,7 +215,7 @@ function HttpPayloadView({ payload }: { payload: HttpPayload }) {
     <div className="grid flex-1 min-h-0 grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-[var(--line-soft)]">
       <div className="overflow-y-auto p-4 space-y-3">
         <div className="text-[10px] font-extrabold uppercase tracking-wider text-[var(--ink-muted)]">
-          RAW HTTP {payload.direction}
+          HTTP MENTAH ({payload.direction === "request" ? "PERMINTAAN" : "RESPONS"})
         </div>
         <pre className="whitespace-pre-wrap break-all rounded-[2px] border border-[var(--line-mid)] bg-[var(--panel-alt)] p-3 text-[11px] leading-relaxed text-[var(--ink-strong)]">
           {renderHighlighted()}
@@ -286,13 +286,13 @@ function TelemetryView({ payload }: { payload: TelemetryPayload }) {
           </h4>
         </div>
         <span className="rounded-[2px] bg-[var(--green)] px-2.5 py-1 text-xs font-extrabold text-white">
-          ACTION: {payload.action}
+          AKSI: {payload.action}
         </span>
       </div>
 
       <div className="space-y-2">
         <div className="text-[10px] font-extrabold uppercase tracking-wider text-[var(--ink-muted)]">
-          Matched Artifact / Signature
+          Artifak / Pola Terdeteksi
         </div>
         <pre className="overflow-x-auto rounded-[2px] border border-[var(--line-mid)] bg-[var(--panel-alt)] p-3 text-xs text-[var(--ink-strong)]">
           {payload.matchedInput}
@@ -305,7 +305,7 @@ function TelemetryView({ payload }: { payload: TelemetryPayload }) {
 
       {payload.mitigationHint && (
         <div className="rounded-[2px] border border-[var(--line-mid)] bg-[var(--panel-alt)] p-3 text-xs text-[var(--ink-soft)]">
-          <strong className="text-[var(--ink-strong)]">Hardening Tip:</strong>{" "}
+          <strong className="text-[var(--ink-strong)]">Tips Pengamanan:</strong>{" "}
           {payload.mitigationHint}
         </div>
       )}
@@ -327,7 +327,7 @@ export function InspectorDrawer({
     <div
       className="absolute inset-0 z-20 flex flex-col bg-[var(--panel)]"
       role="region"
-      aria-label="Payload & Packet Inspector"
+      aria-label="Inspektor Paket & Payload"
     >
       {/* Inspector Header */}
       <div className="flex items-center justify-between gap-3 border-b border-[var(--line-mid)] px-4 py-2.5">
@@ -369,7 +369,7 @@ export function InspectorDrawer({
           <button
             type="button"
             onClick={onClose}
-            title="Close inspector (Esc)"
+            title="Tutup inspektor (Esc)"
             className="grid h-7 w-7 place-items-center rounded-[2px] border border-[var(--line-mid)] text-xs font-bold hover:border-[var(--active)]"
           >
             ✕

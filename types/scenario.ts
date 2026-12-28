@@ -22,6 +22,8 @@ export interface TrafficEvent {
   stepIndex: number;
   type: "packet" | "stream" | "note" | "alert" | "block";
   from: TopologyNodeId;
+  /** Optional intermediate transit nodes (e.g. ["internet"] or ["waf"]) */
+  via?: TopologyNodeId[];
   to: TopologyNodeId;
   tone: ColorTone;
   packetLabel: string;

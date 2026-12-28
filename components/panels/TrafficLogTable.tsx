@@ -54,7 +54,7 @@ export function TrafficLogTable({
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--line-soft)] px-4 py-2">
         <div className="flex flex-wrap items-center gap-4">
           <h2 className="text-xs font-extrabold tracking-[0.12em] text-[var(--ink-strong)] uppercase">
-            Traffic &amp; Telemetry Log
+            Log Trafik &amp; Telemetri
           </h2>
 
           <div className="hidden sm:flex items-center gap-3 text-[11px] text-[var(--ink-soft)]">
@@ -70,7 +70,7 @@ export function TrafficLogTable({
         <div className="flex items-center gap-1.5">
           {/* Speed selector */}
           <select
-            aria-label="Playback speed"
+            aria-label="Kecepatan simulasi"
             value={speed}
             onChange={(e) => onChangeSpeed(Number(e.target.value) as PlaybackSpeed)}
             className="h-8 rounded-[2px] border border-[var(--line-mid)] bg-[var(--panel-alt)] px-2 text-xs font-bold text-[var(--ink-strong)]"
@@ -85,7 +85,7 @@ export function TrafficLogTable({
           <button
             type="button"
             onClick={onPrevStep}
-            title="Previous step (←)"
+            title="Langkah sebelumnya (←)"
             className="grid h-8 w-8 place-items-center rounded-[2px] border border-[var(--line-mid)] bg-[var(--panel)] text-xs font-bold text-[var(--ink-strong)] hover:border-[var(--active)]"
           >
             ‹
@@ -94,26 +94,26 @@ export function TrafficLogTable({
           <button
             type="button"
             onClick={onTogglePlay}
-            title="Play / Pause (Space)"
-            className="h-8 min-w-[84px] rounded-[2px] bg-[var(--active)] px-3 text-xs font-extrabold tracking-wider text-white transition-opacity hover:opacity-90"
+            title="Mulai / Jeda (Spasi)"
+            className="h-8 min-w-[92px] rounded-[2px] bg-[var(--active)] px-3 text-xs font-extrabold tracking-wider text-white transition-opacity hover:opacity-90"
           >
-            {playing ? "❚❚ PAUSE" : done ? "▶ REPLAY" : "▶ PLAY"}
+            {playing ? "❚❚ JEDA" : done ? "▶ ULANGI" : "▶ MULAI"}
           </button>
 
           <button
             type="button"
             onClick={onStepForward}
             disabled={visibleEvents.length >= totalEvents}
-            title="Step one event (S)"
+            title="Maju satu event (S)"
             className="h-8 rounded-[2px] border border-[var(--line-mid)] bg-[var(--panel)] px-2.5 text-xs font-bold text-[var(--ink-strong)] hover:border-[var(--active)] disabled:opacity-40"
           >
-            STEP
+            LANGKAH
           </button>
 
           <button
             type="button"
             onClick={onReset}
-            title="Reset (Esc)"
+            title="Ulang dari awal (Esc)"
             className="h-8 rounded-[2px] border border-[var(--line-mid)] bg-[var(--panel)] px-2.5 text-xs font-bold text-[var(--ink-soft)] hover:border-[var(--active)] hover:text-[var(--ink-strong)]"
           >
             ↻ RESET
@@ -127,12 +127,12 @@ export function TrafficLogTable({
           <thead className="sticky top-0 z-10 border-b border-[var(--line-soft)] bg-[var(--panel-alt)] text-[10px] font-extrabold tracking-wider text-[var(--ink-muted)] uppercase">
             <tr>
               <th className="px-3 py-1.5 w-12">NO.</th>
-              <th className="px-3 py-1.5 w-20">TIME</th>
-              <th className="px-3 py-1.5">SOURCE</th>
-              <th className="px-3 py-1.5">DESTINATION</th>
+              <th className="px-3 py-1.5 w-20">WAKTU</th>
+              <th className="px-3 py-1.5">SUMBER</th>
+              <th className="px-3 py-1.5">TUJUAN</th>
               <th className="px-3 py-1.5 w-24">PROTO</th>
               <th className="px-3 py-1.5">INFO</th>
-              <th className="px-3 py-1.5 w-20 text-right">SIZE</th>
+              <th className="px-3 py-1.5 w-20 text-right">UKURAN</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[var(--line-soft)]">
@@ -142,8 +142,8 @@ export function TrafficLogTable({
                   colSpan={7}
                   className="px-4 py-6 text-center text-xs text-[var(--ink-muted)]"
                 >
-                  Press <strong>PLAY</strong> or <strong>STEP</strong> to capture traffic &amp; telemetry events. Click any row with{" "}
-                  <span className="underline">inspectable payload</span> to open the deep inspector.
+                  Tekan <strong>MULAI</strong> atau <strong>LANGKAH</strong> untuk merekam trafik &amp; telemetri. Klik baris berlabel{" "}
+                  <span className="underline">PERIKSA</span> untuk membuka inspektor mendalam.
                 </td>
               </tr>
             ) : (
@@ -197,7 +197,7 @@ export function TrafficLogTable({
                         <span>{ev.row.info}</span>
                         {hasInspector && (
                           <span className="rounded-[2px] border border-[var(--active)] px-1 text-[9px] font-bold text-[var(--active)]">
-                            INSPECT
+                            PERIKSA
                           </span>
                         )}
                       </span>
