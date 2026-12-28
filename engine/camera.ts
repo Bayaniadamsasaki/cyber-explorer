@@ -1,12 +1,13 @@
 import { CANVAS_HEIGHT, CANVAS_WIDTH, TOPOLOGY_NODES } from "@/data/topology/nodes";
 import type { TopologyNodeId, ViewBoxRect } from "@/types/topology";
 
-const DEFAULT_PADDING = 38;
-const MIN_CAMERA_WIDTH = 225;
-const MAX_LABEL_SCALE = 1.45;
+const DEFAULT_PADDING = 36;
+const MIN_CAMERA_WIDTH = 340;
+const MAX_LABEL_SCALE = 1.38;
 
 /**
- * Snappy ease-out curve with subtle kinetic settle so zoom-in/zoom-out feels lively.
+ * Kurva ease-in-out mulus (sinusoidal-cubic) agar kamera mulai halus,
+ * bergerak presisi, dan mendarat lembut tanpa hentakan.
  */
 export function easeCamera(t: number): number {
   const clamped = Math.min(1, Math.max(0, t));
@@ -16,8 +17,9 @@ export function easeCamera(t: number): number {
 }
 
 /**
- * Menghitung target SVG viewBox secara dinamis agar saat simulasi berjalan
- * kamera zoom-in tajam ke node/segmen aktif, dan zoom-out lega saat jeda/selesai.
+ * Menghitung target SVG viewBox dengan batas visual aktual ikon (skala 1.52x)
+ * plus label di bawahnya sehingga perangkat selalu persis & utuh di area kanvas
+ * (tidak terpotong pill atas maupun dock kontrol bawah).
  */
 export function computeFocusViewBox(
   focusNodes: TopologyNodeId[],
@@ -44,17 +46,21 @@ export function computeFocusViewBox(
 
   for (const id of targets) {
     const meta = TOPOLOGY_NODES[id];
-    const halfW = isTightFocus ? 52 : meta.bounds.width / 2;
-    const halfH = isTightFocus ? 50 : meta.bounds.height / 2;
+    // Jangkauan visual aktual: lebar ikon 1.52x (±82), puncak atas menara/laptop (-108), dasar label+badge (+102)
+    const halfW = isTightFocus ? 82 : Math.max(meta.bounds.width / 2, 86);
+    const reachTop = isTightFocus ? 108 : Math.max(meta.bounds.height / 2 + 18, 108);
+    const reachBottom = isTightFocus ? 100 : Math.max(meta.bounds.height / 2 + 14, 102);
+
     minX = Math.min(minX, meta.position.x - halfW);
-    minY = Math.min(minY, meta.position.y - halfH);
+    minY = Math.min(minY, meta.position.y - reachTop);
     maxX = Math.max(maxX, meta.position.x + halfW);
-    maxY = Math.max(maxY, meta.position.y + halfH);
+    maxY = Math.max(maxY, meta.position.y + reachBottom);
   }
 
-  const effectivePad = isTightFocus ? 20 : padding;
-  const extraTop = isTightFocus ? 26 : 28;
-  const extraBottom = isTightFocus ? 52 : 46;
+  const effectivePad = isTightFocus ? 24 : padding;
+  // Ruang bebas proporsional untuk pill mengambang di atas & dock playback di bawah
+  const extraTop = isTightFocus ? 32 : 34;
+  const extraBottom = isTightFocus ? 44 : 42;
 
   const boxX = minX - effectivePad;
   const boxY = minY - effectivePad - extraTop;

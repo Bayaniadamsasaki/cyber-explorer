@@ -268,8 +268,8 @@ export function IsometricStage({
 
     const start = performance.now();
     const duration = Math.max(
-      260,
-      Math.round(PLAYBACK_TIMINGS.network.cameraMs / Math.max(0.75, speedRef.current))
+      300,
+      Math.round(PLAYBACK_TIMINGS.network.cameraMs / Math.max(0.65, speedRef.current))
     );
 
     const tick = (now: number) => {

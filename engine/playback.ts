@@ -19,12 +19,12 @@ export const PLAYBACK_TIMINGS: Record<
   }
 > = {
   network: {
-    flightMs: 1200,
-    multiHopFlightMs: 1450,
-    quickFlightMs: 550,
-    dwellMs: 420,
-    stepPauseMs: 800,
-    cameraMs: 420,
+    flightMs: 1250,
+    multiHopFlightMs: 1550,
+    quickFlightMs: 600,
+    dwellMs: 640,
+    stepPauseMs: 880,
+    cameraMs: 640,
   },
   sequence: {
     flightMs: 650,
