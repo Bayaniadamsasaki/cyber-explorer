@@ -135,3 +135,29 @@ body {
     animation: none !important;
   }
 }
+
+/* Desktop Bento Studio grid (>= 1280px) while <1280px reflows natively for phone/tablet */
+@media (min-width: 1280px) {
+  .bento-shell-grid {
+    display: grid;
+    height: 100%;
+    min-height: 0;
+    gap: 0.75rem;
+    grid-template-columns: minmax(0, 1fr) 310px;
+    grid-template-rows: minmax(0, 1fr) 210px;
+  }
+
+  .bento-shell-grid[data-list="open"] {
+    grid-template-columns: 330px minmax(0, 1fr) 310px;
+  }
+
+  .bento-shell-grid[data-focus="on"] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .bento-shell-grid[data-list="open"][data-focus="on"] {
+    grid-template-columns: 330px minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+}

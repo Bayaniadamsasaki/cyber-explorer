@@ -325,7 +325,7 @@ export function InspectorDrawer({
 
   return (
     <div
-      className="absolute inset-0 z-20 flex flex-col bg-(--panel)"
+      className="fixed inset-0 z-40 flex flex-col bg-(--panel) md:absolute md:inset-0 md:z-20"
       role="region"
       aria-label="Inspektor Paket & Payload"
     >
@@ -349,12 +349,12 @@ export function InspectorDrawer({
           </div>
         </div>
 
-        <div className="flex items-center gap-1">
+        <div className="flex shrink-0 items-center gap-1.5">
           <button
             type="button"
             disabled={!hasPrev}
             onClick={onPrev}
-            className="grid h-7 w-7 place-items-center rounded-lg border border-(--line-mid) text-xs font-bold disabled:opacity-35 hover:border-(--active)"
+            className="grid h-9 w-9 place-items-center rounded-lg border border-(--line-mid) text-xs font-bold disabled:opacity-35 hover:border-(--active) md:h-7 md:w-7"
           >
             ‹
           </button>
@@ -362,7 +362,7 @@ export function InspectorDrawer({
             type="button"
             disabled={!hasNext}
             onClick={onNext}
-            className="grid h-7 w-7 place-items-center rounded-lg border border-(--line-mid) text-xs font-bold disabled:opacity-35 hover:border-(--active)"
+            className="grid h-9 w-9 place-items-center rounded-lg border border-(--line-mid) text-xs font-bold disabled:opacity-35 hover:border-(--active) md:h-7 md:w-7"
           >
             ›
           </button>
@@ -370,7 +370,7 @@ export function InspectorDrawer({
             type="button"
             onClick={onClose}
             title="Tutup inspektor (Esc)"
-            className="grid h-7 w-7 place-items-center rounded-lg border border-(--line-mid) text-xs font-bold hover:border-(--active)"
+            className="grid h-9 w-9 place-items-center rounded-lg border border-(--line-mid) text-xs font-bold hover:border-(--active) md:h-7 md:w-7"
           >
             ✕
           </button>

@@ -19,6 +19,7 @@ interface ScenarioSidebarProps {
   activeBranch: ScenarioBranch;
   progressMap: Record<string, ScenarioProgress>;
   onSelectScenario: (id: string, stepIndex?: number) => void;
+  onCloseDrawer?: () => void;
 }
 
 const COMPACT_CAT_LABELS: Record<SecurityCategory, string> = {
@@ -61,6 +62,7 @@ export function ScenarioSidebar({
   activeBranch,
   progressMap,
   onSelectScenario,
+  onCloseDrawer,
 }: ScenarioSidebarProps) {
   const [filter, setFilter] = useState<"all" | SecurityCategory>("all");
 
@@ -97,13 +99,27 @@ export function ScenarioSidebar({
     <aside className="flex h-full min-h-0 flex-col overflow-hidden rounded-xl border border-(--line-mid) bg-(--panel) shadow-(--shadow-card)">
       {/* Sidebar Header */}
       <div className="border-b border-(--line-soft) px-3.5 pb-3 pt-3.5 space-y-2.5">
-        <div className="flex items-center justify-between px-0.5">
-          <h2 className="text-xs font-bold tracking-tight text-(--ink-strong)">
-            Skenario Keamanan
-          </h2>
-          <span className="font-mono-tech text-[10px] font-bold text-(--ink-muted)">
-            {filtered.length}/{scenarios.length}
-          </span>
+        <div className="flex items-center justify-between gap-2 px-0.5">
+          <div className="flex items-center gap-2">
+            <h2 className="text-xs font-bold tracking-tight text-(--ink-strong)">
+              Skenario Keamanan
+            </h2>
+            <span className="font-mono-tech text-[10px] font-bold text-(--ink-muted)">
+              {filtered.length}/{scenarios.length}
+            </span>
+          </div>
+
+          {onCloseDrawer && (
+            <button
+              type="button"
+              onClick={onCloseDrawer}
+              aria-label="Tutup daftar skenario"
+              className="flex h-8 items-center gap-1 rounded-lg border border-(--line-mid) bg-(--panel-alt) px-2.5 text-[11px] font-bold text-(--ink-strong) xl:hidden"
+            >
+              <span>✕</span>
+              <span>Tutup</span>
+            </button>
+          )}
         </div>
 
         {/* 3x2 Symmetrical Badge Filter Grid */}
@@ -121,7 +137,7 @@ export function ScenarioSidebar({
                 role="tab"
                 aria-selected={active}
                 onClick={() => setFilter(tab.key)}
-                className={`flex items-center justify-between gap-1 rounded-full border px-2.5 py-1 text-[10px] font-bold tracking-wide transition-colors ${
+                className={`flex min-h-8 items-center justify-between gap-1 rounded-full border px-2.5 py-1 text-[10px] font-bold tracking-wide transition-colors xl:min-h-0 ${
                   active
                     ? "border-(--active) bg-(--active) text-white"
                     : "border-(--line-mid) bg-transparent text-(--ink-soft) hover:border-(--active) hover:text-(--ink-strong)"
@@ -317,8 +333,8 @@ export function ScenarioSidebar({
 
       {/* Compact Footer */}
       <div className="flex items-center justify-between border-t border-(--line-soft) bg-(--panel-alt) px-3.5 py-2 text-[10px] text-(--ink-muted)">
-        <span>Klik langkah untuk lompat</span>
-        <span className="font-mono-tech">
+        <span>Ketuk langkah untuk lompat</span>
+        <span className="font-mono-tech hidden xl:inline">
           <kbd className="rounded border border-(--line-mid) bg-(--panel) px-1 font-bold text-(--ink-soft)">
             N
           </kbd>{" "}

@@ -46,8 +46,76 @@ export function TrafficLogTable({
         </div>
       </div>
 
-      {/* Table */}
-      <div className="flex-1 overflow-auto">
+      {/* Compact Card List (< lg: phone & tablet split column) */}
+      <div className="flex-1 overflow-y-auto divide-y divide-(--line-soft) lg:hidden">
+        {visibleEvents.length === 0 ? (
+          <div className="px-4 py-8 text-center text-xs text-(--ink-muted)">
+            Tekan <strong>Mulai</strong> atau <strong>Langkah</strong> untuk merekam aliran trafik &amp; telemetri.
+          </div>
+        ) : (
+          visibleEvents.map((ev) => {
+            const hasInspector = Boolean(ev.inspector);
+            const isSelected = inspectedEventId === ev.id;
+            return (
+              <button
+                key={ev.id}
+                type="button"
+                disabled={!hasInspector}
+                onClick={() => hasInspector && onInspectEvent(ev.id)}
+                className={`block w-full px-3.5 py-3 text-left transition-colors ${
+                  isSelected
+                    ? "bg-[color-mix(in_srgb,var(--active)_14%,transparent)]"
+                    : hasInspector
+                      ? "hover:bg-[color-mix(in_srgb,var(--active)_8%,transparent)] active:bg-[color-mix(in_srgb,var(--active)_14%,transparent)]"
+                      : ""
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <span
+                      className={`inline-grid h-5 w-5 place-items-center rounded-full text-[10px] font-bold text-white ${DOT_BG[ev.tone]}`}
+                    >
+                      {ev.row.no}
+                    </span>
+                    <span className="font-mono-tech text-xs font-bold text-(--active)">
+                      {ev.row.protocol}
+                    </span>
+                    <span className="font-mono-tech text-[11px] text-(--ink-soft)">
+                      {ev.row.timeSec.toFixed(3)}s
+                    </span>
+                  </div>
+
+                  {hasInspector ? (
+                    <span className="rounded-full border border-(--active) px-2.5 py-0.5 text-[10px] font-bold text-(--active)">
+                      Periksa ›
+                    </span>
+                  ) : (
+                    <span className="font-mono-tech text-[10px] text-(--ink-muted)">
+                      {ev.row.sizeLabel}
+                    </span>
+                  )}
+                </div>
+
+                <div className="font-mono-tech mt-1.5 text-[11px] font-semibold text-(--ink-strong)">
+                  {ev.row.source} → {ev.row.destination}
+                </div>
+
+                <div className="mt-1 flex items-baseline justify-between gap-2 text-[11px] text-(--ink-soft)">
+                  <span className="line-clamp-2 break-all font-mono-tech">{ev.row.info}</span>
+                  {hasInspector && (
+                    <span className="font-mono-tech shrink-0 text-[10px] text-(--ink-muted)">
+                      {ev.row.sizeLabel}
+                    </span>
+                  )}
+                </div>
+              </button>
+            );
+          })
+        )}
+      </div>
+
+      {/* Desktop Table (>= lg) */}
+      <div className="hidden flex-1 overflow-auto lg:block">
         <table className="font-mono-tech w-full border-collapse text-left text-[11px]">
           <thead className="sticky top-0 z-10 border-b border-(--line-soft) bg-(--panel-alt) text-[10px] font-bold tracking-wider text-(--ink-muted) uppercase">
             <tr>

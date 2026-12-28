@@ -29,8 +29,8 @@ export function SequenceStage({
   const colWidth = 100 / Math.max(branch.nodes.length, 1);
 
   return (
-    <div className="studio-canvas h-full w-full overflow-auto px-6 pb-20 pt-16">
-      <div className="min-w-160">
+    <div className="studio-canvas h-full w-full overflow-auto px-3 pb-4 pt-3 sm:px-6 md:pb-20 md:pt-16">
+      <div className="min-w-145 sm:min-w-160">
         {/* Actor Column Headers */}
         <div
           className="grid border-b border-(--line-mid) pb-3 text-center"

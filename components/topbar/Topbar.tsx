@@ -39,11 +39,11 @@ export function Topbar({
   ).length;
 
   return (
-    <header className="mx-3 mt-3 flex h-14 shrink-0 items-center justify-between gap-3 rounded-xl border border-(--line-mid) bg-(--panel) px-4 shadow-(--shadow-card)">
+    <header className="mx-2 mt-2 flex h-13 shrink-0 items-center justify-between gap-2 rounded-xl border border-(--line-mid) bg-(--panel) px-2.5 shadow-(--shadow-card) sm:mx-3 sm:mt-3 sm:h-14 sm:gap-3 sm:px-4">
       {/* Brand Mark */}
-      <div className="flex items-center gap-3">
-        <div className="grid h-9 w-9 place-items-center rounded-lg bg-[color-mix(in_srgb,var(--active)_14%,transparent)] text-(--active)">
-          <svg viewBox="0 0 28 28" className="h-5 w-5" fill="none" aria-hidden="true">
+      <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+        <div className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[color-mix(in_srgb,var(--active)_14%,transparent)] text-(--active) sm:h-9 sm:w-9">
+          <svg viewBox="0 0 28 28" className="h-4.5 w-4.5 sm:h-5 sm:w-5" fill="none" aria-hidden="true">
             <path
               d="M14 2.5L24 7v7.2c0 6-4.3 10.7-10 12.3C8.3 24.9 4 20.2 4 14.2V7l10-4.5Z"
               stroke="currentColor"
@@ -54,11 +54,11 @@ export function Topbar({
           </svg>
         </div>
 
-        <div className="leading-tight">
-          <h1 className="text-sm font-bold tracking-tight text-(--ink-strong)">
+        <div className="min-w-0 leading-tight">
+          <h1 className="truncate text-sm font-bold tracking-tight text-(--ink-strong)">
             Cyber<span className="text-(--active)">Explorer</span>
           </h1>
-          <p className="text-[10px] font-medium text-(--ink-muted)">
+          <p className="hidden text-[10px] font-medium text-(--ink-muted) sm:block">
             Studio Simulasi Serangan &amp; Pertahanan
           </p>
         </div>
@@ -93,14 +93,16 @@ export function Topbar({
       </div>
 
       {/* Search & Progress */}
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-1.5 sm:gap-2">
         <button
           type="button"
           onClick={onOpenSearch}
-          className="flex h-8 items-center gap-3 rounded-lg border border-(--line-mid) bg-(--panel-alt) px-3 text-xs text-(--ink-soft) transition-colors hover:border-(--active) hover:text-(--ink-strong)"
+          aria-label="Cari skenario dan CWE"
+          className="grid h-9 w-9 place-items-center rounded-lg border border-(--line-mid) bg-(--panel-alt) text-sm text-(--ink-soft) transition-colors hover:border-(--active) hover:text-(--ink-strong) sm:flex sm:h-8 sm:w-auto sm:items-center sm:gap-3 sm:px-3 sm:text-xs"
         >
-          <span>⌕ Cari skenario &amp; CWE...</span>
-          <kbd className="font-mono-tech rounded border border-(--line-mid) bg-(--panel) px-1.5 py-0.2 text-[10px] font-bold text-(--ink-muted)">
+          <span>⌕</span>
+          <span className="hidden sm:inline">Cari skenario &amp; CWE...</span>
+          <kbd className="font-mono-tech hidden rounded border border-(--line-mid) bg-(--panel) px-1.5 py-0.2 text-[10px] font-bold text-(--ink-muted) md:inline">
             Ctrl K
           </kbd>
         </button>
@@ -117,26 +119,27 @@ export function Topbar({
       </div>
 
       {/* View Tools & Theme */}
-      <div className="flex items-center gap-1.5">
+      <div className="flex shrink-0 items-center gap-1.5">
         <button
           type="button"
           onClick={onToggleList}
           aria-pressed={isListOpen}
           title="Tampilkan/Sembunyikan daftar skenario (L)"
-          className={`grid h-8 w-8 place-items-center rounded-lg border text-xs font-bold transition-colors ${
+          className={`flex h-9 items-center justify-center gap-1.5 rounded-lg border px-2.5 text-xs font-bold transition-colors xl:h-8 xl:w-8 xl:px-0 ${
             isListOpen
               ? "border-(--active) bg-[color-mix(in_srgb,var(--active)_12%,transparent)] text-(--active)"
               : "border-(--line-mid) bg-(--panel-alt) text-(--ink-soft) hover:text-(--ink-strong)"
           }`}
         >
-          ☰
+          <span>☰</span>
+          <span className="text-[11px] xl:hidden">Skenario</span>
         </button>
         <button
           type="button"
           onClick={onToggleFocus}
           aria-pressed={isFocusMode}
           title="Mode fokus kanvas (D)"
-          className={`hidden md:grid h-8 w-8 place-items-center rounded-lg border text-xs font-bold transition-colors ${
+          className={`hidden xl:grid h-8 w-8 place-items-center rounded-lg border text-xs font-bold transition-colors ${
             isFocusMode
               ? "border-(--active) bg-(--active) text-white"
               : "border-(--line-mid) bg-(--panel-alt) text-(--ink-soft) hover:text-(--ink-strong)"
@@ -148,7 +151,7 @@ export function Topbar({
           type="button"
           onClick={onOpenShortcuts}
           title="Pintasan keyboard (?)"
-          className="grid h-8 w-8 place-items-center rounded-lg border border-(--line-mid) bg-(--panel-alt) text-xs font-bold text-(--ink-soft) transition-colors hover:border-(--active) hover:text-(--ink-strong)"
+          className="hidden lg:grid h-8 w-8 place-items-center rounded-lg border border-(--line-mid) bg-(--panel-alt) text-xs font-bold text-(--ink-soft) transition-colors hover:border-(--active) hover:text-(--ink-strong)"
         >
           ?
         </button>
@@ -156,14 +159,14 @@ export function Topbar({
         <div
           role="group"
           aria-label="Tema"
-          className="ml-1 flex h-8 overflow-hidden rounded-lg border border-(--line-mid) bg-(--panel-alt) p-0.5"
+          className="flex h-9 overflow-hidden rounded-lg border border-(--line-mid) bg-(--panel-alt) p-0.5 sm:ml-1 sm:h-8"
         >
           <button
             type="button"
             onClick={() => onSetTheme("light")}
             aria-pressed={theme === "light"}
             title="Tema terang (T)"
-            className={`rounded-md px-2 text-xs font-bold transition-colors ${
+            className={`min-w-8 rounded-md px-2 text-xs font-bold transition-colors sm:min-w-0 ${
               theme === "light"
                 ? "bg-(--panel) text-(--ink-strong) shadow-sm"
                 : "text-(--ink-muted) hover:text-(--ink-strong)"
@@ -176,7 +179,7 @@ export function Topbar({
             onClick={() => onSetTheme("dark")}
             aria-pressed={theme === "dark"}
             title="Tema gelap (T)"
-            className={`rounded-md px-2 text-xs font-bold transition-colors ${
+            className={`min-w-8 rounded-md px-2 text-xs font-bold transition-colors sm:min-w-0 ${
               theme === "dark"
                 ? "bg-(--panel) text-(--ink-strong) shadow-sm"
                 : "text-(--ink-muted) hover:text-(--ink-strong)"
