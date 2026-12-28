@@ -63,6 +63,7 @@ export function ScenarioSidebar({
   onSelectScenario,
 }: ScenarioSidebarProps) {
   const [filter, setFilter] = useState<"all" | SecurityCategory>("all");
+  const [searchQuery, setSearchQuery] = useState("");
 
   const categories = useMemo(() => {
     const counts: Partial<Record<SecurityCategory, number>> = {};
@@ -72,90 +73,112 @@ export function ScenarioSidebar({
     return Object.entries(counts) as Array<[SecurityCategory, number]>;
   }, [scenarios]);
 
-  const filtered = useMemo(
-    () =>
+  const filtered = useMemo(() => {
+    const byCat =
       filter === "all"
         ? scenarios
-        : scenarios.filter((s) => s.category === filter),
-    [scenarios, filter]
-  );
+        : scenarios.filter((s) => s.category === filter);
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return byCat;
+    return byCat.filter((s) =>
+      [s.name, s.subtitle, ...s.tags].join(" ").toLowerCase().includes(q)
+    );
+  }, [scenarios, filter, searchQuery]);
+
+  const filterItems: Array<{
+    key: "all" | SecurityCategory;
+    label: string;
+    count: number;
+  }> = [
+    { key: "all", label: "SEMUA", count: scenarios.length },
+    ...categories.map(([cat, count]) => ({
+      key: cat,
+      label: COMPACT_CAT_LABELS[cat],
+      count,
+    })),
+  ];
 
   return (
     <aside className="flex h-full min-h-0 flex-col border border-[var(--line-mid)] bg-[var(--panel)]">
       {/* Sidebar Header */}
-      <div className="border-b border-[var(--line-soft)] px-4 pt-3">
-        <div className="flex items-center justify-between">
+      <div className="border-b border-[var(--line-soft)] px-3.5 pb-3 pt-3 space-y-2.5">
+        <div className="flex items-center justify-between px-0.5">
           <h2 className="text-[11px] font-extrabold tracking-[0.14em] text-[var(--ink-strong)] uppercase">
             Skenario Keamanan
           </h2>
           <span className="text-[10px] font-bold text-[var(--ink-muted)]">
-            {filtered.length} MATERI
+            {filtered.length}/{scenarios.length}
           </span>
         </div>
 
-        {/* Single-row underline category tabs */}
+        {/* 3x2 Symmetrical Segmented Filter Grid */}
         <div
-          className="mt-2.5 flex items-center gap-1 overflow-x-auto"
+          className="grid grid-cols-3 gap-1 rounded-[3px] border border-[var(--line-soft)] bg-[var(--panel-alt)] p-1"
           role="tablist"
           aria-label="Kategori skenario"
         >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={filter === "all"}
-            onClick={() => setFilter("all")}
-            className={`inline-flex shrink-0 items-center gap-1.5 border-b-2 px-2 pb-2 pt-1 text-[10px] font-extrabold tracking-wider transition-colors ${
-              filter === "all"
-                ? "border-[var(--active)] text-[var(--ink-strong)]"
-                : "border-transparent text-[var(--ink-muted)] hover:text-[var(--ink-soft)]"
-            }`}
-          >
-            <span>SEMUA</span>
-            <span
-              className={`rounded-full px-1.5 py-0.2 text-[9px] font-extrabold ${
-                filter === "all"
-                  ? "bg-[var(--active)] text-white"
-                  : "bg-[var(--panel-alt)] text-[var(--ink-soft)]"
-              }`}
-            >
-              {scenarios.length}
-            </span>
-          </button>
-
-          {categories.map(([cat, count]) => {
-            const active = filter === cat;
+          {filterItems.map((tab) => {
+            const active = filter === tab.key;
             return (
               <button
-                key={cat}
+                key={tab.key}
                 type="button"
                 role="tab"
                 aria-selected={active}
-                onClick={() => setFilter(cat)}
-                className={`inline-flex shrink-0 items-center gap-1.5 border-b-2 px-2 pb-2 pt-1 text-[10px] font-extrabold tracking-wider transition-colors ${
+                onClick={() => setFilter(tab.key)}
+                className={`flex items-center justify-between gap-1 rounded-[2px] px-2 py-1.5 text-[10px] font-extrabold tracking-wider transition-all ${
                   active
-                    ? "border-[var(--active)] text-[var(--ink-strong)]"
-                    : "border-transparent text-[var(--ink-muted)] hover:text-[var(--ink-soft)]"
+                    ? "bg-[var(--active)] text-white shadow-sm"
+                    : "text-[var(--ink-soft)] hover:bg-[var(--panel)] hover:text-[var(--ink-strong)]"
                 }`}
               >
-                <span>{COMPACT_CAT_LABELS[cat]}</span>
+                <span className="truncate">{tab.label}</span>
                 <span
-                  className={`rounded-full px-1.5 py-0.2 text-[9px] font-extrabold ${
+                  className={`rounded-[2px] px-1 py-0.2 text-[9px] font-extrabold tabular-nums ${
                     active
-                      ? "bg-[var(--active)] text-white"
-                      : "bg-[var(--panel-alt)] text-[var(--ink-soft)]"
+                      ? "bg-white/20 text-white"
+                      : "bg-[var(--panel)] text-[var(--ink-muted)]"
                   }`}
                 >
-                  {count}
+                  {tab.count}
                 </span>
               </button>
             );
           })}
         </div>
+
+        {/* Quick Inline Filter Input */}
+        <div className="flex items-center gap-2 rounded-[2px] border border-[var(--line-mid)] bg-[var(--bg)] px-2.5 py-1.5 focus-within:border-[var(--active)]">
+          <span className="text-[11px] text-[var(--ink-muted)]">⌕</span>
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Filter nama, CWE, OWASP..."
+            aria-label="Filter daftar skenario"
+            className="w-full bg-transparent text-[11px] text-[var(--ink-strong)] outline-none placeholder:text-[var(--ink-muted)]"
+          />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery("")}
+              aria-label="Bersihkan filter"
+              className="text-[10px] font-bold text-[var(--ink-muted)] hover:text-[var(--ink-strong)]"
+            >
+              ✕
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Scenario Accordion List */}
       <div className="flex-1 overflow-y-auto divide-y divide-[var(--line-soft)]">
-        {filtered.map((item) => {
+        {filtered.length === 0 ? (
+          <div className="p-6 text-center text-xs text-[var(--ink-muted)]">
+            Tidak ada skenario yang cocok dengan &ldquo;{searchQuery}&rdquo;.
+          </div>
+        ) : (
+          filtered.map((item) => {
           const isOpen = item.id === activeScenarioId;
           const prog = progressMap[item.id];
           const atkDone = Boolean(prog?.completedAttack);
@@ -333,7 +356,8 @@ export function ScenarioSidebar({
               </div>
             </div>
           );
-        })}
+        })
+        )}
       </div>
 
       {/* Compact Sidebar Footer */}
