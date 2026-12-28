@@ -40,7 +40,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
-      <body className="h-full overflow-hidden">{children}</body>
+      <body className="min-h-full overflow-x-hidden xl:h-full xl:overflow-hidden">{children}</body>
     </html>
   );
 }

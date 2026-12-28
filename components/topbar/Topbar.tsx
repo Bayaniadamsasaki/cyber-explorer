@@ -42,15 +42,24 @@ export function Topbar({
     <header className="mx-2 mt-2 flex h-13 shrink-0 items-center justify-between gap-2 rounded-xl border border-(--line-mid) bg-(--panel) px-2.5 shadow-(--shadow-card) sm:mx-3 sm:mt-3 sm:h-14 sm:gap-3 sm:px-4">
       {/* Brand Mark */}
       <div className="flex min-w-0 items-center gap-2 sm:gap-3">
-        <div className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[color-mix(in_srgb,var(--active)_14%,transparent)] text-(--active) sm:h-9 sm:w-9">
-          <svg viewBox="0 0 28 28" className="h-4.5 w-4.5 sm:h-5 sm:w-5" fill="none" aria-hidden="true">
+        <div className="grid h-8 w-8 shrink-0 place-items-center overflow-hidden rounded-xl bg-[#0C121E] ring-1 ring-[#14b8a6]/35 sm:h-9 sm:w-9">
+          <svg viewBox="0 0 64 64" className="h-7 w-7" fill="none" aria-hidden="true">
             <path
-              d="M14 2.5L24 7v7.2c0 6-4.3 10.7-10 12.3C8.3 24.9 4 20.2 4 14.2V7l10-4.5Z"
-              stroke="currentColor"
-              strokeWidth="2"
+              d="M32 12L49 21.8V41.2L32 51L15 41.2V21.8L32 12Z"
+              fill="#14B8A6"
+              fillOpacity="0.15"
+              stroke="#14B8A6"
+              strokeWidth="3.5"
               strokeLinejoin="round"
             />
-            <circle cx="14" cy="13.5" r="3" fill="currentColor" />
+            <path
+              d="M22.5 32.5L29.5 25.5L34.5 30.5L42 23"
+              stroke="#F8FAFC"
+              strokeWidth="3.4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <circle cx="42" cy="23" r="3.8" fill="#14B8A6" />
           </svg>
         </div>
 
