@@ -150,7 +150,7 @@ export function CyberExplorerShell({ scenarios }: CyberExplorerShellProps) {
           <button
             type="button"
             onClick={() => setMobileDrawerOpen(true)}
-            className="flex min-h-11 items-center justify-between gap-2 rounded-xl border border-(--line-mid) bg-(--panel) px-3.5 py-2 text-left shadow-(--shadow-card) md:hidden"
+            className="surface-3d flex min-h-11 items-center justify-between gap-2 rounded-2xl px-3.5 py-2 text-left md:hidden"
           >
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
@@ -171,29 +171,29 @@ export function CyberExplorerShell({ scenarios }: CyberExplorerShellProps) {
                   : scenario.subtitle}
               </div>
             </div>
-            <span className="shrink-0 rounded-full border border-(--line-mid) bg-(--panel-alt) px-2.5 py-1 text-[10px] font-bold text-(--active)">
+            <span className="btn-3d shrink-0 rounded-full px-2.5 py-1 text-[10px] font-bold text-(--active)">
               Ganti ▾
             </span>
           </button>
 
           {/* Simulation Stage */}
-          <section className="relative flex h-[54dvh] min-h-85 flex-col overflow-hidden rounded-xl border border-(--line-mid) bg-(--panel) shadow-(--shadow-card) md:col-span-2 md:block md:h-115 xl:col-span-1 xl:h-auto xl:min-h-0">
-            {/* Stage View & Mode Controls (bar on phone, floating corner pills on md+/desktop) */}
-            <div className="flex flex-wrap items-center justify-between gap-1.5 border-b border-(--line-soft) bg-(--panel-alt) px-2.5 py-2 md:pointer-events-none md:absolute md:inset-x-3.5 md:top-3.5 md:z-10 md:border-none md:bg-transparent md:p-0">
+          <section className="surface-3d relative flex h-[54dvh] min-h-85 flex-col overflow-hidden rounded-2xl md:col-span-2 md:block md:h-115 xl:col-span-1 xl:h-auto xl:min-h-0">
+            {/* Stage View & Mode Controls (single bar on phone, floating 3D corner pills on md+/desktop) */}
+            <div className="flex items-center justify-between gap-1 border-b border-(--line-soft) bg-(--panel-alt) px-2 py-1.5 sm:px-2.5 sm:py-2 md:pointer-events-none md:absolute md:inset-x-3.5 md:top-3.5 md:z-10 md:border-none md:bg-transparent md:p-0">
               {/* View Mode Pills */}
               <div
                 role="tablist"
                 aria-label="Tampilan simulasi"
-                className="pointer-events-auto flex items-center rounded-full border border-(--line-mid) bg-[color-mix(in_srgb,var(--panel)_92%,transparent)] p-0.5 backdrop-blur-md shadow-sm"
+                className="surface-3d-floating pointer-events-auto flex items-center gap-0.5 rounded-full p-0.5 sm:p-1"
               >
                 <button
                   type="button"
                   role="tab"
                   aria-selected={state.view === "network"}
                   onClick={() => setView("network")}
-                  className={`min-h-8 rounded-full px-2.5 py-1 text-[11px] font-bold transition-colors md:min-h-0 md:px-3 ${
+                  className={`min-h-8 rounded-full px-2 py-1 text-[10.5px] font-bold transition-all sm:px-2.5 sm:text-[11px] md:min-h-0 md:px-3 ${
                     state.view === "network"
-                      ? "bg-(--active) text-white"
+                      ? "btn-3d-accent text-white"
                       : "text-(--ink-soft) hover:text-(--ink-strong)"
                   }`}
                 >
@@ -204,9 +204,9 @@ export function CyberExplorerShell({ scenarios }: CyberExplorerShellProps) {
                   role="tab"
                   aria-selected={state.view === "sequence"}
                   onClick={() => setView("sequence")}
-                  className={`min-h-8 rounded-full px-2.5 py-1 text-[11px] font-bold transition-colors md:min-h-0 md:px-3 ${
+                  className={`min-h-8 rounded-full px-2 py-1 text-[10.5px] font-bold transition-all sm:px-2.5 sm:text-[11px] md:min-h-0 md:px-3 ${
                     state.view === "sequence"
-                      ? "bg-(--active) text-white"
+                      ? "btn-3d-accent text-white"
                       : "text-(--ink-soft) hover:text-(--ink-strong)"
                   }`}
                 >
@@ -218,15 +218,15 @@ export function CyberExplorerShell({ scenarios }: CyberExplorerShellProps) {
               <div
                 role="group"
                 aria-label="Mode simulasi"
-                className="pointer-events-auto flex items-center rounded-full border border-(--line-mid) bg-[color-mix(in_srgb,var(--panel)_92%,transparent)] p-0.5 backdrop-blur-md shadow-sm"
+                className="surface-3d-floating pointer-events-auto flex items-center gap-0.5 rounded-full p-0.5 sm:p-1"
               >
                 <button
                   type="button"
                   aria-pressed={state.mode === "attack"}
                   onClick={() => setMode("attack")}
-                  className={`min-h-8 rounded-full px-2.5 py-1 text-[11px] font-bold transition-colors md:min-h-0 md:px-3 ${
+                  className={`min-h-8 rounded-full px-2 py-1 text-[10.5px] font-bold transition-all sm:px-2.5 sm:text-[11px] md:min-h-0 md:px-3 ${
                     state.mode === "attack"
-                      ? "bg-(--red) text-white"
+                      ? "btn-3d-red text-white"
                       : "text-(--ink-soft) hover:text-(--ink-strong)"
                   }`}
                 >
@@ -236,9 +236,9 @@ export function CyberExplorerShell({ scenarios }: CyberExplorerShellProps) {
                   type="button"
                   aria-pressed={state.mode === "defend"}
                   onClick={() => setMode("defend")}
-                  className={`min-h-8 rounded-full px-2.5 py-1 text-[11px] font-bold transition-colors md:min-h-0 md:px-3 ${
+                  className={`min-h-8 rounded-full px-2 py-1 text-[10.5px] font-bold transition-all sm:px-2.5 sm:text-[11px] md:min-h-0 md:px-3 ${
                     state.mode === "defend"
-                      ? "bg-(--green) text-white"
+                      ? "btn-3d-green text-white"
                       : "text-(--ink-soft) hover:text-(--ink-strong)"
                   }`}
                 >
@@ -250,6 +250,7 @@ export function CyberExplorerShell({ scenarios }: CyberExplorerShellProps) {
             <div className="flex-1 min-h-0 w-full md:h-full">
               {state.view === "network" ? (
                 <IsometricStage
+                  sceneKey={`${scenario.id}-${state.mode}`}
                   branch={branch}
                   activeStep={state.activeStep}
                   started={state.started}
@@ -267,13 +268,13 @@ export function CyberExplorerShell({ scenarios }: CyberExplorerShellProps) {
               )}
             </div>
 
-            {/* Playback Dock (docked bar on phone, floating center pill on md+/desktop) */}
-            <div className="flex shrink-0 items-center justify-center gap-1.5 border-t border-(--line-soft) bg-(--panel-alt) px-2 py-2 md:absolute md:bottom-3.5 md:left-1/2 md:z-10 md:-translate-x-1/2 md:rounded-full md:border md:border-(--line-mid) md:bg-[color-mix(in_srgb,var(--panel)_88%,transparent)] md:px-2.5 md:py-1.5 md:backdrop-blur-md md:shadow-lg">
+            {/* Playback Dock (docked bar on phone, floating 3D pill on md+/desktop) */}
+            <div className="flex shrink-0 items-center justify-center gap-2 border-t border-(--line-soft) bg-(--panel-alt) px-2 py-2 md:surface-3d-floating md:absolute md:bottom-4 md:left-1/2 md:z-10 md:-translate-x-1/2 md:rounded-full md:px-3 md:py-1.5">
               <select
                 aria-label="Kecepatan simulasi"
                 value={state.speed}
                 onChange={(e) => setSpeed(Number(e.target.value) as PlaybackSpeed)}
-                className="font-mono-tech h-9 rounded-full border border-(--line-mid) bg-(--panel) px-2.5 text-[11px] font-bold text-(--ink-strong) outline-none md:h-7 md:bg-(--panel-alt) md:px-2"
+                className="btn-3d font-mono-tech h-9 rounded-full px-2.5 text-[11px] font-bold text-(--ink-strong) outline-none md:h-7 md:px-2.5"
               >
                 {PLAYBACK_SPEEDS.map((s) => (
                   <option key={s} value={s}>
@@ -286,7 +287,7 @@ export function CyberExplorerShell({ scenarios }: CyberExplorerShellProps) {
                 type="button"
                 onClick={() => jumpToStep(state.activeStep - 1)}
                 title="Langkah sebelumnya (←)"
-                className="grid h-9 w-9 place-items-center rounded-full border border-(--line-mid) bg-(--panel) text-xs font-bold text-(--ink-strong) hover:border-(--active) md:h-7 md:w-7 md:bg-(--panel-alt)"
+                className="btn-3d grid h-9 w-9 place-items-center rounded-full text-xs font-bold text-(--ink-strong) md:h-7 md:w-7"
               >
                 ‹
               </button>
@@ -295,7 +296,7 @@ export function CyberExplorerShell({ scenarios }: CyberExplorerShellProps) {
                 type="button"
                 onClick={togglePlay}
                 title="Mulai / Jeda (Spasi)"
-                className="h-9 min-w-23 rounded-full bg-(--active) px-4 text-xs font-bold text-white transition-opacity hover:opacity-90 md:h-7 md:min-w-21.5 md:px-3.5 md:text-[11px]"
+                className="btn-3d-accent h-9 min-w-23 rounded-full px-4 text-xs font-bold text-white md:h-7 md:min-w-21.5 md:px-3.5 md:text-[11px]"
               >
                 {state.playing ? "❚❚ Jeda" : state.done ? "▶ Ulangi" : "▶ Mulai"}
               </button>
@@ -305,7 +306,7 @@ export function CyberExplorerShell({ scenarios }: CyberExplorerShellProps) {
                 onClick={stepForward}
                 disabled={visibleEvents.length >= branch.events.length}
                 title="Maju satu event (S)"
-                className="h-9 rounded-full border border-(--line-mid) bg-(--panel) px-3.5 text-xs font-bold text-(--ink-strong) hover:border-(--active) disabled:opacity-40 md:h-7 md:bg-(--panel-alt) md:px-3 md:text-[11px]"
+                className="btn-3d h-9 rounded-full px-3.5 text-xs font-bold text-(--ink-strong) disabled:opacity-40 md:h-7 md:px-3 md:text-[11px]"
               >
                 Langkah
               </button>
@@ -314,7 +315,7 @@ export function CyberExplorerShell({ scenarios }: CyberExplorerShellProps) {
                 type="button"
                 onClick={reset}
                 title="Reset simulasi (Esc)"
-                className="grid h-9 w-9 place-items-center rounded-full border border-(--line-mid) bg-(--panel) text-xs font-bold text-(--ink-soft) hover:border-(--active) hover:text-(--ink-strong) md:h-7 md:w-7 md:bg-(--panel-alt)"
+                className="btn-3d grid h-9 w-9 place-items-center rounded-full text-xs font-bold text-(--ink-soft) hover:text-(--ink-strong) md:h-7 md:w-7"
               >
                 ↻
               </button>
@@ -345,16 +346,16 @@ export function CyberExplorerShell({ scenarios }: CyberExplorerShellProps) {
           <div
             role="tablist"
             aria-label="Panel informasi"
-            className="grid grid-cols-2 gap-1.5 rounded-xl border border-(--line-mid) bg-(--panel) p-1 shadow-(--shadow-card) md:hidden"
+            className="surface-3d grid grid-cols-2 gap-1.5 rounded-2xl p-1 md:hidden"
           >
             <button
               type="button"
               role="tab"
               aria-selected={mobileTab === "details"}
               onClick={() => setMobileTab("details")}
-              className={`min-h-10 rounded-lg px-3 py-1.5 text-xs font-bold transition-colors ${
+              className={`min-h-10 rounded-xl px-3 py-1.5 text-xs font-bold transition-all ${
                 mobileTab === "details"
-                  ? "bg-(--active) text-white"
+                  ? "btn-3d-accent text-white"
                   : "text-(--ink-soft)"
               }`}
             >
@@ -365,9 +366,9 @@ export function CyberExplorerShell({ scenarios }: CyberExplorerShellProps) {
               role="tab"
               aria-selected={mobileTab === "traffic"}
               onClick={() => setMobileTab("traffic")}
-              className={`min-h-10 rounded-lg px-3 py-1.5 text-xs font-bold transition-colors ${
+              className={`min-h-10 rounded-xl px-3 py-1.5 text-xs font-bold transition-all ${
                 mobileTab === "traffic"
-                  ? "bg-(--active) text-white"
+                  ? "btn-3d-accent text-white"
                   : "text-(--ink-soft)"
               }`}
             >

@@ -39,7 +39,7 @@ export function Topbar({
   ).length;
 
   return (
-    <header className="mx-2 mt-2 flex h-13 shrink-0 items-center justify-between gap-2 rounded-xl border border-(--line-mid) bg-(--panel) px-2.5 shadow-(--shadow-card) sm:mx-3 sm:mt-3 sm:h-14 sm:gap-3 sm:px-4">
+    <header className="surface-3d mx-2 mt-2 flex h-13 shrink-0 items-center justify-between gap-2 rounded-2xl px-2.5 sm:mx-3 sm:mt-3 sm:h-14 sm:gap-3 sm:px-4">
       {/* Brand Mark */}
       <div className="flex min-w-0 items-center gap-2 sm:gap-3">
         <div className="grid h-8 w-8 shrink-0 place-items-center overflow-hidden rounded-xl bg-[#0C121E] ring-1 ring-[#14b8a6]/35 sm:h-9 sm:w-9">
@@ -74,7 +74,7 @@ export function Topbar({
       </div>
 
       {/* Kill Chain Stepper Pill */}
-      <div className="hidden lg:flex items-center gap-2 rounded-full border border-(--line-soft) bg-(--panel-alt) px-3 py-1">
+      <div className="well-3d hidden lg:flex items-center gap-2 rounded-full px-3 py-1">
         <span className="text-[10px] font-bold tracking-wider text-(--ink-muted) uppercase">
           Fase
         </span>
@@ -87,7 +87,7 @@ export function Topbar({
                 title={`Fase ${item.phase}: ${item.name}`}
                 className={`grid h-5 min-w-6 place-items-center rounded-full px-1.5 text-[10px] font-bold transition-all ${
                   isActive
-                    ? "bg-(--active) text-white shadow-sm"
+                    ? "btn-3d-accent text-white"
                     : "text-(--ink-muted)"
                 }`}
               >
@@ -107,17 +107,17 @@ export function Topbar({
           type="button"
           onClick={onOpenSearch}
           aria-label="Cari skenario dan CWE"
-          className="grid h-9 w-9 place-items-center rounded-lg border border-(--line-mid) bg-(--panel-alt) text-sm text-(--ink-soft) transition-colors hover:border-(--active) hover:text-(--ink-strong) sm:flex sm:h-8 sm:w-auto sm:items-center sm:gap-3 sm:px-3 sm:text-xs"
+          className="btn-3d grid h-9 w-9 place-items-center rounded-xl text-sm text-(--ink-soft) hover:text-(--ink-strong) sm:flex sm:h-8 sm:w-auto sm:items-center sm:gap-3 sm:px-3 sm:text-xs"
         >
           <span>⌕</span>
           <span className="hidden sm:inline">Cari skenario &amp; CWE...</span>
-          <kbd className="font-mono-tech hidden rounded border border-(--line-mid) bg-(--panel) px-1.5 py-0.2 text-[10px] font-bold text-(--ink-muted) md:inline">
+          <kbd className="kbd-3d font-mono-tech hidden rounded px-1.5 py-0.2 text-[10px] font-bold text-(--ink-muted) md:inline">
             Ctrl K
           </kbd>
         </button>
 
         <div
-          className="hidden xl:flex h-8 items-center gap-1.5 rounded-lg border border-(--line-soft) bg-(--panel-alt) px-2.5 text-[11px]"
+          className="well-3d hidden xl:flex h-8 items-center gap-1.5 rounded-xl px-2.5 text-[11px]"
           title="Skenario selesai"
         >
           <span className="font-medium text-(--ink-muted)">Selesai</span>
@@ -134,10 +134,10 @@ export function Topbar({
           onClick={onToggleList}
           aria-pressed={isListOpen}
           title="Tampilkan/Sembunyikan daftar skenario (L)"
-          className={`flex h-9 items-center justify-center gap-1.5 rounded-lg border px-2.5 text-xs font-bold transition-colors xl:h-8 xl:w-8 xl:px-0 ${
+          className={`flex h-9 items-center justify-center gap-1.5 rounded-xl px-2.5 text-xs font-bold xl:h-8 xl:w-8 xl:px-0 ${
             isListOpen
-              ? "border-(--active) bg-[color-mix(in_srgb,var(--active)_12%,transparent)] text-(--active)"
-              : "border-(--line-mid) bg-(--panel-alt) text-(--ink-soft) hover:text-(--ink-strong)"
+              ? "btn-3d-accent"
+              : "btn-3d text-(--ink-soft) hover:text-(--ink-strong)"
           }`}
         >
           <span>☰</span>
@@ -148,10 +148,10 @@ export function Topbar({
           onClick={onToggleFocus}
           aria-pressed={isFocusMode}
           title="Mode fokus kanvas (D)"
-          className={`hidden xl:grid h-8 w-8 place-items-center rounded-lg border text-xs font-bold transition-colors ${
+          className={`hidden xl:grid h-8 w-8 place-items-center rounded-xl text-xs font-bold ${
             isFocusMode
-              ? "border-(--active) bg-(--active) text-white"
-              : "border-(--line-mid) bg-(--panel-alt) text-(--ink-soft) hover:text-(--ink-strong)"
+              ? "btn-3d-accent"
+              : "btn-3d text-(--ink-soft) hover:text-(--ink-strong)"
           }`}
         >
           ◫
@@ -160,7 +160,7 @@ export function Topbar({
           type="button"
           onClick={onOpenShortcuts}
           title="Pintasan keyboard (?)"
-          className="hidden lg:grid h-8 w-8 place-items-center rounded-lg border border-(--line-mid) bg-(--panel-alt) text-xs font-bold text-(--ink-soft) transition-colors hover:border-(--active) hover:text-(--ink-strong)"
+          className="btn-3d hidden lg:grid h-8 w-8 place-items-center rounded-xl text-xs font-bold text-(--ink-soft) hover:text-(--ink-strong)"
         >
           ?
         </button>
@@ -168,16 +168,16 @@ export function Topbar({
         <div
           role="group"
           aria-label="Tema"
-          className="flex h-9 overflow-hidden rounded-lg border border-(--line-mid) bg-(--panel-alt) p-0.5 sm:ml-1 sm:h-8"
+          className="well-3d flex h-9 overflow-hidden rounded-xl p-0.5 sm:ml-1 sm:h-8"
         >
           <button
             type="button"
             onClick={() => onSetTheme("light")}
             aria-pressed={theme === "light"}
             title="Tema terang (T)"
-            className={`min-w-8 rounded-md px-2 text-xs font-bold transition-colors sm:min-w-0 ${
+            className={`min-w-8 rounded-lg px-2 text-xs font-bold transition-all sm:min-w-0 ${
               theme === "light"
-                ? "bg-(--panel) text-(--ink-strong) shadow-sm"
+                ? "btn-3d text-(--ink-strong)"
                 : "text-(--ink-muted) hover:text-(--ink-strong)"
             }`}
           >
@@ -188,9 +188,9 @@ export function Topbar({
             onClick={() => onSetTheme("dark")}
             aria-pressed={theme === "dark"}
             title="Tema gelap (T)"
-            className={`min-w-8 rounded-md px-2 text-xs font-bold transition-colors sm:min-w-0 ${
+            className={`min-w-8 rounded-lg px-2 text-xs font-bold transition-all sm:min-w-0 ${
               theme === "dark"
-                ? "bg-(--panel) text-(--ink-strong) shadow-sm"
+                ? "btn-3d text-(--ink-strong)"
                 : "text-(--ink-muted) hover:text-(--ink-strong)"
             }`}
           >

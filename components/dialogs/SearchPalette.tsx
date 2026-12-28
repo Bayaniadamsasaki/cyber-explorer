@@ -45,7 +45,7 @@ function SearchPaletteBody({
       aria-label="Cari skenario"
     >
       <div
-        className="w-full max-w-xl overflow-hidden rounded-2xl border border-(--line) bg-(--panel) shadow-2xl"
+        className="surface-3d-floating w-full max-w-xl overflow-hidden rounded-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center gap-2 border-b border-(--line-mid) px-4 py-3">
@@ -78,7 +78,7 @@ function SearchPaletteBody({
           <button
             type="button"
             onClick={onClose}
-            className="font-mono-tech rounded-full border border-(--line-mid) px-2.5 py-0.5 text-[10px] font-semibold text-(--ink-muted) hover:border-(--active)"
+            className="btn-3d font-mono-tech rounded-full px-2.5 py-0.5 text-[10px] font-semibold text-(--ink-muted)"
           >
             Esc
           </button>

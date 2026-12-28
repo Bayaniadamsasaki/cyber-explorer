@@ -88,7 +88,7 @@ export function SequenceStage({
             return (
               <div key={ev.id} className="relative z-10">
                 {showStepBand && stepMeta && (
-                  <div className="my-2 flex items-center gap-2 rounded-lg border border-(--line-soft) bg-[color-mix(in_srgb,var(--panel)_88%,transparent)] px-3 py-1 text-[10px] font-bold tracking-widest text-(--ink-muted) uppercase">
+                  <div className="well-3d my-2 flex items-center gap-2 rounded-xl px-3 py-1 text-[10px] font-bold tracking-widest text-(--ink-muted) uppercase">
                     <span>
                       LANGKAH {stepMeta.index + 1} · {stepMeta.title}
                     </span>
@@ -113,7 +113,7 @@ export function SequenceStage({
                     }}
                   >
                     <span
-                      className="font-mono-tech mb-1 rounded-full border bg-(--panel) px-2.5 py-0.5 text-[10px] font-semibold text-(--ink-strong) shadow-xs"
+                      className="btn-3d font-mono-tech mb-1 rounded-full px-2.5 py-0.5 text-[10px] font-semibold text-(--ink-strong)"
                       style={{ borderColor: color }}
                     >
                       #{ev.row.no} {ev.packetLabel}

@@ -26,7 +26,7 @@ export function TrafficLogTable({
   onInspectEvent,
 }: TrafficLogTableProps) {
   return (
-    <section className="flex h-full min-h-0 flex-col overflow-hidden rounded-xl border border-(--line-mid) bg-(--panel) shadow-(--shadow-card)">
+    <section className="surface-3d flex h-full min-h-0 flex-col overflow-hidden rounded-2xl">
       {/* Header + Legend */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-(--line-soft) px-4 py-2.5">
         <div className="flex items-center gap-2">
@@ -86,7 +86,7 @@ export function TrafficLogTable({
                   </div>
 
                   {hasInspector ? (
-                    <span className="rounded-full border border-(--active) px-2.5 py-0.5 text-[10px] font-bold text-(--active)">
+                    <span className="btn-3d rounded-full px-2.5 py-0.5 text-[10px] font-bold text-(--active)">
                       Periksa ›
                     </span>
                   ) : (
@@ -186,7 +186,7 @@ export function TrafficLogTable({
                       <span className="inline-flex items-center gap-2">
                         <span>{ev.row.info}</span>
                         {hasInspector && (
-                          <span className="rounded-full border border-(--active) px-2 py-0.2 text-[9px] font-bold text-(--active)">
+                          <span className="btn-3d rounded-full px-2 py-0.2 text-[9px] font-bold text-(--active)">
                             Periksa
                           </span>
                         )}

@@ -96,7 +96,7 @@ export function ScenarioSidebar({
   ];
 
   return (
-    <aside className="flex h-full min-h-0 flex-col overflow-hidden rounded-xl border border-(--line-mid) bg-(--panel) shadow-(--shadow-card)">
+    <aside className="surface-3d flex h-full min-h-0 flex-col overflow-hidden rounded-2xl">
       {/* Sidebar Header */}
       <div className="border-b border-(--line-soft) px-3.5 pb-3 pt-3.5 space-y-2.5">
         <div className="flex items-center justify-between gap-2 px-0.5">
@@ -114,7 +114,7 @@ export function ScenarioSidebar({
               type="button"
               onClick={onCloseDrawer}
               aria-label="Tutup daftar skenario"
-              className="flex h-8 items-center gap-1 rounded-lg border border-(--line-mid) bg-(--panel-alt) px-2.5 text-[11px] font-bold text-(--ink-strong) xl:hidden"
+              className="btn-3d flex h-8 items-center gap-1 rounded-xl px-2.5 text-[11px] font-bold text-(--ink-strong) xl:hidden"
             >
               <span>✕</span>
               <span>Tutup</span>
@@ -122,7 +122,7 @@ export function ScenarioSidebar({
           )}
         </div>
 
-        {/* 3x2 Symmetrical Badge Filter Grid */}
+        {/* 3x2 Symmetrical 3D Badge Filter Grid */}
         <div
           className="grid grid-cols-3 gap-1.5"
           role="tablist"
@@ -137,10 +137,10 @@ export function ScenarioSidebar({
                 role="tab"
                 aria-selected={active}
                 onClick={() => setFilter(tab.key)}
-                className={`flex min-h-8 items-center justify-between gap-1 rounded-full border px-2.5 py-1 text-[10px] font-bold tracking-wide transition-colors xl:min-h-0 ${
+                className={`flex min-h-8 items-center justify-between gap-1 rounded-full px-2.5 py-1 text-[10px] font-bold tracking-wide xl:min-h-0 ${
                   active
-                    ? "border-(--active) bg-(--active) text-white"
-                    : "border-(--line-mid) bg-transparent text-(--ink-soft) hover:border-(--active) hover:text-(--ink-strong)"
+                    ? "btn-3d-accent text-white"
+                    : "btn-3d text-(--ink-soft) hover:text-(--ink-strong)"
                 }`}
               >
                 <span className="truncate">{tab.label}</span>
@@ -171,10 +171,10 @@ export function ScenarioSidebar({
           return (
             <div
               key={item.id}
-              className={`rounded-lg border transition-all ${
+              className={`rounded-xl transition-all ${
                 isOpen
-                  ? "border-(--line-mid) bg-(--panel-alt)"
-                  : "border-transparent bg-transparent hover:border-(--line-soft) hover:bg-[color-mix(in_srgb,var(--panel-alt)_55%,transparent)]"
+                  ? "well-3d"
+                  : "border border-transparent bg-transparent hover:border-(--line-soft) hover:bg-[color-mix(in_srgb,var(--panel-alt)_55%,transparent)]"
               }`}
               style={
                 isOpen
@@ -335,11 +335,11 @@ export function ScenarioSidebar({
       <div className="flex items-center justify-between border-t border-(--line-soft) bg-(--panel-alt) px-3.5 py-2 text-[10px] text-(--ink-muted)">
         <span>Ketuk langkah untuk lompat</span>
         <span className="font-mono-tech hidden xl:inline">
-          <kbd className="rounded border border-(--line-mid) bg-(--panel) px-1 font-bold text-(--ink-soft)">
+          <kbd className="kbd-3d rounded px-1.5 py-0.2 font-bold text-(--ink-soft)">
             N
           </kbd>{" "}
           /{" "}
-          <kbd className="rounded border border-(--line-mid) bg-(--panel) px-1 font-bold text-(--ink-soft)">
+          <kbd className="kbd-3d rounded px-1.5 py-0.2 font-bold text-(--ink-soft)">
             P
           </kbd>{" "}
           ganti

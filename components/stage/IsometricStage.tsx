@@ -15,6 +15,7 @@ import type { PlaybackSpeed, ScenarioBranch, TrafficEvent } from "@/types/scenar
 import type { NodeSemanticTone, TopologyNodeId, ViewBoxRect } from "@/types/topology";
 
 interface IsometricStageProps {
+  sceneKey: string;
   branch: ScenarioBranch;
   activeStep: number;
   started: boolean;
@@ -122,6 +123,7 @@ function getCameraPhase(
 }
 
 export function IsometricStage({
+  sceneKey,
   branch,
   activeStep,
   started,
@@ -236,10 +238,14 @@ export function IsometricStage({
   ]);
 
   const lastTargetRef = useRef<ViewBoxRect | null>(null);
+  const lastSceneKeyRef = useRef<string | null>(null);
 
   useEffect(() => {
+    const isSceneChange = lastSceneKeyRef.current !== sceneKey;
     const prevTarget = lastTargetRef.current;
+
     if (
+      !isSceneChange &&
       prevTarget &&
       Math.abs(prevTarget.x - targetViewBox.x) < 0.5 &&
       Math.abs(prevTarget.y - targetViewBox.y) < 0.5 &&
@@ -248,10 +254,21 @@ export function IsometricStage({
     ) {
       return;
     }
+
     lastTargetRef.current = targetViewBox;
 
-    const from = currentViewBoxRef.current;
     const to = targetViewBox;
+    // Saat berpindah/klik skenario baru, kamera mulai sedikit lebih lebar (1.18x) lalu ease-in ke topologi baru
+    const from: ViewBoxRect = isSceneChange
+      ? {
+          x: to.x - to.width * 0.09,
+          y: to.y - to.height * 0.09,
+          width: to.width * 1.18,
+          height: to.height * 1.18,
+        }
+      : currentViewBoxRef.current;
+
+    lastSceneKeyRef.current = sceneKey;
 
     const prefersReduced =
       typeof window !== "undefined" &&
@@ -267,10 +284,12 @@ export function IsometricStage({
     }
 
     const start = performance.now();
-    const duration = Math.max(
-      300,
-      Math.round(PLAYBACK_TIMINGS.network.cameraMs / Math.max(0.65, speedRef.current))
-    );
+    const duration = isSceneChange
+      ? 620
+      : Math.max(
+          300,
+          Math.round(PLAYBACK_TIMINGS.network.cameraMs / Math.max(0.65, speedRef.current))
+        );
 
     const tick = (now: number) => {
       const t = Math.min(1, (now - start) / duration);
@@ -284,7 +303,7 @@ export function IsometricStage({
 
     rafId = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(rafId);
-  }, [targetViewBox]);
+  }, [targetViewBox, sceneKey]);
 
   useEffect(() => {
     if (!activeEvent) return;
@@ -361,140 +380,179 @@ export function IsometricStage({
         viewBox={formatViewBox(viewBox)}
         className="h-full w-full select-none"
         role="img"
-        aria-label="Diagram topologi keamanan interaktif"
+        aria-label="Diagram topologi keamanan 3D interaktif"
       >
-        {/* Connection Cables */}
-        <g>
-          {edges.map(({ from, to }) => {
-            const p1 = TOPOLOGY_NODES[from].position;
-            const p2 = TOPOLOGY_NODES[to].position;
-            const isActiveEdge =
-              activeEvent !== null &&
-              activeHopSegments.has([from, to].sort().join("--"));
-            const edgeColor = isActiveEdge
-              ? TONE_COLOR[activeEvent.tone]
-              : "var(--line)";
+        <defs>
+          <filter id="iso-drop-shadow" x="-30%" y="-30%" width="160%" height="160%">
+            <feDropShadow dx="0" dy="8" stdDeviation="4.5" floodOpacity="0.16" />
+          </filter>
+          <radialGradient id="stage-depth-glow" cx="50%" cy="50%" r="55%">
+            <stop offset="0%" stopColor="var(--active)" stopOpacity="0.06" />
+            <stop offset="100%" stopColor="var(--active)" stopOpacity="0" />
+          </radialGradient>
+        </defs>
 
-            return (
-              <g key={`${from}-${to}`}>
-                {/* Subtle cable casing */}
-                <line
-                  x1={p1.x}
-                  y1={p1.y}
-                  x2={p2.x}
-                  y2={p2.y}
-                  stroke={edgeColor}
-                  strokeWidth={isActiveEdge ? 5 : 2.5}
-                  opacity={isActiveEdge ? 0.16 : 0.14}
-                  strokeLinecap="round"
-                />
-                {/* Core dashed signal line */}
-                <line
-                  x1={p1.x}
-                  y1={p1.y}
-                  x2={p2.x}
-                  y2={p2.y}
-                  stroke={edgeColor}
-                  strokeWidth={isActiveEdge ? 2.4 : 1.5}
-                  strokeDasharray={isActiveEdge ? "8 6" : "4 5"}
-                  className={isActiveEdge ? "animate-lane-flow" : "opacity-75"}
-                />
-              </g>
-            );
-          })}
-        </g>
+        {/* Subtle 3D Ambient Stage Glow */}
+        <ellipse
+          cx={targetViewBox.x + targetViewBox.width / 2}
+          cy={targetViewBox.y + targetViewBox.height / 2}
+          rx={targetViewBox.width * 0.44}
+          ry={targetViewBox.height * 0.36}
+          fill="url(#stage-depth-glow)"
+          className="pointer-events-none"
+        />
 
-        {/* Topology Devices */}
-        <g>
-          {branch.nodes.map((nodeId) => {
-            const meta = TOPOLOGY_NODES[nodeId];
-            const override = branch.nodeLabels?.[nodeId];
-            const label = override?.name ?? meta.defaultLabel;
-            const address = override?.address ?? meta.defaultAddress;
-            const state = stepNodeStates?.[nodeId];
-            const tone: NodeSemanticTone = state?.tone ?? "neutral";
-            const accent = NODE_ACCENT[tone];
-            const isDestinationHit = showImpact && activeEvent?.to === nodeId;
-            const isFocused =
-              !started ||
-              done ||
-              (branch.steps[activeStep]?.focusNodes.includes(nodeId) ?? true) ||
-              activeEvent?.from === nodeId ||
-              activeEvent?.to === nodeId ||
-              Boolean(activeEvent?.via?.includes(nodeId));
+        {/* Keyed Scene Wrapper: replays smooth ease-in when user clicks a scenario */}
+        <g key={sceneKey}>
+          {/* 3D Connection Cables with Projected Floor Trace Shadows */}
+          <g className="animate-cable-enter" style={{ animationDelay: "90ms" }}>
+            {edges.map(({ from, to }) => {
+              const p1 = TOPOLOGY_NODES[from].position;
+              const p2 = TOPOLOGY_NODES[to].position;
+              const isActiveEdge =
+                activeEvent !== null &&
+                activeHopSegments.has([from, to].sort().join("--"));
+              const edgeColor = isActiveEdge
+                ? TONE_COLOR[activeEvent.tone]
+                : "var(--line)";
 
-            return (
-              <g
-                key={nodeId}
-                transform={`translate(${meta.position.x} ${meta.position.y})`}
-                style={{ opacity: isFocused ? 1 : 0.32, transition: "opacity 280ms" }}
-              >
-                {state?.tone && state.tone !== "neutral" && (
-                  <circle
-                    cx="0"
-                    cy="0"
-                    r="54"
-                    fill="none"
-                    stroke={accent}
-                    strokeWidth="2.4"
-                    className="animate-pulse-ring"
+              return (
+                <g key={`${from}-${to}`}>
+                  {/* Floor projection shadow beneath elevated 3D cable */}
+                  <line
+                    x1={p1.x}
+                    y1={p1.y + 16}
+                    x2={p2.x}
+                    y2={p2.y + 16}
+                    stroke="var(--ink-strong)"
+                    strokeWidth={isActiveEdge ? 4.5 : 2.5}
+                    opacity="0.055"
+                    strokeLinecap="round"
                   />
-                )}
-
-                {isDestinationHit && activeEvent && (
-                  <circle
-                    cx="0"
-                    cy="0"
-                    r="50"
-                    fill="none"
-                    stroke={TONE_COLOR[activeEvent.tone]}
-                    strokeWidth="3.5"
-                    className="animate-impact-burst"
+                  {/* Subtle cable casing */}
+                  <line
+                    x1={p1.x}
+                    y1={p1.y}
+                    x2={p2.x}
+                    y2={p2.y}
+                    stroke={edgeColor}
+                    strokeWidth={isActiveEdge ? 5.5 : 2.8}
+                    opacity={isActiveEdge ? 0.18 : 0.15}
+                    strokeLinecap="round"
                   />
-                )}
-
-                <g transform="scale(1.52)">
-                  {renderIsometricNodeIcon(nodeId, accent)}
+                  {/* Core dashed signal line */}
+                  <line
+                    x1={p1.x}
+                    y1={p1.y}
+                    x2={p2.x}
+                    y2={p2.y}
+                    stroke={edgeColor}
+                    strokeWidth={isActiveEdge ? 2.6 : 1.6}
+                    strokeDasharray={isActiveEdge ? "8 6" : "4 5"}
+                    className={isActiveEdge ? "animate-lane-flow" : "opacity-80"}
+                  />
                 </g>
+              );
+            })}
+          </g>
 
-                {/* Node Label */}
-                <g transform={`translate(0 68) scale(${labelScale.toFixed(3)})`}>
-                  <text
-                    textAnchor="middle"
-                    className="fill-(--ink-strong) text-[13px] font-bold tracking-tight"
+          {/* 3D Isometric Topology Devices */}
+          <g>
+            {branch.nodes.map((nodeId, idx) => {
+              const meta = TOPOLOGY_NODES[nodeId];
+              const override = branch.nodeLabels?.[nodeId];
+              const label = override?.name ?? meta.defaultLabel;
+              const address = override?.address ?? meta.defaultAddress;
+              const state = stepNodeStates?.[nodeId];
+              const tone: NodeSemanticTone = state?.tone ?? "neutral";
+              const accent = NODE_ACCENT[tone];
+              const isDestinationHit = showImpact && activeEvent?.to === nodeId;
+              const isFocused =
+                !started ||
+                done ||
+                (branch.steps[activeStep]?.focusNodes.includes(nodeId) ?? true) ||
+                activeEvent?.from === nodeId ||
+                activeEvent?.to === nodeId ||
+                Boolean(activeEvent?.via?.includes(nodeId));
+
+              return (
+                <g
+                  key={nodeId}
+                  transform={`translate(${meta.position.x} ${meta.position.y})`}
+                  style={{ opacity: isFocused ? 1 : 0.32, transition: "opacity 280ms" }}
+                >
+                  <g
+                    className="animate-iso-enter"
+                    style={{ animationDelay: `${idx * 65}ms` }}
                   >
-                    {label}
-                  </text>
-                  <text
-                    y="15"
-                    textAnchor="middle"
-                    className="font-mono-tech fill-(--ink-soft) text-[10.5px] font-medium"
-                  >
-                    {address}
-                  </text>
-                  {state?.badge && (
-                    <g transform="translate(0 23)">
-                      <rect
-                        x="-46"
-                        y="0"
-                        width="92"
-                        height="16"
-                        rx="8"
-                        fill={accent}
+                    {state?.tone && state.tone !== "neutral" && (
+                      <circle
+                        cx="0"
+                        cy="0"
+                        r="54"
+                        fill="none"
+                        stroke={accent}
+                        strokeWidth="2.4"
+                        className="animate-pulse-ring"
                       />
-                      <text
-                        y="11"
-                        textAnchor="middle"
-                        className="font-mono-tech fill-white text-[9px] font-extrabold tracking-wider"
-                      >
-                        {state.badge}
-                      </text>
+                    )}
+
+                    {isDestinationHit && activeEvent && (
+                      <circle
+                        cx="0"
+                        cy="0"
+                        r="50"
+                        fill="none"
+                        stroke={TONE_COLOR[activeEvent.tone]}
+                        strokeWidth="3.5"
+                        className="animate-impact-burst"
+                      />
+                    )}
+
+                    <g transform="scale(1.52)" filter="url(#iso-drop-shadow)">
+                      {renderIsometricNodeIcon(nodeId, accent)}
                     </g>
-                  )}
+
+                    {/* Node Label */}
+                    <g transform={`translate(0 68) scale(${labelScale.toFixed(3)})`}>
+                      <text
+                        textAnchor="middle"
+                        className="fill-(--ink-strong) text-[13px] font-bold tracking-tight"
+                      >
+                        {label}
+                      </text>
+                      <text
+                        y="15"
+                        textAnchor="middle"
+                        className="font-mono-tech fill-(--ink-soft) text-[10.5px] font-medium"
+                      >
+                        {address}
+                      </text>
+                      {state?.badge && (
+                        <g transform="translate(0 23)">
+                          <rect
+                            x="-46"
+                            y="0"
+                            width="92"
+                            height="16"
+                            rx="8"
+                            fill={accent}
+                          />
+                          <text
+                            y="11"
+                            textAnchor="middle"
+                            className="font-mono-tech fill-white text-[9px] font-extrabold tracking-wider"
+                          >
+                            {state.badge}
+                          </text>
+                        </g>
+                      )}
+                    </g>
+                  </g>
                 </g>
-              </g>
-            );
-          })}
+              );
+            })}
+          </g>
         </g>
 
         {/* Active Traveling Packet + Comet Trail */}

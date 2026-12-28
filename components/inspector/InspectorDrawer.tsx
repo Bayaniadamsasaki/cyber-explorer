@@ -217,7 +217,7 @@ function HttpPayloadView({ payload }: { payload: HttpPayload }) {
         <div className="text-[10px] font-extrabold uppercase tracking-wider text-(--ink-muted)">
           HTTP MENTAH ({payload.direction === "request" ? "PERMINTAAN" : "RESPONS"})
         </div>
-        <pre className="font-mono-tech whitespace-pre-wrap break-all rounded-xl border border-(--line-mid) bg-(--panel-alt) p-3 text-[11px] leading-relaxed text-(--ink-strong)">
+        <pre className="well-3d font-mono-tech whitespace-pre-wrap break-all rounded-xl p-3 text-[11px] leading-relaxed text-(--ink-strong)">
           {renderHighlighted()}
         </pre>
 
@@ -246,7 +246,7 @@ function HttpPayloadView({ payload }: { payload: HttpPayload }) {
               {sec.entries.map((entry) => (
                 <div
                   key={entry.key}
-                  className="rounded-xl border border-(--line-soft) bg-(--panel-alt) p-2.5 text-[11px]"
+                  className="well-3d rounded-xl p-2.5 text-[11px]"
                 >
                   <dt className="text-[10px] font-bold uppercase text-(--ink-muted)">
                     {entry.key}
@@ -294,7 +294,7 @@ function TelemetryView({ payload }: { payload: TelemetryPayload }) {
         <div className="text-[10px] font-extrabold uppercase tracking-wider text-(--ink-muted)">
           Artifak / Pola Terdeteksi
         </div>
-        <pre className="font-mono-tech overflow-x-auto rounded-xl border border-(--line-mid) bg-(--panel-alt) p-3 text-xs text-(--ink-strong)">
+        <pre className="well-3d font-mono-tech overflow-x-auto rounded-xl p-3 text-xs text-(--ink-strong)">
           {payload.matchedInput}
         </pre>
       </div>
@@ -304,7 +304,7 @@ function TelemetryView({ payload }: { payload: TelemetryPayload }) {
       </p>
 
       {payload.mitigationHint && (
-        <div className="rounded-xl border border-(--line-mid) bg-(--panel-alt) p-3.5 text-xs text-(--ink-soft)">
+        <div className="well-3d rounded-xl p-3.5 text-xs text-(--ink-soft)">
           <strong className="text-(--ink-strong)">Tips Pengamanan:</strong>{" "}
           {payload.mitigationHint}
         </div>
@@ -354,7 +354,7 @@ export function InspectorDrawer({
             type="button"
             disabled={!hasPrev}
             onClick={onPrev}
-            className="grid h-9 w-9 place-items-center rounded-lg border border-(--line-mid) text-xs font-bold disabled:opacity-35 hover:border-(--active) md:h-7 md:w-7"
+            className="btn-3d grid h-9 w-9 place-items-center rounded-lg text-xs font-bold disabled:opacity-35 md:h-7 md:w-7"
           >
             ‹
           </button>
@@ -362,7 +362,7 @@ export function InspectorDrawer({
             type="button"
             disabled={!hasNext}
             onClick={onNext}
-            className="grid h-9 w-9 place-items-center rounded-lg border border-(--line-mid) text-xs font-bold disabled:opacity-35 hover:border-(--active) md:h-7 md:w-7"
+            className="btn-3d grid h-9 w-9 place-items-center rounded-lg text-xs font-bold disabled:opacity-35 md:h-7 md:w-7"
           >
             ›
           </button>
@@ -370,7 +370,7 @@ export function InspectorDrawer({
             type="button"
             onClick={onClose}
             title="Tutup inspektor (Esc)"
-            className="grid h-9 w-9 place-items-center rounded-lg border border-(--line-mid) text-xs font-bold hover:border-(--active) md:h-7 md:w-7"
+            className="btn-3d grid h-9 w-9 place-items-center rounded-lg text-xs font-bold md:h-7 md:w-7"
           >
             ✕
           </button>

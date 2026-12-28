@@ -22,17 +22,27 @@ function lineCoords(a: [number, number, number], b: [number, number, number]) {
   return { x1: x1.toFixed(1), y1: y1.toFixed(1), x2: x2.toFixed(1), y2: y2.toFixed(1) };
 }
 
-/** Subtle grounding contact shadow ellipse directly beneath device footprint (no square box) */
+/** Soft multi-layered 3D floor contact shadow directly beneath device (no square board) */
 function ContactShadow({ rx = 34, ry = 15, y = 16 }: { rx?: number; ry?: number; y?: number }) {
   return (
-    <ellipse
-      cx="0"
-      cy={y}
-      rx={rx}
-      ry={ry}
-      fill="currentColor"
-      className="text-(--ink-strong) opacity-[0.07]"
-    />
+    <g>
+      <ellipse
+        cx="2"
+        cy={y + 3}
+        rx={rx * 1.12}
+        ry={ry * 1.08}
+        fill="currentColor"
+        className="text-(--ink-strong) opacity-[0.06]"
+      />
+      <ellipse
+        cx="0"
+        cy={y}
+        rx={rx * 0.86}
+        ry={ry * 0.82}
+        fill="currentColor"
+        className="text-(--ink-strong) opacity-[0.12]"
+      />
+    </g>
   );
 }
 
@@ -101,11 +111,30 @@ function IsoBox({
         ])}
         fill={topFill}
       />
+      {/* 3D specular bevel highlight along upper ridges */}
+      <polyline
+        points={pts([
+          [x0, y1, z1],
+          [x1, y1, z1],
+          [x1, y0, z1],
+        ])}
+        fill="none"
+        stroke="white"
+        strokeOpacity="0.48"
+        strokeWidth="1.15"
+        strokeLinecap="round"
+      />
+      <line
+        {...lineCoords([x1, y1, z0 + 1], [x1, y1, z1])}
+        stroke="white"
+        strokeOpacity="0.28"
+        strokeWidth="1"
+      />
     </g>
   );
 }
 
-/** High-detail Isometric Workstation Laptop (Attacker terminal vs Victim browser) */
+/** High-detail 3D Isometric Workstation Laptop (Attacker terminal vs Victim browser) */
 function IsoLaptop({
   accent,
   variant,
@@ -113,9 +142,9 @@ function IsoLaptop({
   accent: string;
   variant: "attacker" | "victim";
 }) {
-  const topFill = `color-mix(in srgb, ${accent} 18%, var(--panel))`;
-  const sideFill = `color-mix(in srgb, ${accent} 9%, var(--panel))`;
-  const darkFill = `color-mix(in srgb, ${accent} 28%, var(--panel))`;
+  const topFill = `color-mix(in srgb, ${accent} 28%, var(--panel))`;
+  const sideFill = `color-mix(in srgb, ${accent} 12%, var(--panel))`;
+  const darkFill = `color-mix(in srgb, ${accent} 38%, color-mix(in srgb, var(--ink-strong) 8%, var(--panel)))`;
 
   const screenTiltZ = 46;
   const screenBackY = -20;
@@ -282,16 +311,17 @@ function IsoLaptop({
   );
 }
 
-/** High-detail Multi-Tier Database Cylinder */
+/** High-detail 3D Multi-Tier Database Cylinder */
 function IsoDatabase({ accent }: { accent: string }) {
-  const topFill = `color-mix(in srgb, ${accent} 20%, var(--panel))`;
-  const bodyFill = `color-mix(in srgb, ${accent} 9%, var(--panel))`;
-  const bandFill = `color-mix(in srgb, ${accent} 16%, var(--panel))`;
+  const topFill = `color-mix(in srgb, ${accent} 28%, var(--panel))`;
+  const bodyFill = `color-mix(in srgb, ${accent} 12%, var(--panel))`;
+  const bandFill = `color-mix(in srgb, ${accent} 24%, var(--panel))`;
+  const shadeRight = `color-mix(in srgb, ${accent} 38%, color-mix(in srgb, var(--ink-strong) 8%, var(--panel)))`;
 
   return (
     <g>
-      <ContactShadow rx={33} ry={15} y={24} />
-      {/* Base & body */}
+      <ContactShadow rx={34} ry={15} y={24} />
+      {/* Base & curved 3D body */}
       <path
         d="M -29 -12 L -29 24 A 29 13.5 0 0 0 29 24 L 29 -12 Z"
         fill={bodyFill}
@@ -299,18 +329,28 @@ function IsoDatabase({ accent }: { accent: string }) {
         strokeWidth="1.7"
         strokeLinejoin="round"
       />
+      {/* Right-half cylindrical depth shading */}
+      <path
+        d="M 4 -12 L 4 36.8 A 29 13.5 0 0 0 29 24 L 29 -12 A 29 13.5 0 0 1 4 0.5 Z"
+        fill={shadeRight}
+        opacity="0.7"
+      />
       {/* Highlight platter band */}
       <path
         d="M -29 0 A 29 13.5 0 0 0 29 0 L 29 11 A 29 13.5 0 0 1 -29 11 Z"
         fill={bandFill}
+        opacity="0.75"
       />
       {/* Platter bevel seams */}
       <path d="M -29 0 A 29 13.5 0 0 0 29 0" fill="none" stroke={accent} strokeWidth="1.4" />
       <path d="M -29 12 A 29 13.5 0 0 0 29 12" fill="none" stroke={accent} strokeWidth="1.4" />
+      {/* Specular highlight line on left side */}
+      <line x1="-22" y1="-3" x2="-22" y2="27" stroke="white" strokeOpacity="0.4" strokeWidth="1.6" strokeLinecap="round" />
       {/* Top platter cap */}
       <ellipse cx="0" cy="-12" rx="29" ry="13.5" fill={topFill} stroke={accent} strokeWidth="1.7" />
-      <ellipse cx="0" cy="-12" rx="19" ry="8.5" fill="none" stroke={accent} strokeWidth="1" opacity="0.6" />
-      <circle cx="0" cy="-12" r="3" fill={accent} opacity="0.8" />
+      <ellipse cx="0" cy="-12" rx="26.5" ry="11.8" fill="none" stroke="white" strokeOpacity="0.42" strokeWidth="1" />
+      <ellipse cx="0" cy="-12" rx="18" ry="8" fill="none" stroke={accent} strokeWidth="1" opacity="0.6" />
+      <circle cx="0" cy="-12" r="3.2" fill={accent} opacity="0.85" />
 
       {/* Platter activity LEDs & ventilation slits */}
       {[-4, 8, 20].map((y, idx) => (
@@ -326,27 +366,36 @@ function IsoDatabase({ accent }: { accent: string }) {
 
 /** High-detail 3D Extruded Cloud (Internet / Cloud IMDS) */
 function IsoCloud({ accent, hasKey }: { accent: string; hasKey?: boolean }) {
-  const fill = `color-mix(in srgb, ${accent} 14%, var(--panel))`;
-  const depthFill = `color-mix(in srgb, ${accent} 26%, var(--panel))`;
+  const fill = `color-mix(in srgb, ${accent} 22%, var(--panel))`;
+  const depthFill = `color-mix(in srgb, ${accent} 38%, color-mix(in srgb, var(--ink-strong) 8%, var(--panel)))`;
 
   return (
     <g>
-      <ContactShadow rx={38} ry={14} y={24} />
-      {/* 3D lower bevel */}
+      <ContactShadow rx={39} ry={15} y={24} />
+      {/* 3D lower extruded skirt */}
       <path
-        d="M -38 14 C -48 14 -50 2 -40 -2 L -40 7 C -50 11 -46 23 -34 23 L 36 23 C 46 23 50 11 40 7 L 40 -2 C 48 4 46 14 36 14 Z"
+        d="M -38 13 C -48 13 -50 2 -40 -2 L -40 8 C -50 12 -46 24 -34 24 L 36 24 C 46 24 50 12 40 8 L 40 -2 C 48 4 46 13 36 13 Z"
         fill={depthFill}
         stroke={accent}
-        strokeWidth="1.4"
+        strokeWidth="1.5"
         strokeLinejoin="round"
       />
-      {/* Upper cloud lobes */}
+      {/* Upper sculpted cloud lobes */}
       <path
         d="M -36 14 C -47 14 -50 -3 -35 -7 C -32 -26 -5 -32 10 -19 C 26 -28 46 -13 39 2 C 47 6 44 14 34 14 Z"
         fill={fill}
         stroke={accent}
         strokeWidth="1.7"
         strokeLinejoin="round"
+      />
+      {/* 3D specular dome rim */}
+      <path
+        d="M -31 -6 C -28 -22 -6 -28 9 -16 C 23 -24 38 -13 34 -1"
+        fill="none"
+        stroke="white"
+        strokeOpacity="0.48"
+        strokeWidth="1.4"
+        strokeLinecap="round"
       />
       {hasKey ? (
         /* Security chip + key core for Cloud IMDS */
@@ -378,7 +427,7 @@ function IsoCloud({ accent, hasKey }: { accent: string; hasKey?: boolean }) {
   );
 }
 
-/** High-detail Rack Server Tower with hot-swap drive sleds, cooling vents & role emblem */
+/** High-detail 3D Rack Server Tower with hot-swap drive sleds, cooling vents & role emblem */
 function IsoServerTower({
   accent,
   emblem,
@@ -386,9 +435,9 @@ function IsoServerTower({
   accent: string;
   emblem: "web" | "api" | "dns" | "ad" | "c2";
 }) {
-  const topFill = `color-mix(in srgb, ${accent} 18%, var(--panel))`;
-  const leftFill = `color-mix(in srgb, ${accent} 9%, var(--panel))`;
-  const rightFill = `color-mix(in srgb, ${accent} 25%, var(--panel))`;
+  const topFill = `color-mix(in srgb, ${accent} 28%, var(--panel))`;
+  const leftFill = `color-mix(in srgb, ${accent} 12%, var(--panel))`;
+  const rightFill = `color-mix(in srgb, ${accent} 38%, color-mix(in srgb, var(--ink-strong) 8%, var(--panel)))`;
 
   return (
     <g>
@@ -491,11 +540,11 @@ function IsoServerTower({
   );
 }
 
-/** High-detail Enterprise Router with RJ45 port sockets, LED bar & dual antennas */
+/** High-detail 3D Enterprise Router with RJ45 port sockets, LED bar & dual antennas */
 function IsoRouter({ accent }: { accent: string }) {
-  const topFill = `color-mix(in srgb, ${accent} 18%, var(--panel))`;
-  const leftFill = `color-mix(in srgb, ${accent} 9%, var(--panel))`;
-  const rightFill = `color-mix(in srgb, ${accent} 25%, var(--panel))`;
+  const topFill = `color-mix(in srgb, ${accent} 28%, var(--panel))`;
+  const leftFill = `color-mix(in srgb, ${accent} 12%, var(--panel))`;
+  const rightFill = `color-mix(in srgb, ${accent} 38%, color-mix(in srgb, var(--ink-strong) 8%, var(--panel)))`;
 
   return (
     <g>
@@ -550,11 +599,11 @@ function IsoRouter({ accent }: { accent: string }) {
   );
 }
 
-/** High-detail WAF / Layered Inspection Firewall */
+/** High-detail 3D WAF / Layered Inspection Firewall */
 function IsoWafShield({ accent }: { accent: string }) {
-  const topFill = `color-mix(in srgb, ${accent} 18%, var(--panel))`;
-  const leftFill = `color-mix(in srgb, ${accent} 10%, var(--panel))`;
-  const rightFill = `color-mix(in srgb, ${accent} 26%, var(--panel))`;
+  const topFill = `color-mix(in srgb, ${accent} 28%, var(--panel))`;
+  const leftFill = `color-mix(in srgb, ${accent} 13%, var(--panel))`;
+  const rightFill = `color-mix(in srgb, ${accent} 38%, color-mix(in srgb, var(--ink-strong) 8%, var(--panel)))`;
 
   return (
     <g>
@@ -616,11 +665,11 @@ function IsoWafShield({ accent }: { accent: string }) {
   );
 }
 
-/** High-detail Dual-Display SIEM / SOC Workstation */
+/** High-detail 3D Dual-Display SIEM / SOC Workstation */
 function IsoSiemConsole({ accent }: { accent: string }) {
-  const topFill = `color-mix(in srgb, ${accent} 16%, var(--panel))`;
-  const sideFill = `color-mix(in srgb, ${accent} 10%, var(--panel))`;
-  const darkFill = `color-mix(in srgb, ${accent} 24%, var(--panel))`;
+  const topFill = `color-mix(in srgb, ${accent} 26%, var(--panel))`;
+  const sideFill = `color-mix(in srgb, ${accent} 12%, var(--panel))`;
+  const darkFill = `color-mix(in srgb, ${accent} 36%, color-mix(in srgb, var(--ink-strong) 8%, var(--panel)))`;
 
   return (
     <g>

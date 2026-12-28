@@ -26,7 +26,7 @@ export function OverviewPanel({
   const step = branch.steps[activeStep];
 
   return (
-    <aside className="flex h-full min-h-0 flex-col overflow-hidden rounded-xl border border-(--line-mid) bg-(--panel) shadow-(--shadow-card)">
+    <aside className="surface-3d flex h-full min-h-0 flex-col overflow-hidden rounded-2xl">
       <div className="flex items-center justify-between gap-2 border-b border-(--line-soft) px-4 py-3">
         <h2 className="text-xs font-bold tracking-tight text-(--ink-strong)">
           {started ? (done ? "Ringkasan Akhir" : "Detail Langkah") : "Ringkasan Skenario"}
@@ -36,7 +36,7 @@ export function OverviewPanel({
           <button
             type="button"
             onClick={onBackToOverview}
-            className="rounded-full border border-(--line-mid) bg-(--panel-alt) px-2.5 py-0.5 text-[10px] font-bold text-(--ink-strong) transition-colors hover:border-(--active)"
+            className="btn-3d rounded-full px-2.5 py-0.5 text-[10px] font-bold text-(--ink-strong)"
           >
             ‹ Ringkasan
           </button>
@@ -53,7 +53,7 @@ export function OverviewPanel({
                 </h3>
                 <span
                   className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase text-white ${
-                    mode === "attack" ? "bg-(--red)" : "bg-(--green)"
+                    mode === "attack" ? "btn-3d-red" : "btn-3d-green"
                   }`}
                 >
                   {mode === "attack" ? "Serangan" : "Pertahanan"}
@@ -71,7 +71,7 @@ export function OverviewPanel({
               {scenario.tags.map((tag) => (
                 <span
                   key={tag}
-                  className="font-mono-tech rounded-full border border-(--line-soft) bg-(--panel-alt) px-2.5 py-0.5 text-[10px] font-semibold text-(--ink-soft)"
+                  className="btn-3d font-mono-tech rounded-full px-2.5 py-0.5 text-[10px] font-semibold text-(--ink-soft)"
                 >
                   {tag}
                 </span>
@@ -82,7 +82,7 @@ export function OverviewPanel({
               {scenario.overview.facts.map((fact) => (
                 <div
                   key={fact.label}
-                  className="rounded-lg border border-(--line-soft) bg-(--panel-alt) px-3 py-2 text-[11px]"
+                  className="well-3d rounded-xl px-3 py-2 text-[11px]"
                 >
                   <dt className="text-[10px] font-bold uppercase tracking-wider text-(--ink-muted)">
                     {fact.label}
@@ -99,7 +99,7 @@ export function OverviewPanel({
             <div>
               <span
                 className={`inline-block rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase text-white ${
-                  mode === "attack" ? "bg-(--red)" : "bg-(--green)"
+                  mode === "attack" ? "btn-3d-red" : "btn-3d-green"
                 }`}
               >
                 {mode === "attack" ? "Eksploitasi Berhasil" : "Ancaman Dicegah"}
@@ -119,7 +119,7 @@ export function OverviewPanel({
               {branch.outro.facts.map((fact) => (
                 <div
                   key={fact.label}
-                  className="rounded-lg border border-(--line-soft) bg-(--panel-alt) px-3 py-2 text-[11px]"
+                  className="well-3d rounded-xl px-3 py-2 text-[11px]"
                 >
                   <dt className="text-[10px] font-bold uppercase tracking-wider text-(--ink-muted)">
                     {fact.label}
@@ -135,18 +135,18 @@ export function OverviewPanel({
               <button
                 type="button"
                 onClick={() => onSwitchMode("defend")}
-                className="w-full rounded-lg border border-(--green) bg-[color-mix(in_srgb,var(--green)_15%,transparent)] px-3 py-2 text-xs font-bold text-(--green) transition-colors hover:bg-(--green) hover:text-white"
+                className="btn-3d-green w-full rounded-xl px-3 py-2 text-xs font-bold"
               >
                 Lihat Mode Pertahanan ›
               </button>
             )}
 
             {scenario.mitigation && (
-              <div className="rounded-lg border border-(--line-mid) bg-(--panel-alt) p-3 space-y-2">
+              <div className="well-3d rounded-xl p-3 space-y-2">
                 <div className="text-[10px] font-bold uppercase tracking-wider text-(--green)">
                   Perbaikan Aman · {scenario.mitigation.title}
                 </div>
-                <pre className="font-mono-tech overflow-x-auto rounded-md border border-(--line-soft) bg-(--bg) p-2.5 text-[10px] leading-relaxed text-(--ink-strong)">
+                <pre className="font-mono-tech overflow-x-auto rounded-lg border border-(--line-soft) bg-(--bg) p-2.5 text-[10px] leading-relaxed text-(--ink-strong)">
                   <code>{scenario.mitigation.secureSnippet}</code>
                 </pre>
                 <p className="text-[11px] leading-relaxed text-(--ink-soft)">
@@ -177,7 +177,7 @@ export function OverviewPanel({
                 {step.facts.map((fact) => (
                   <div
                     key={fact.label}
-                    className="rounded-lg border border-(--line-soft) bg-(--panel-alt) px-3 py-2 text-[11px]"
+                    className="well-3d rounded-xl px-3 py-2 text-[11px]"
                   >
                     <dt className="text-[10px] font-bold uppercase tracking-wider text-(--ink-muted)">
                       {fact.label}

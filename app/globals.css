@@ -1,51 +1,89 @@
 @import "tailwindcss";
 
 :root {
-  /* Warm Alabaster & Graphite Studio (Light Mode) */
-  --bg: #f1f3f7;
-  --panel: #ffffff;
-  --panel-alt: #f7f8fb;
+  /* Soft 3D Porcelain & Teal Studio (Light Mode) */
+  --bg: #e8edf5;
+  --bg-glow: #f8fafd;
+  --panel: #f7f9fc;
+  --panel-hi: #ffffff;
+  --panel-alt: #eef2f8;
   --ink: #334155;
   --ink-strong: #0f172a;
   --ink-soft: #475569;
   --ink-muted: #64748b;
   --line: #94a3b8;
-  --line-mid: #dde3ec;
-  --line-soft: #edf0f5;
-  --active: #0d9488;      /* Teal Studio Accent */
-  --blue: #0284c7;        /* Sky */
-  --green: #059669;       /* Emerald */
-  --amber: #d97706;       /* Amber */
-  --red: #e11d48;         /* Coral Rose */
-  --violet: #7c3aed;      /* Violet */
+  --line-mid: #cfd8e5;
+  --line-soft: #e2e8f2;
+  --surface-rim: #c4cfdf;
+  --btn-rim: #bcc7d8;
+  --active: #0d9488;
+  --active-lip: #0f766e;
+  --blue: #0284c7;
+  --green: #059669;
+  --green-lip: #047857;
+  --amber: #d97706;
+  --red: #e11d48;
+  --red-lip: #be123c;
+  --violet: #7c3aed;
   --grey: #64748b;
-  --grid-dot: rgba(15, 23, 42, 0.11);
-  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.05), 0 4px 16px rgba(15, 23, 42, 0.03);
+  --grid-dot: rgba(15, 23, 42, 0.12);
+  --shadow-card:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    inset 0 -1px 0 rgba(15, 23, 42, 0.04),
+    0 4px 0 var(--surface-rim),
+    0 12px 26px -6px rgba(15, 23, 42, 0.13);
+  --shadow-floating:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 4px 0 var(--surface-rim),
+    0 18px 34px -8px rgba(15, 23, 42, 0.22);
+  --shadow-well:
+    inset 0 2px 5px rgba(15, 23, 42, 0.08),
+    inset 0 1px 1px rgba(15, 23, 42, 0.05),
+    0 1px 0 rgba(255, 255, 255, 0.85);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
-  /* Obsidian Carbon & Teal Studio (Dark Mode) */
-  --bg: #090b10;
-  --panel: #11151e;
-  --panel-alt: #161b26;
+  /* 3D Obsidian Carbon & Teal Studio (Dark Mode) */
+  --bg: #07090e;
+  --bg-glow: #131927;
+  --panel: #101520;
+  --panel-hi: #171e2d;
+  --panel-alt: #0b0f18;
   --ink: #cbd5e1;
   --ink-strong: #f8fafc;
   --ink-soft: #94a3b8;
   --ink-muted: #64748b;
   --line: #475569;
-  --line-mid: #232a3b;
-  --line-soft: #1b202e;
-  --active: #14b8a6;      /* Electric Teal */
+  --line-mid: #273044;
+  --line-soft: #1b2232;
+  --surface-rim: #04060a;
+  --btn-rim: #05070c;
+  --active: #14b8a6;
+  --active-lip: #0d9488;
   --blue: #38bdf8;
   --green: #10b981;
+  --green-lip: #059669;
   --amber: #fbbf24;
   --red: #fb7185;
+  --red-lip: #e11d48;
   --violet: #a78bfa;
   --grey: #94a3b8;
   --grid-dot: rgba(148, 163, 184, 0.14);
-  --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.35);
+  --shadow-card:
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.4),
+    0 4px 0 var(--surface-rim),
+    0 14px 28px -6px rgba(0, 0, 0, 0.55);
+  --shadow-floating:
+    inset 0 1px 0 rgba(255, 255, 255, 0.11),
+    0 4px 0 var(--surface-rim),
+    0 20px 38px -8px rgba(0, 0, 0, 0.65);
+  --shadow-well:
+    inset 0 2px 6px rgba(0, 0, 0, 0.55),
+    inset 0 1px 1px rgba(0, 0, 0, 0.45),
+    0 1px 0 rgba(255, 255, 255, 0.06);
 }
 
 * {
@@ -56,7 +94,8 @@ html,
 body {
   margin: 0;
   padding: 0;
-  background: var(--bg);
+  background-color: var(--bg);
+  background-image: radial-gradient(ellipse 90% 55% at 50% 0%, var(--bg-glow), var(--bg));
   color: var(--ink);
   font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -66,7 +105,144 @@ body {
   font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
-/* Dotted architectural studio canvas instead of square graph lines */
+/* Raised 3D Bento Tile */
+.surface-3d {
+  background: linear-gradient(180deg, var(--panel-hi) 0%, var(--panel) 100%);
+  border: 1px solid var(--line-mid);
+  box-shadow: var(--shadow-card);
+}
+
+/* Floating High-Elevation 3D Dock / Pill Tray / Modal */
+.surface-3d-floating {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--panel-hi) 94%, transparent) 0%,
+    color-mix(in srgb, var(--panel) 94%, transparent) 100%
+  );
+  border: 1px solid var(--line-mid);
+  box-shadow: var(--shadow-floating);
+  backdrop-filter: blur(12px);
+}
+
+/* Carved / Recessed 3D Well (for fact blocks, code panels, expanded tray) */
+.well-3d {
+  background: var(--panel-alt);
+  border: 1px solid var(--line-soft);
+  box-shadow: var(--shadow-well);
+}
+
+/* Tactile 3D Extruded Neutral Button */
+.btn-3d {
+  background: linear-gradient(180deg, var(--panel-hi) 0%, var(--panel-alt) 100%);
+  border: 1px solid var(--line-mid);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 2px 0 var(--btn-rim),
+    0 4px 8px -2px rgba(15, 23, 42, 0.14);
+  transition: transform 90ms ease, box-shadow 90ms ease, border-color 140ms ease;
+}
+
+[data-theme="dark"] .btn-3d {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 2px 0 var(--btn-rim),
+    0 4px 10px -2px rgba(0, 0, 0, 0.45);
+}
+
+.btn-3d:hover:not(:disabled) {
+  border-color: var(--active);
+}
+
+.btn-3d:active:not(:disabled) {
+  transform: translateY(1.5px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    0 0.5px 0 var(--btn-rim);
+}
+
+/* Tactile 3D Colored Primary / Semantic Buttons */
+.btn-3d-accent {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--active) 86%, white) 0%,
+    var(--active) 100%
+  );
+  border: 1px solid var(--active-lip);
+  color: #ffffff;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    0 2.5px 0 var(--active-lip),
+    0 6px 14px -3px color-mix(in srgb, var(--active) 45%, transparent);
+  transition: transform 90ms ease, box-shadow 90ms ease, filter 120ms ease;
+}
+
+.btn-3d-accent:hover:not(:disabled) {
+  filter: brightness(1.04);
+}
+
+.btn-3d-accent:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    0 0.5px 0 var(--active-lip);
+}
+
+.btn-3d-red {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--red) 86%, white) 0%,
+    var(--red) 100%
+  );
+  border: 1px solid var(--red-lip);
+  color: #ffffff;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.38),
+    0 2.5px 0 var(--red-lip),
+    0 6px 14px -3px color-mix(in srgb, var(--red) 42%, transparent);
+  transition: transform 90ms ease, box-shadow 90ms ease;
+}
+
+.btn-3d-red:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 0.5px 0 var(--red-lip);
+}
+
+.btn-3d-green {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--green) 86%, white) 0%,
+    var(--green) 100%
+  );
+  border: 1px solid var(--green-lip);
+  color: #ffffff;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.38),
+    0 2.5px 0 var(--green-lip),
+    0 6px 14px -3px color-mix(in srgb, var(--green) 42%, transparent);
+  transition: transform 90ms ease, box-shadow 90ms ease;
+}
+
+.btn-3d-green:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 0.5px 0 var(--green-lip);
+}
+
+/* Physical 3D Keycap */
+.kbd-3d {
+  background: linear-gradient(180deg, var(--panel-hi) 0%, var(--panel-alt) 100%);
+  border: 1px solid var(--line-mid);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    0 2px 0 var(--btn-rim);
+}
+
+[data-theme="dark"] .kbd-3d {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 2px 0 var(--btn-rim);
+}
+
+/* Dotted architectural studio canvas */
 .studio-canvas {
   background-color: var(--panel);
   background-image: radial-gradient(circle, var(--grid-dot) 1.2px, transparent 1.2px);
@@ -107,6 +283,26 @@ body {
   }
 }
 
+@keyframes isoNodeEaseIn {
+  0% {
+    opacity: 0;
+    transform: translateY(24px) scale(0.8);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes isoCableEaseIn {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
 .animate-step-spin {
   animation: stepSpin 1.1s linear infinite;
 }
@@ -127,11 +323,23 @@ body {
   transform-origin: center;
 }
 
+.animate-iso-enter {
+  animation: isoNodeEaseIn 0.56s cubic-bezier(0.42, 0, 0.58, 1) both;
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+
+.animate-cable-enter {
+  animation: isoCableEaseIn 0.52s cubic-bezier(0.42, 0, 0.58, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-step-spin,
   .animate-lane-flow,
   .animate-pulse-ring,
-  .animate-impact-burst {
+  .animate-impact-burst,
+  .animate-iso-enter,
+  .animate-cable-enter {
     animation: none !important;
   }
 }
@@ -142,7 +350,7 @@ body {
     display: grid;
     height: 100%;
     min-height: 0;
-    gap: 0.75rem;
+    gap: 0.9rem;
     grid-template-columns: minmax(0, 1fr) 310px;
     grid-template-rows: minmax(0, 1fr) 210px;
   }

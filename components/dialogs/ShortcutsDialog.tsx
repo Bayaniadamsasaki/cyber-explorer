@@ -44,7 +44,7 @@ export function ShortcutsDialog({ open, onClose }: ShortcutsDialogProps) {
       aria-label="Pintasan keyboard"
     >
       <div
-        className="w-full max-w-2xl overflow-hidden rounded-2xl border border-(--line) bg-(--panel) shadow-2xl"
+        className="surface-3d-floating w-full max-w-2xl overflow-hidden rounded-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-(--line-mid) px-5 py-3.5">
@@ -54,7 +54,7 @@ export function ShortcutsDialog({ open, onClose }: ShortcutsDialogProps) {
           <button
             type="button"
             onClick={onClose}
-            className="grid h-7 w-7 place-items-center rounded-lg border border-(--line-mid) text-xs font-bold hover:border-(--active)"
+            className="btn-3d grid h-7 w-7 place-items-center rounded-lg text-xs font-bold"
           >
             ✕
           </button>
@@ -76,7 +76,7 @@ export function ShortcutsDialog({ open, onClose }: ShortcutsDialogProps) {
                       {item.keys.map((k) => (
                         <kbd
                           key={k}
-                          className="font-mono-tech rounded-md border border-(--line-mid) bg-(--panel-alt) px-1.5 py-0.5 text-[10px] font-semibold text-(--ink-strong)"
+                          className="kbd-3d font-mono-tech rounded-md px-1.5 py-0.5 text-[10px] font-semibold text-(--ink-strong)"
                         >
                           {k}
                         </kbd>
