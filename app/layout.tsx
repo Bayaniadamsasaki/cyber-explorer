@@ -14,10 +14,33 @@ const jetbrainsMono = JetBrains_Mono({
   weight: ["400", "500", "600", "700", "800"],
 });
 
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL ??
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : process.env.VERCEL_URL
+      ? `https://${process.env.VERCEL_URL}`
+      : "http://localhost:3000");
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: "Cyber Explorer · Simulator Interaktif Keamanan & Jaringan",
   description:
     "Simulasi interaktif serangan dan pertahanan siber langkah demi langkah dengan visualisasi isometrik 3D, inspektor payload, dan mitigasi kode.",
+  openGraph: {
+    type: "website",
+    locale: "id_ID",
+    siteName: "CyberExplorer",
+    title: "Cyber Explorer · Simulator Interaktif Keamanan & Jaringan",
+    description:
+      "Simulasi interaktif serangan dan pertahanan siber langkah demi langkah dengan visualisasi isometrik 3D, inspektor payload, dan mitigasi kode.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Cyber Explorer · Simulator Interaktif Keamanan & Jaringan",
+    description:
+      "Simulasi interaktif serangan dan pertahanan siber langkah demi langkah dengan visualisasi isometrik 3D, inspektor payload, dan mitigasi kode.",
+  },
 };
 
 const THEME_INIT_SCRIPT = `
