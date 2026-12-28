@@ -46,7 +46,7 @@ function WireHexView({ payload }: { payload: WireHexPayload }) {
     <div className="flex h-full min-h-0 flex-col">
       {/* Proportional Layer Breakdown Bar */}
       <div className="border-b border-[var(--line-soft)] px-4 py-2.5">
-        <div className="flex h-2 w-full overflow-hidden rounded-[2px] bg-[var(--line-soft)]">
+        <div className="flex h-2 w-full overflow-hidden rounded-full bg-[var(--line-soft)]">
           {payload.layers.map((layer) => {
             const pct = ((layer.to - layer.from) / Math.max(payload.bytes.length, 1)) * 100;
             return (
@@ -92,16 +92,16 @@ function WireHexView({ payload }: { payload: WireHexPayload }) {
                       key={`${field.name}-${idx}`}
                       onMouseEnter={() => setHoverRange([field.from, field.to])}
                       onMouseLeave={() => setHoverRange(null)}
-                      className="rounded-[2px] px-2 py-1 text-[11px] transition-colors hover:bg-[var(--panel-alt)]"
+                      className="rounded-lg px-2.5 py-1.5 text-[11px] transition-colors hover:bg-[var(--panel-alt)]"
                     >
                       <div className="flex items-baseline justify-between gap-2">
                         <span className="font-bold text-[var(--ink-soft)]">
                           {field.name}
                         </span>
-                        <span className="font-bold text-[var(--ink-strong)]">
+                        <span className="font-mono-tech font-semibold text-[var(--ink-strong)]">
                           {field.value}
                           {field.isExample && (
-                            <span className="ml-1.5 rounded-[2px] bg-[var(--amber)] px-1 py-0.2 text-[9px] font-extrabold text-black">
+                            <span className="ml-1.5 rounded-full bg-[var(--amber)] px-1.5 py-0.2 text-[9px] font-extrabold text-black">
                               E.G.
                             </span>
                           )}
@@ -121,7 +121,7 @@ function WireHexView({ payload }: { payload: WireHexPayload }) {
         </div>
 
         {/* Hex & ASCII Dump */}
-        <div className="overflow-y-auto bg-[var(--panel-alt)] p-4 font-mono text-[11px]">
+        <div className="font-mono-tech overflow-y-auto bg-[var(--panel-alt)] p-4 text-[11px]">
           <div className="mb-2 flex items-center justify-between text-[10px] font-extrabold tracking-wider text-[var(--ink-muted)] uppercase">
             <span>BYTE</span>
             <span>{payload.bytes.length} byte pada frame ini</span>
@@ -197,7 +197,7 @@ function HttpPayloadView({ payload }: { payload: HttpPayload }) {
       parts.push(
         <mark
           key={idx}
-          className="rounded-[2px] bg-[color-mix(in_srgb,var(--red)_24%,transparent)] px-1 text-[var(--red)] font-extrabold underline decoration-wavy"
+          className="rounded bg-[color-mix(in_srgb,var(--red)_24%,transparent)] px-1 text-[var(--red)] font-extrabold underline decoration-wavy"
           title={span.explanation}
         >
           {fullText.slice(span.start, span.end)}
@@ -217,14 +217,14 @@ function HttpPayloadView({ payload }: { payload: HttpPayload }) {
         <div className="text-[10px] font-extrabold uppercase tracking-wider text-[var(--ink-muted)]">
           HTTP MENTAH ({payload.direction === "request" ? "PERMINTAAN" : "RESPONS"})
         </div>
-        <pre className="whitespace-pre-wrap break-all rounded-[2px] border border-[var(--line-mid)] bg-[var(--panel-alt)] p-3 text-[11px] leading-relaxed text-[var(--ink-strong)]">
+        <pre className="font-mono-tech whitespace-pre-wrap break-all rounded-xl border border-[var(--line-mid)] bg-[var(--panel-alt)] p-3 text-[11px] leading-relaxed text-[var(--ink-strong)]">
           {renderHighlighted()}
         </pre>
 
         {payload.highlights.map((h, i) => (
           <div
             key={i}
-            className="rounded-[2px] border border-[var(--red)] bg-[color-mix(in_srgb,var(--red)_8%,transparent)] p-3 text-[11px]"
+            className="rounded-xl border border-[var(--red)] bg-[color-mix(in_srgb,var(--red)_8%,transparent)] p-3 text-[11px]"
           >
             <div className="font-extrabold text-[var(--red)] uppercase">
               ⚑ {h.label}
@@ -246,13 +246,13 @@ function HttpPayloadView({ payload }: { payload: HttpPayload }) {
               {sec.entries.map((entry) => (
                 <div
                   key={entry.key}
-                  className="rounded-[2px] border border-[var(--line-soft)] bg-[var(--panel-alt)] p-2.5 text-[11px]"
+                  className="rounded-xl border border-[var(--line-soft)] bg-[var(--panel-alt)] p-2.5 text-[11px]"
                 >
                   <dt className="text-[10px] font-bold uppercase text-[var(--ink-muted)]">
                     {entry.key}
                   </dt>
                   <dd
-                    className={`mt-0.5 break-all font-bold ${
+                    className={`font-mono-tech mt-0.5 break-all font-semibold ${
                       entry.tone ? TONE_HEX_BG[entry.tone] : "text-[var(--ink-strong)]"
                     }`}
                   >
@@ -276,16 +276,16 @@ function HttpPayloadView({ payload }: { payload: HttpPayload }) {
 function TelemetryView({ payload }: { payload: TelemetryPayload }) {
   return (
     <div className="flex-1 overflow-y-auto p-5 space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-[2px] border border-[var(--green)] bg-[color-mix(in_srgb,var(--green)_10%,transparent)] p-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--green)] bg-[color-mix(in_srgb,var(--green)_10%,transparent)] p-3.5">
         <div>
-          <div className="text-[10px] font-extrabold uppercase tracking-wider text-[var(--green)]">
+          <div className="font-mono-tech text-[10px] font-bold uppercase tracking-wider text-[var(--green)]">
             {payload.sensor} · {payload.ruleId}
           </div>
           <h4 className="mt-0.5 text-sm font-extrabold text-[var(--ink-strong)]">
             {payload.ruleName}
           </h4>
         </div>
-        <span className="rounded-[2px] bg-[var(--green)] px-2.5 py-1 text-xs font-extrabold text-white">
+        <span className="font-mono-tech rounded-full bg-[var(--green)] px-3 py-1 text-[11px] font-bold text-white">
           AKSI: {payload.action}
         </span>
       </div>
@@ -294,7 +294,7 @@ function TelemetryView({ payload }: { payload: TelemetryPayload }) {
         <div className="text-[10px] font-extrabold uppercase tracking-wider text-[var(--ink-muted)]">
           Artifak / Pola Terdeteksi
         </div>
-        <pre className="overflow-x-auto rounded-[2px] border border-[var(--line-mid)] bg-[var(--panel-alt)] p-3 text-xs text-[var(--ink-strong)]">
+        <pre className="font-mono-tech overflow-x-auto rounded-xl border border-[var(--line-mid)] bg-[var(--panel-alt)] p-3 text-xs text-[var(--ink-strong)]">
           {payload.matchedInput}
         </pre>
       </div>
@@ -304,7 +304,7 @@ function TelemetryView({ payload }: { payload: TelemetryPayload }) {
       </p>
 
       {payload.mitigationHint && (
-        <div className="rounded-[2px] border border-[var(--line-mid)] bg-[var(--panel-alt)] p-3 text-xs text-[var(--ink-soft)]">
+        <div className="rounded-xl border border-[var(--line-mid)] bg-[var(--panel-alt)] p-3.5 text-xs text-[var(--ink-soft)]">
           <strong className="text-[var(--ink-strong)]">Tips Pengamanan:</strong>{" "}
           {payload.mitigationHint}
         </div>
@@ -339,7 +339,7 @@ export function InspectorDrawer({
             <div className="truncate text-xs font-extrabold uppercase text-[var(--ink-strong)]">
               {event.packetLabel}
             </div>
-            <div className="truncate text-[10px] text-[var(--ink-soft)]">
+            <div className="font-mono-tech truncate text-[10px] text-[var(--ink-soft)]">
               {event.row.timeSec.toFixed(3)}s · {event.row.source} →{" "}
               {event.row.destination} · {event.row.protocol} ·{" "}
               {event.inspector.kind === "telemetry"
@@ -354,7 +354,7 @@ export function InspectorDrawer({
             type="button"
             disabled={!hasPrev}
             onClick={onPrev}
-            className="grid h-7 w-7 place-items-center rounded-[2px] border border-[var(--line-mid)] text-xs font-bold disabled:opacity-35"
+            className="grid h-7 w-7 place-items-center rounded-lg border border-[var(--line-mid)] text-xs font-bold disabled:opacity-35 hover:border-[var(--active)]"
           >
             ‹
           </button>
@@ -362,7 +362,7 @@ export function InspectorDrawer({
             type="button"
             disabled={!hasNext}
             onClick={onNext}
-            className="grid h-7 w-7 place-items-center rounded-[2px] border border-[var(--line-mid)] text-xs font-bold disabled:opacity-35"
+            className="grid h-7 w-7 place-items-center rounded-lg border border-[var(--line-mid)] text-xs font-bold disabled:opacity-35 hover:border-[var(--active)]"
           >
             ›
           </button>
@@ -370,7 +370,7 @@ export function InspectorDrawer({
             type="button"
             onClick={onClose}
             title="Tutup inspektor (Esc)"
-            className="grid h-7 w-7 place-items-center rounded-[2px] border border-[var(--line-mid)] text-xs font-bold hover:border-[var(--active)]"
+            className="grid h-7 w-7 place-items-center rounded-lg border border-[var(--line-mid)] text-xs font-bold hover:border-[var(--active)]"
           >
             ✕
           </button>

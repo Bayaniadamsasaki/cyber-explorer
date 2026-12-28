@@ -44,17 +44,17 @@ export function ShortcutsDialog({ open, onClose }: ShortcutsDialogProps) {
       aria-label="Pintasan keyboard"
     >
       <div
-        className="w-full max-w-2xl border border-[var(--line)] bg-[var(--panel)] shadow-2xl"
+        className="w-full max-w-2xl overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--panel)] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-[var(--line-mid)] px-5 py-3.5">
-          <h2 className="text-sm font-extrabold tracking-widest text-[var(--ink-strong)] uppercase">
+          <h2 className="text-sm font-bold tracking-tight text-[var(--ink-strong)]">
             Pintasan Keyboard
           </h2>
           <button
             type="button"
             onClick={onClose}
-            className="grid h-7 w-7 place-items-center rounded-[2px] border border-[var(--line-mid)] text-xs font-bold hover:border-[var(--active)]"
+            className="grid h-7 w-7 place-items-center rounded-lg border border-[var(--line-mid)] text-xs font-bold hover:border-[var(--active)]"
           >
             ✕
           </button>
@@ -76,7 +76,7 @@ export function ShortcutsDialog({ open, onClose }: ShortcutsDialogProps) {
                       {item.keys.map((k) => (
                         <kbd
                           key={k}
-                          className="rounded-[2px] border border-[var(--line-mid)] bg-[var(--panel-alt)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--ink-strong)]"
+                          className="font-mono-tech rounded-md border border-[var(--line-mid)] bg-[var(--panel-alt)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--ink-strong)]"
                         >
                           {k}
                         </kbd>

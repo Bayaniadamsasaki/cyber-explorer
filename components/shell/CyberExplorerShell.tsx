@@ -10,10 +10,11 @@ import { ScenarioSidebar } from "@/components/sidebar/ScenarioSidebar";
 import { IsometricStage } from "@/components/stage/IsometricStage";
 import { SequenceStage } from "@/components/stage/SequenceStage";
 import { Topbar } from "@/components/topbar/Topbar";
+import { PLAYBACK_SPEEDS } from "@/engine/playback";
 import { useKeyboardShortcuts } from "@/hooks/useKeyboardShortcuts";
 import { usePlayback } from "@/hooks/usePlayback";
 import { useTheme } from "@/hooks/useTheme";
-import type { ScenarioDefinition } from "@/types/scenario";
+import type { PlaybackSpeed, ScenarioDefinition } from "@/types/scenario";
 
 interface CyberExplorerShellProps {
   scenarios: readonly ScenarioDefinition[];
@@ -115,14 +116,14 @@ export function CyberExplorerShell({ scenarios }: CyberExplorerShellProps) {
           style={{
             gridTemplateColumns: isListOpen
               ? isFocusMode
-                ? "340px minmax(0, 1fr)"
-                : "340px minmax(0, 1fr) 310px"
+                ? "330px minmax(0, 1fr)"
+                : "330px minmax(0, 1fr) 310px"
               : isFocusMode
                 ? "minmax(0, 1fr)"
                 : "minmax(0, 1fr) 310px",
             gridTemplateRows: isFocusMode
               ? "minmax(0, 1fr)"
-              : "minmax(0, 1fr) 220px",
+              : "minmax(0, 1fr) 210px",
           }}
         >
           {/* Left Sidebar */}
@@ -143,73 +144,120 @@ export function CyberExplorerShell({ scenarios }: CyberExplorerShellProps) {
           )}
 
           {/* Center Simulation Stage */}
-          <section className="relative min-h-0 overflow-hidden border border-[var(--line-mid)] bg-[var(--panel)]">
-            {/* Floating View & Attack/Defend Controls */}
-            <div className="absolute left-3 top-3 z-10 flex flex-wrap items-center gap-2">
-              <div
-                role="tablist"
-                aria-label="Tampilan panggung"
-                className="flex overflow-hidden rounded-[2px] border border-[var(--line-mid)] bg-[var(--panel)] shadow-sm"
+          <section className="relative min-h-0 overflow-hidden rounded-xl border border-[var(--line-mid)] bg-[var(--panel)] shadow-[var(--shadow-card)]">
+            {/* Top-Left View Mode Pills */}
+            <div className="absolute left-3.5 top-3.5 z-10 flex items-center rounded-full border border-[var(--line-mid)] bg-[color-mix(in_srgb,var(--panel)_90%,transparent)] p-0.5 backdrop-blur-md shadow-sm">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={state.view === "network"}
+                onClick={() => setView("network")}
+                className={`rounded-full px-3 py-1 text-[11px] font-bold transition-colors ${
+                  state.view === "network"
+                    ? "bg-[var(--active)] text-white"
+                    : "text-[var(--ink-soft)] hover:text-[var(--ink-strong)]"
+                }`}
               >
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={state.view === "network"}
-                  onClick={() => setView("network")}
-                  className={`px-3 py-1.5 text-[11px] font-extrabold tracking-wider transition-colors ${
-                    state.view === "network"
-                      ? "bg-[var(--active)] text-white"
-                      : "text-[var(--ink-soft)] hover:text-[var(--ink-strong)]"
-                  }`}
-                >
-                  ◈ JARINGAN
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={state.view === "sequence"}
-                  onClick={() => setView("sequence")}
-                  className={`px-3 py-1.5 text-[11px] font-extrabold tracking-wider transition-colors ${
-                    state.view === "sequence"
-                      ? "bg-[var(--active)] text-white"
-                      : "text-[var(--ink-soft)] hover:text-[var(--ink-strong)]"
-                  }`}
-                >
-                  ⇅ URUTAN
-                </button>
-              </div>
+                ◈ Topologi
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={state.view === "sequence"}
+                onClick={() => setView("sequence")}
+                className={`rounded-full px-3 py-1 text-[11px] font-bold transition-colors ${
+                  state.view === "sequence"
+                    ? "bg-[var(--active)] text-white"
+                    : "text-[var(--ink-soft)] hover:text-[var(--ink-strong)]"
+                }`}
+              >
+                ⇅ Urutan
+              </button>
+            </div>
 
-              {/* Attack vs Defend Dual-Mode Switcher */}
-              <div
-                role="group"
-                aria-label="Mode simulasi"
-                className="flex overflow-hidden rounded-[2px] border border-[var(--line-mid)] bg-[var(--panel)] shadow-sm"
+            {/* Top-Right Attack vs Defend Switch */}
+            <div
+              role="group"
+              aria-label="Mode simulasi"
+              className="absolute right-3.5 top-3.5 z-10 flex items-center rounded-full border border-[var(--line-mid)] bg-[color-mix(in_srgb,var(--panel)_90%,transparent)] p-0.5 backdrop-blur-md shadow-sm"
+            >
+              <button
+                type="button"
+                aria-pressed={state.mode === "attack"}
+                onClick={() => setMode("attack")}
+                className={`rounded-full px-3 py-1 text-[11px] font-bold transition-colors ${
+                  state.mode === "attack"
+                    ? "bg-[var(--red)] text-white"
+                    : "text-[var(--ink-soft)] hover:text-[var(--ink-strong)]"
+                }`}
               >
-                <button
-                  type="button"
-                  aria-pressed={state.mode === "attack"}
-                  onClick={() => setMode("attack")}
-                  className={`px-3 py-1.5 text-[11px] font-extrabold tracking-wider transition-colors ${
-                    state.mode === "attack"
-                      ? "bg-[var(--red)] text-white"
-                      : "text-[var(--ink-soft)] hover:text-[var(--ink-strong)]"
-                  }`}
-                >
-                  ⚔ SERANGAN
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={state.mode === "defend"}
-                  onClick={() => setMode("defend")}
-                  className={`px-3 py-1.5 text-[11px] font-extrabold tracking-wider transition-colors ${
-                    state.mode === "defend"
-                      ? "bg-[var(--green)] text-white"
-                      : "text-[var(--ink-soft)] hover:text-[var(--ink-strong)]"
-                  }`}
-                >
-                  🛡 PERTAHANAN
-                </button>
-              </div>
+                ⚔ Serangan
+              </button>
+              <button
+                type="button"
+                aria-pressed={state.mode === "defend"}
+                onClick={() => setMode("defend")}
+                className={`rounded-full px-3 py-1 text-[11px] font-bold transition-colors ${
+                  state.mode === "defend"
+                    ? "bg-[var(--green)] text-white"
+                    : "text-[var(--ink-soft)] hover:text-[var(--ink-strong)]"
+                }`}
+              >
+                🛡 Pertahanan
+              </button>
+            </div>
+
+            {/* Floating Bottom-Center Playback Dock */}
+            <div className="absolute bottom-3.5 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1.5 rounded-full border border-[var(--line-mid)] bg-[color-mix(in_srgb,var(--panel)_88%,transparent)] px-2.5 py-1.5 backdrop-blur-md shadow-lg">
+              <select
+                aria-label="Kecepatan simulasi"
+                value={state.speed}
+                onChange={(e) => setSpeed(Number(e.target.value) as PlaybackSpeed)}
+                className="font-mono-tech h-7 rounded-full border border-[var(--line-mid)] bg-[var(--panel-alt)] px-2 text-[11px] font-bold text-[var(--ink-strong)] outline-none"
+              >
+                {PLAYBACK_SPEEDS.map((s) => (
+                  <option key={s} value={s}>
+                    {s}×
+                  </option>
+                ))}
+              </select>
+
+              <button
+                type="button"
+                onClick={() => jumpToStep(state.activeStep - 1)}
+                title="Langkah sebelumnya (←)"
+                className="grid h-7 w-7 place-items-center rounded-full border border-[var(--line-mid)] bg-[var(--panel-alt)] text-xs font-bold text-[var(--ink-strong)] hover:border-[var(--active)]"
+              >
+                ‹
+              </button>
+
+              <button
+                type="button"
+                onClick={togglePlay}
+                title="Mulai / Jeda (Spasi)"
+                className="h-7 min-w-[86px] rounded-full bg-[var(--active)] px-3.5 text-[11px] font-bold text-white transition-opacity hover:opacity-90"
+              >
+                {state.playing ? "❚❚ Jeda" : state.done ? "▶ Ulangi" : "▶ Mulai"}
+              </button>
+
+              <button
+                type="button"
+                onClick={stepForward}
+                disabled={visibleEvents.length >= branch.events.length}
+                title="Maju satu event (S)"
+                className="h-7 rounded-full border border-[var(--line-mid)] bg-[var(--panel-alt)] px-3 text-[11px] font-bold text-[var(--ink-strong)] hover:border-[var(--active)] disabled:opacity-40"
+              >
+                Langkah
+              </button>
+
+              <button
+                type="button"
+                onClick={reset}
+                title="Reset simulasi (Esc)"
+                className="grid h-7 w-7 place-items-center rounded-full border border-[var(--line-mid)] bg-[var(--panel-alt)] text-xs font-bold text-[var(--ink-soft)] hover:border-[var(--active)] hover:text-[var(--ink-strong)]"
+              >
+                ↻
+              </button>
             </div>
 
             {state.view === "network" ? (
@@ -217,6 +265,7 @@ export function CyberExplorerShell({ scenarios }: CyberExplorerShellProps) {
                 branch={branch}
                 activeStep={state.activeStep}
                 started={state.started}
+                done={state.done}
                 speed={state.speed}
                 activeEvent={activeEvent}
               />
@@ -250,7 +299,7 @@ export function CyberExplorerShell({ scenarios }: CyberExplorerShellProps) {
             )}
           </section>
 
-          {/* Right Overview / Step Details */}
+          {/* Right Intelligence / Details */}
           {!isFocusMode && (
             <div className="min-h-0">
               <OverviewPanel
@@ -266,7 +315,7 @@ export function CyberExplorerShell({ scenarios }: CyberExplorerShellProps) {
             </div>
           )}
 
-          {/* Bottom Traffic & Telemetry Log */}
+          {/* Bottom Telemetry Log */}
           {!isFocusMode && (
             <div
               className="min-h-0"
@@ -275,16 +324,7 @@ export function CyberExplorerShell({ scenarios }: CyberExplorerShellProps) {
               <TrafficLogTable
                 scenario={scenario}
                 visibleEvents={visibleEvents}
-                totalEvents={branch.events.length}
-                playing={state.playing}
-                done={state.done}
-                speed={state.speed}
                 inspectedEventId={state.inspectedEventId}
-                onTogglePlay={togglePlay}
-                onStepForward={stepForward}
-                onPrevStep={() => jumpToStep(state.activeStep - 1)}
-                onReset={reset}
-                onChangeSpeed={setSpeed}
                 onInspectEvent={inspectEvent}
               />
             </div>

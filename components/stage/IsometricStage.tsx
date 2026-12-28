@@ -18,6 +18,7 @@ interface IsometricStageProps {
   branch: ScenarioBranch;
   activeStep: number;
   started: boolean;
+  done: boolean;
   speed: PlaybackSpeed;
   activeEvent: TrafficEvent | null;
 }
@@ -32,17 +33,17 @@ const TONE_COLOR: Record<ColorTone, string> = {
 };
 
 const NODE_ACCENT: Record<NodeSemanticTone, string> = {
-  neutral: "var(--blue)",
+  neutral: "var(--active)",
   attacker: "var(--red)",
   target: "var(--amber)",
   defense: "var(--green)",
   compromised: "var(--red)",
 };
 
-function computePacketPosition(
+function computePacketPoint(
   activeEvent: TrafficEvent | null,
-  packetProgress: number
-): { x: number; y: number } | null {
+  progress: number
+): { x: number; y: number; angleDeg: number } | null {
   if (!activeEvent) return null;
   const hops = [activeEvent.from, ...(activeEvent.via ?? []), activeEvent.to]
     .map((id) => TOPOLOGY_NODES[id]?.position)
@@ -56,39 +57,43 @@ function computePacketPosition(
     segLengths.push(len);
     totalLen += len;
   }
-  if (totalLen <= 0) return hops[0];
+  if (totalLen <= 0) return { ...hops[0], angleDeg: 0 };
 
-  const targetDist = totalLen * packetProgress;
+  const targetDist = totalLen * Math.min(1, Math.max(0, progress));
   let walked = 0;
   for (let i = 0; i < segLengths.length; i++) {
     const segLen = segLengths[i];
     if (walked + segLen >= targetDist || i === segLengths.length - 1) {
       const localT =
         segLen > 0 ? Math.min(1, Math.max(0, (targetDist - walked) / segLen)) : 0;
+      const dx = hops[i + 1].x - hops[i].x;
+      const dy = hops[i + 1].y - hops[i].y;
       return {
-        x: hops[i].x + (hops[i + 1].x - hops[i].x) * localT,
-        y: hops[i].y + (hops[i + 1].y - hops[i].y) * localT,
+        x: hops[i].x + dx * localT,
+        y: hops[i].y + dy * localT,
+        angleDeg: (Math.atan2(dy, dx) * 180) / Math.PI,
       };
     }
     walked += segLen;
   }
-  return hops[hops.length - 1];
+  return { ...hops[hops.length - 1], angleDeg: 0 };
 }
 
 export function IsometricStage({
   branch,
   activeStep,
   started,
+  done,
   speed,
   activeEvent,
 }: IsometricStageProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const [stageSize, setStageSize] = useState({ width: 960, height: 520 });
+  const [stageSize, setStageSize] = useState({ width: 920, height: 520 });
   const [viewBox, setViewBox] = useState<ViewBoxRect>({
     x: 0,
     y: 0,
-    width: 1200,
-    height: 720,
+    width: 920,
+    height: 560,
   });
   const currentViewBoxRef = useRef<ViewBoxRect>(viewBox);
   const speedRef = useRef<PlaybackSpeed>(speed);
@@ -97,7 +102,6 @@ export function IsometricStage({
   }, [speed]);
   const [packetProgress, setPacketProgress] = useState(0);
 
-  // Measure container via ResizeObserver for responsive camera calculation
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
@@ -111,19 +115,37 @@ export function IsometricStage({
     return () => ro.disconnect();
   }, []);
 
-  // Compute target viewBox from active step focusNodes (or all branch nodes before start)
+  /**
+   * Zoom dinamis yang lebih agresif & hidup:
+   * - Sebelum mulai atau sesudah selesai: zoom-out menampilkan seluruh topologi.
+   * - Saat event/step aktif: zoom-in ketat pada hop atau node fokus!
+   */
   const targetViewBox = useMemo(() => {
+    if (!started || done) {
+      return computeFocusViewBox(
+        branch.nodes,
+        branch.nodes,
+        stageSize.width,
+        stageSize.height,
+        false
+      );
+    }
+
     const step = branch.steps[activeStep];
-    const focus = started && step ? step.focusNodes : branch.nodes;
+    const eventFocus: TopologyNodeId[] = activeEvent
+      ? [activeEvent.from, ...(activeEvent.via ?? []), activeEvent.to]
+      : step?.focusNodes ?? branch.nodes;
+
+    const focus = eventFocus.length > 0 ? eventFocus : branch.nodes;
     return computeFocusViewBox(
       focus,
       branch.nodes,
       stageSize.width,
-      stageSize.height
+      stageSize.height,
+      true
     );
-  }, [branch.nodes, branch.steps, activeStep, started, stageSize]);
+  }, [branch.nodes, branch.steps, activeStep, started, done, activeEvent, stageSize]);
 
-  // Smooth cubic camera transition (650ms) via requestAnimationFrame
   useEffect(() => {
     const from = currentViewBoxRef.current;
     const to = targetViewBox;
@@ -133,7 +155,6 @@ export function IsometricStage({
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     let rafId = 0;
-
     if (prefersReduced) {
       rafId = window.requestAnimationFrame(() => {
         currentViewBoxRef.current = to;
@@ -143,7 +164,10 @@ export function IsometricStage({
     }
 
     const start = performance.now();
-    const duration = Math.round(PLAYBACK_TIMINGS.network.cameraMs / speedRef.current);
+    const duration = Math.max(
+      260,
+      Math.round(PLAYBACK_TIMINGS.network.cameraMs / Math.max(0.75, speedRef.current))
+    );
 
     const tick = (now: number) => {
       const t = Math.min(1, (now - start) / duration);
@@ -159,7 +183,6 @@ export function IsometricStage({
     return () => window.cancelAnimationFrame(rafId);
   }, [targetViewBox]);
 
-  // Animate packet dot traveling between source & target nodes scaled by speed
   useEffect(() => {
     if (!activeEvent) return;
     let rafId = 0;
@@ -175,7 +198,6 @@ export function IsometricStage({
     const tick = (now: number) => {
       const dt = Math.max(0, now - lastTime);
       lastTime = now;
-      // Scale progress dynamically by speedRef so changing 0.5x/1x/2x mid-flight responds immediately
       progress = Math.min(1, progress + (dt * speedRef.current) / baseDuration);
       setPacketProgress(progress);
       if (progress < 1) {
@@ -186,7 +208,6 @@ export function IsometricStage({
     return () => window.cancelAnimationFrame(rafId);
   }, [activeEvent]);
 
-  // Unique edges derived from declared topology links (latency) + consecutive event hop segments
   const edges = useMemo(() => {
     const pairs = new Map<string, { from: TopologyNodeId; to: TopologyNodeId }>();
     const nodeSet = new Set(branch.nodes);
@@ -229,17 +250,21 @@ export function IsometricStage({
 
   const stepNodeStates = started ? branch.steps[activeStep]?.nodeStates : undefined;
   const labelScale = computeInverseLabelScale(viewBox.width);
-  const packetPos = computePacketPosition(activeEvent, packetProgress);
+
+  const packetPos = computePacketPoint(activeEvent, packetProgress);
+  const trail1 = computePacketPoint(activeEvent, Math.max(0, packetProgress - 0.06));
+  const trail2 = computePacketPoint(activeEvent, Math.max(0, packetProgress - 0.12));
+  const showImpact = Boolean(activeEvent && packetProgress >= 0.88);
 
   return (
-    <div ref={containerRef} className="blueprint-grid relative h-full w-full overflow-hidden">
+    <div ref={containerRef} className="studio-canvas relative h-full w-full overflow-hidden">
       <svg
         viewBox={formatViewBox(viewBox)}
         className="h-full w-full select-none"
         role="img"
-        aria-label="Interactive security topology diagram"
+        aria-label="Diagram topologi keamanan interaktif"
       >
-        {/* Connection Lanes */}
+        {/* Connection Cables */}
         <g>
           {edges.map(({ from, to }) => {
             const p1 = TOPOLOGY_NODES[from].position;
@@ -252,22 +277,35 @@ export function IsometricStage({
               : "var(--line)";
 
             return (
-              <line
-                key={`${from}-${to}`}
-                x1={p1.x}
-                y1={p1.y}
-                x2={p2.x}
-                y2={p2.y}
-                stroke={edgeColor}
-                strokeWidth={isActiveEdge ? 2.6 : 1.6}
-                strokeDasharray="6 6"
-                className={isActiveEdge ? "animate-lane-flow" : "opacity-65"}
-              />
+              <g key={`${from}-${to}`}>
+                {/* Subtle cable casing */}
+                <line
+                  x1={p1.x}
+                  y1={p1.y}
+                  x2={p2.x}
+                  y2={p2.y}
+                  stroke={edgeColor}
+                  strokeWidth={isActiveEdge ? 5 : 2.5}
+                  opacity={isActiveEdge ? 0.16 : 0.14}
+                  strokeLinecap="round"
+                />
+                {/* Core dashed signal line */}
+                <line
+                  x1={p1.x}
+                  y1={p1.y}
+                  x2={p2.x}
+                  y2={p2.y}
+                  stroke={edgeColor}
+                  strokeWidth={isActiveEdge ? 2.4 : 1.5}
+                  strokeDasharray={isActiveEdge ? "8 6" : "4 5"}
+                  className={isActiveEdge ? "animate-lane-flow" : "opacity-75"}
+                />
+              </g>
             );
           })}
         </g>
 
-        {/* Topology Nodes */}
+        {/* Topology Devices */}
         <g>
           {branch.nodes.map((nodeId) => {
             const meta = TOPOLOGY_NODES[nodeId];
@@ -277,21 +315,26 @@ export function IsometricStage({
             const state = stepNodeStates?.[nodeId];
             const tone: NodeSemanticTone = state?.tone ?? "neutral";
             const accent = NODE_ACCENT[tone];
+            const isDestinationHit = showImpact && activeEvent?.to === nodeId;
             const isFocused =
               !started ||
-              (branch.steps[activeStep]?.focusNodes.includes(nodeId) ?? true);
+              done ||
+              (branch.steps[activeStep]?.focusNodes.includes(nodeId) ?? true) ||
+              activeEvent?.from === nodeId ||
+              activeEvent?.to === nodeId ||
+              Boolean(activeEvent?.via?.includes(nodeId));
 
             return (
               <g
                 key={nodeId}
                 transform={`translate(${meta.position.x} ${meta.position.y})`}
-                style={{ opacity: isFocused ? 1 : 0.42, transition: "opacity 300ms" }}
+                style={{ opacity: isFocused ? 1 : 0.32, transition: "opacity 280ms" }}
               >
                 {state?.tone && state.tone !== "neutral" && (
                   <circle
                     cx="0"
                     cy="0"
-                    r="44"
+                    r="38"
                     fill="none"
                     stroke={accent}
                     strokeWidth="2"
@@ -299,37 +342,49 @@ export function IsometricStage({
                   />
                 )}
 
+                {isDestinationHit && activeEvent && (
+                  <circle
+                    cx="0"
+                    cy="0"
+                    r="34"
+                    fill="none"
+                    stroke={TONE_COLOR[activeEvent.tone]}
+                    strokeWidth="3"
+                    className="animate-impact-burst"
+                  />
+                )}
+
                 {renderIsometricNodeIcon(nodeId, accent)}
 
-                {/* Node Label with inverse scaling so text stays legible when zoomed */}
-                <g transform={`translate(0 54) scale(${labelScale.toFixed(3)})`}>
+                {/* Node Label */}
+                <g transform={`translate(0 46) scale(${labelScale.toFixed(3)})`}>
                   <text
                     textAnchor="middle"
-                    className="fill-[var(--ink-strong)] text-[14px] font-extrabold tracking-wide"
+                    className="fill-[var(--ink-strong)] text-[12.5px] font-bold tracking-tight"
                   >
                     {label}
                   </text>
                   <text
-                    y="17"
+                    y="15"
                     textAnchor="middle"
-                    className="fill-[var(--ink-soft)] text-[12px] font-medium"
+                    className="font-mono-tech fill-[var(--ink-soft)] text-[10.5px] font-medium"
                   >
                     {address}
                   </text>
                   {state?.badge && (
-                    <g transform="translate(0 28)">
+                    <g transform="translate(0 23)">
                       <rect
-                        x="-48"
+                        x="-46"
                         y="0"
-                        width="96"
-                        height="18"
-                        rx="2"
+                        width="92"
+                        height="16"
+                        rx="8"
                         fill={accent}
                       />
                       <text
-                        y="13"
+                        y="11"
                         textAnchor="middle"
-                        className="fill-white text-[10px] font-extrabold tracking-wider"
+                        className="font-mono-tech fill-white text-[9px] font-extrabold tracking-wider"
                       >
                         {state.badge}
                       </text>
@@ -341,33 +396,49 @@ export function IsometricStage({
           })}
         </g>
 
-        {/* Active Traveling Packet */}
+        {/* Active Traveling Packet + Comet Trail */}
         {activeEvent && packetPos && (
-          <g transform={`translate(${packetPos.x} ${packetPos.y})`}>
-            <circle
-              r="11"
-              fill={TONE_COLOR[activeEvent.tone]}
-              opacity="0.24"
-            />
-            <circle r="6" fill={TONE_COLOR[activeEvent.tone]} />
-            <g transform={`translate(0 -16) scale(${labelScale.toFixed(3)})`}>
-              <rect
-                x="-110"
-                y="-18"
-                width="220"
-                height="20"
-                rx="3"
-                fill="var(--panel)"
-                stroke={TONE_COLOR[activeEvent.tone]}
-                strokeWidth="1.5"
+          <g>
+            {trail2 && (
+              <circle
+                cx={trail2.x}
+                cy={trail2.y}
+                r="3.5"
+                fill={TONE_COLOR[activeEvent.tone]}
+                opacity="0.25"
               />
-              <text
-                y="-4"
-                textAnchor="middle"
-                className="fill-[var(--ink-strong)] text-[10px] font-bold"
-              >
-                {activeEvent.packetLabel.slice(0, 34)}
-              </text>
+            )}
+            {trail1 && (
+              <circle
+                cx={trail1.x}
+                cy={trail1.y}
+                r="5"
+                fill={TONE_COLOR[activeEvent.tone]}
+                opacity="0.5"
+              />
+            )}
+            <g transform={`translate(${packetPos.x} ${packetPos.y})`}>
+              <circle r="13" fill={TONE_COLOR[activeEvent.tone]} opacity="0.22" />
+              <circle r="6.5" fill={TONE_COLOR[activeEvent.tone]} stroke="var(--panel)" strokeWidth="1.5" />
+              <g transform={`translate(0 -16) scale(${labelScale.toFixed(3)})`}>
+                <rect
+                  x="-112"
+                  y="-19"
+                  width="224"
+                  height="21"
+                  rx="10.5"
+                  fill="var(--panel)"
+                  stroke={TONE_COLOR[activeEvent.tone]}
+                  strokeWidth="1.5"
+                />
+                <text
+                  y="-5"
+                  textAnchor="middle"
+                  className="font-mono-tech fill-[var(--ink-strong)] text-[9.5px] font-bold"
+                >
+                  {activeEvent.packetLabel.slice(0, 34)}
+                </text>
+              </g>
             </g>
           </g>
         )}

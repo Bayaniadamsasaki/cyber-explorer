@@ -1,47 +1,51 @@
 @import "tailwindcss";
 
 :root {
-  --bg: #fdfdfe;
-  --panel: #fefeff;
-  --panel-alt: #f5f8fe;
-  --ink: #0032a0;
-  --ink-strong: #00238a;
-  --ink-soft: #546588;
-  --ink-muted: #7d96c6;
-  --line: #6f94c9;
-  --line-mid: #c8d6ec;
-  --line-soft: #e3e9f3;
-  --active: #1f5fe0;
-  --blue: #0a78f5;
-  --green: #00a86b;
-  --amber: #e19b00;
-  --red: #dc2626;
-  --violet: #7656e0;
+  /* Warm Alabaster & Graphite Studio (Light Mode) */
+  --bg: #f1f3f7;
+  --panel: #ffffff;
+  --panel-alt: #f7f8fb;
+  --ink: #334155;
+  --ink-strong: #0f172a;
+  --ink-soft: #475569;
+  --ink-muted: #64748b;
+  --line: #94a3b8;
+  --line-mid: #dde3ec;
+  --line-soft: #edf0f5;
+  --active: #0d9488;      /* Teal Studio Accent */
+  --blue: #0284c7;        /* Sky */
+  --green: #059669;       /* Emerald */
+  --amber: #d97706;       /* Amber */
+  --red: #e11d48;         /* Coral Rose */
+  --violet: #7c3aed;      /* Violet */
   --grey: #64748b;
-  --grid-dot: rgba(11, 58, 168, 0.08);
+  --grid-dot: rgba(15, 23, 42, 0.11);
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.05), 0 4px 16px rgba(15, 23, 42, 0.03);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
-  --bg: #080d1a;
-  --panel: #0c1324;
-  --panel-alt: #101930;
-  --ink: #b9cdf7;
-  --ink-strong: #e4edff;
-  --ink-soft: #8aa2d1;
-  --ink-muted: #5d74a6;
-  --line: #344d82;
-  --line-mid: #233458;
-  --line-soft: #17233d;
-  --active: #4c86ff;
-  --blue: #3b93ff;
-  --green: #12cc82;
-  --amber: #f5b30a;
-  --red: #f87171;
-  --violet: #9a80f0;
+  /* Obsidian Carbon & Teal Studio (Dark Mode) */
+  --bg: #090b10;
+  --panel: #11151e;
+  --panel-alt: #161b26;
+  --ink: #cbd5e1;
+  --ink-strong: #f8fafc;
+  --ink-soft: #94a3b8;
+  --ink-muted: #64748b;
+  --line: #475569;
+  --line-mid: #232a3b;
+  --line-soft: #1b202e;
+  --active: #14b8a6;      /* Electric Teal */
+  --blue: #38bdf8;
+  --green: #10b981;
+  --amber: #fbbf24;
+  --red: #fb7185;
+  --violet: #a78bfa;
   --grey: #94a3b8;
-  --grid-dot: rgba(111, 151, 245, 0.08);
+  --grid-dot: rgba(148, 163, 184, 0.14);
+  --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.35);
 }
 
 * {
@@ -54,16 +58,19 @@ body {
   padding: 0;
   background: var(--bg);
   color: var(--ink);
-  font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
-.blueprint-grid {
+.font-mono-tech {
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* Dotted architectural studio canvas instead of square graph lines */
+.studio-canvas {
   background-color: var(--panel);
-  background-image:
-    linear-gradient(to right, var(--grid-dot) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--grid-dot) 1px, transparent 1px);
-  background-size: 28px 28px;
+  background-image: radial-gradient(circle, var(--grid-dot) 1.2px, transparent 1.2px);
+  background-size: 22px 22px;
 }
 
 @keyframes stepSpin {
@@ -74,17 +81,28 @@ body {
 
 @keyframes laneFlow {
   to {
-    stroke-dashoffset: -14;
+    stroke-dashoffset: -16;
   }
 }
 
 @keyframes pulseRing {
   0% {
-    transform: scale(0.85);
-    opacity: 0.75;
+    transform: scale(0.75);
+    opacity: 0.85;
   }
   100% {
-    transform: scale(1.6);
+    transform: scale(1.75);
+    opacity: 0;
+  }
+}
+
+@keyframes impactBurst {
+  0% {
+    transform: scale(0.4);
+    opacity: 0.95;
+  }
+  100% {
+    transform: scale(2.1);
     opacity: 0;
   }
 }
@@ -94,7 +112,7 @@ body {
 }
 
 .animate-lane-flow {
-  animation: laneFlow 1.4s linear infinite;
+  animation: laneFlow 0.95s linear infinite;
 }
 
 .animate-pulse-ring {
@@ -103,10 +121,17 @@ body {
   transform-origin: center;
 }
 
+.animate-impact-burst {
+  animation: impactBurst 0.55s var(--ease-out) forwards;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-step-spin,
   .animate-lane-flow,
-  .animate-pulse-ring {
+  .animate-pulse-ring,
+  .animate-impact-burst {
     animation: none !important;
   }
 }

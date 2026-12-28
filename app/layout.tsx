@@ -1,17 +1,23 @@
 import type { Metadata } from "next";
-import { Noto_Sans_Mono } from "next/font/google";
+import { JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 
-const notoSansMono = Noto_Sans_Mono({
+const spaceGrotesk = Space_Grotesk({
+  variable: "--font-sans",
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+});
+
+const jetbrainsMono = JetBrains_Mono({
   variable: "--font-mono",
   subsets: ["latin"],
   weight: ["400", "500", "600", "700", "800"],
 });
 
 export const metadata: Metadata = {
-  title: "Cyber Explorer · Simulator Interaktif Serangan & Pertahanan",
+  title: "Cyber Explorer · Simulator Interaktif Keamanan & Jaringan",
   description:
-    "Pelajari cara kerja serangan siber dan mitigasinya paket demi paket. Simulasi isometrik interaktif SSRF, SQL Injection, ARP Spoofing, dan kontrol pertahanan.",
+    "Simulasi interaktif serangan dan pertahanan siber langkah demi langkah dengan visualisasi isometrik 3D, inspektor payload, dan mitigasi kode.",
 };
 
 const THEME_INIT_SCRIPT = `
@@ -29,7 +35,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="id"
       suppressHydrationWarning
-      className={`${notoSansMono.variable} h-full`}
+      className={`${spaceGrotesk.variable} ${jetbrainsMono.variable} h-full`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />

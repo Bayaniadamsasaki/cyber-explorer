@@ -29,7 +29,7 @@ export function SequenceStage({
   const colWidth = 100 / Math.max(branch.nodes.length, 1);
 
   return (
-    <div className="blueprint-grid h-full w-full overflow-auto px-5 pb-10 pt-14">
+    <div className="studio-canvas h-full w-full overflow-auto px-6 pb-20 pt-16">
       <div className="min-w-[640px]">
         {/* Actor Column Headers */}
         <div
@@ -46,7 +46,7 @@ export function SequenceStage({
                 <div className="text-xs font-extrabold text-[var(--ink-strong)]">
                   {override?.name ?? meta.defaultLabel}
                 </div>
-                <div className="text-[11px] text-[var(--ink-soft)]">
+                <div className="font-mono-tech text-[11px] text-[var(--ink-soft)]">
                   {override?.address ?? meta.defaultAddress}
                 </div>
               </div>
@@ -88,7 +88,7 @@ export function SequenceStage({
             return (
               <div key={ev.id} className="relative z-10">
                 {showStepBand && stepMeta && (
-                  <div className="my-2 flex items-center gap-2 border-y border-[var(--line-soft)] bg-[color-mix(in_srgb,var(--panel)_85%,transparent)] px-2 py-1 text-[10px] font-extrabold tracking-widest text-[var(--ink-muted)] uppercase">
+                  <div className="my-2 flex items-center gap-2 rounded-lg border border-[var(--line-soft)] bg-[color-mix(in_srgb,var(--panel)_88%,transparent)] px-3 py-1 text-[10px] font-bold tracking-widest text-[var(--ink-muted)] uppercase">
                     <span>
                       LANGKAH {stepMeta.index + 1} · {stepMeta.title}
                     </span>
@@ -99,7 +99,7 @@ export function SequenceStage({
                   type="button"
                   disabled={!isVisible || !ev.inspector}
                   onClick={() => ev.inspector && onInspectEvent(ev.id)}
-                  className={`relative block w-full py-2 text-left transition-opacity ${
+                  className={`relative block w-full rounded-lg py-2 text-left transition-opacity ${
                     isVisible ? "opacity-100" : "opacity-25"
                   } ${ev.inspector && isVisible ? "cursor-pointer hover:bg-[color-mix(in_srgb,var(--active)_8%,transparent)]" : "cursor-default"} ${
                     isInspected ? "bg-[color-mix(in_srgb,var(--active)_14%,transparent)]" : ""
@@ -113,7 +113,7 @@ export function SequenceStage({
                     }}
                   >
                     <span
-                      className="mb-1 rounded-[2px] border bg-[var(--panel)] px-2 py-0.5 text-[10px] font-bold text-[var(--ink-strong)]"
+                      className="font-mono-tech mb-1 rounded-full border bg-[var(--panel)] px-2.5 py-0.5 text-[10px] font-semibold text-[var(--ink-strong)] shadow-xs"
                       style={{ borderColor: color }}
                     >
                       #{ev.row.no} {ev.packetLabel}

@@ -45,7 +45,7 @@ function SearchPaletteBody({
       aria-label="Cari skenario"
     >
       <div
-        className="w-full max-w-xl border border-[var(--line)] bg-[var(--panel)] shadow-2xl"
+        className="w-full max-w-xl overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--panel)] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center gap-2 border-b border-[var(--line-mid)] px-4 py-3">
@@ -78,7 +78,7 @@ function SearchPaletteBody({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-[2px] border border-[var(--line-mid)] px-2 py-0.5 text-[10px] font-bold text-[var(--ink-muted)]"
+            className="font-mono-tech rounded-full border border-[var(--line-mid)] px-2.5 py-0.5 text-[10px] font-semibold text-[var(--ink-muted)] hover:border-[var(--active)]"
           >
             Esc
           </button>
@@ -110,7 +110,7 @@ function SearchPaletteBody({
                 <span className="truncate text-[var(--ink-soft)]">
                   {item.subtitle}
                 </span>
-                <span className="text-[10px] font-bold tracking-wider text-[var(--ink-muted)]">
+                <span className="font-mono-tech rounded-full border border-[var(--line-soft)] bg-[var(--panel-alt)] px-2 py-0.5 text-[9px] font-semibold tracking-wider text-[var(--ink-muted)]">
                   {CATEGORY_LABELS[item.category]}
                 </span>
               </button>
@@ -118,7 +118,7 @@ function SearchPaletteBody({
           )}
         </div>
 
-        <div className="flex items-center gap-4 border-t border-[var(--line-soft)] bg-[var(--panel-alt)] px-4 py-2 text-[10px] text-[var(--ink-muted)]">
+        <div className="font-mono-tech flex items-center gap-4 border-t border-[var(--line-soft)] bg-[var(--panel-alt)] px-4 py-2 text-[10px] text-[var(--ink-muted)]">
           <span>↑ ↓ navigasi</span>
           <span>Enter buka</span>
           <span>Esc tutup</span>

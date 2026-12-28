@@ -3,10 +3,6 @@ import type { TopologyNodeId } from "@/types/topology";
 const ISO_X = 0.866;
 const ISO_Y = 0.46;
 
-/**
- * Projects 3D isometric coordinates (x: right-down, y: left-down, z: up)
- * into 2D SVG coordinates.
- */
 function p(x: number, y: number, z = 0): [number, number] {
   return [(x - y) * ISO_X, (x + y) * ISO_Y - z];
 }
@@ -26,13 +22,27 @@ function lineCoords(a: [number, number, number], b: [number, number, number]) {
   return { x1: x1.toFixed(1), y1: y1.toFixed(1), x2: x2.toFixed(1), y2: y2.toFixed(1) };
 }
 
+/** Subtle grounding contact shadow ellipse directly beneath device footprint (no square box) */
+function ContactShadow({ rx = 34, ry = 15, y = 16 }: { rx?: number; ry?: number; y?: number }) {
+  return (
+    <ellipse
+      cx="0"
+      cy={y}
+      rx={rx}
+      ry={ry}
+      fill="currentColor"
+      className="text-[var(--ink-strong)] opacity-[0.07]"
+    />
+  );
+}
+
 interface BoxProps {
   x?: number;
   y?: number;
   z?: number;
-  w: number; // width along +x
-  d: number; // depth along +y
-  h: number; // height along +z
+  w: number;
+  d: number;
+  h: number;
   stroke: string;
   topFill: string;
   leftFill: string;
@@ -40,7 +50,6 @@ interface BoxProps {
   strokeWidth?: number;
 }
 
-/** Draws a 3-face isometric prism centered on (x, y) at base z */
 function IsoBox({
   x = 0,
   y = 0,
@@ -52,7 +61,7 @@ function IsoBox({
   topFill,
   leftFill,
   rightFill,
-  strokeWidth = 1.6,
+  strokeWidth = 1.5,
 }: BoxProps) {
   const hw = w / 2;
   const hd = d / 2;
@@ -65,7 +74,6 @@ function IsoBox({
 
   return (
     <g stroke={stroke} strokeWidth={strokeWidth} strokeLinejoin="round">
-      {/* Left-front face (+y side) */}
       <polygon
         points={pts([
           [x0, y1, z0],
@@ -75,7 +83,6 @@ function IsoBox({
         ])}
         fill={leftFill}
       />
-      {/* Right-front face (+x side) */}
       <polygon
         points={pts([
           [x1, y0, z0],
@@ -85,7 +92,6 @@ function IsoBox({
         ])}
         fill={rightFill}
       />
-      {/* Top face */}
       <polygon
         points={pts([
           [x0, y0, z1],
@@ -99,7 +105,7 @@ function IsoBox({
   );
 }
 
-/** Isometric laptop used by Attacker & Victim Browser */
+/** High-detail Isometric Workstation Laptop (Attacker terminal vs Victim browser) */
 function IsoLaptop({
   accent,
   variant,
@@ -107,59 +113,85 @@ function IsoLaptop({
   accent: string;
   variant: "attacker" | "victim";
 }) {
-  const topFill = `color-mix(in srgb, ${accent} 16%, var(--panel))`;
-  const sideFill = `color-mix(in srgb, ${accent} 8%, var(--panel))`;
-  const darkFill = `color-mix(in srgb, ${accent} 24%, var(--panel))`;
+  const topFill = `color-mix(in srgb, ${accent} 18%, var(--panel))`;
+  const sideFill = `color-mix(in srgb, ${accent} 9%, var(--panel))`;
+  const darkFill = `color-mix(in srgb, ${accent} 28%, var(--panel))`;
 
-  // Keyboard grid lines on the base deck
-  const keyRows = [-12, -5, 2, 9];
-  const screenTiltZ = 42;
+  const screenTiltZ = 46;
   const screenBackY = -20;
-  const screenTiltY = -29;
+  const screenTiltY = -30;
 
   return (
     <g>
-      {/* Laptop base chassis */}
+      <ContactShadow rx={36} ry={16} y={18} />
+
+      {/* Lower aluminum base */}
       <IsoBox
-        w={56}
-        d={44}
-        h={5}
+        w={58}
+        d={46}
+        h={5.5}
         stroke={accent}
         topFill={topFill}
         leftFill={sideFill}
         rightFill={darkFill}
       />
 
-      {/* Keyboard keys */}
-      <g stroke={accent} strokeWidth="0.9" opacity="0.75">
-        {keyRows.map((ky) => (
-          <line key={ky} {...lineCoords([-20, ky, 5.2], [20, ky, 5.2])} />
+      {/* Side USB-C / Ethernet ports on front-right edge */}
+      <g fill={accent} opacity="0.75">
+        <rect x={p(29, -8, 2)[0] - 1.5} y={p(29, -8, 2)[1]} width="3" height="2" rx="0.5" />
+        <rect x={p(29, 2, 2)[0] - 1.5} y={p(29, 2, 2)[1]} width="3" height="2" rx="0.5" />
+      </g>
+
+      {/* Recessed keyboard well */}
+      <polygon
+        points={pts([
+          [-23, -15, 5.7],
+          [23, -15, 5.7],
+          [23, 10, 5.7],
+          [-23, 10, 5.7],
+        ])}
+        fill={`color-mix(in srgb, ${accent} 10%, var(--panel))`}
+        stroke={accent}
+        strokeWidth="0.9"
+      />
+      {/* Keycap grid */}
+      <g stroke={accent} strokeWidth="0.85" opacity="0.75">
+        {[-10, -4, 2, 8].map((ky) => (
+          <line key={ky} {...lineCoords([-21, ky, 5.8], [21, ky, 5.8])} />
         ))}
-        {[-12, -4, 4, 12].map((kx) => (
-          <line key={kx} {...lineCoords([kx, -14, 5.2], [kx, 10, 5.2])} />
+        {[-15, -8, -1, 6, 13].map((kx) => (
+          <line key={kx} {...lineCoords([kx, -14, 5.8], [kx, 9, 5.8])} />
         ))}
       </g>
 
-      {/* Trackpad */}
+      {/* Multi-touch trackpad + click split */}
       <polygon
         points={pts([
-          [-9, 13, 5.3],
-          [9, 13, 5.3],
-          [9, 20, 5.3],
-          [-9, 20, 5.3],
+          [-10, 12.5, 5.8],
+          [10, 12.5, 5.8],
+          [10, 20.5, 5.8],
+          [-10, 20.5, 5.8],
         ])}
         fill={sideFill}
         stroke={accent}
         strokeWidth="1"
       />
 
-      {/* Tilted display lid */}
+      {/* Hinge cylinder */}
+      <line
+        {...lineCoords([-23, screenBackY, 6], [23, screenBackY, 6])}
+        stroke={accent}
+        strokeWidth="3"
+        strokeLinecap="round"
+      />
+
+      {/* Outer display lid */}
       <polygon
         points={pts([
-          [-28, screenBackY, 5],
-          [28, screenBackY, 5],
-          [28, screenTiltY, screenTiltZ],
-          [-28, screenTiltY, screenTiltZ],
+          [-29, screenBackY, 5.5],
+          [29, screenBackY, 5.5],
+          [29, screenTiltY, screenTiltZ],
+          [-29, screenTiltY, screenTiltZ],
         ])}
         fill={topFill}
         stroke={accent}
@@ -167,163 +199,186 @@ function IsoLaptop({
         strokeLinejoin="round"
       />
 
-      {/* Inner screen bezel */}
+      {/* Inner display panel */}
       <polygon
         points={pts([
-          [-23, screenBackY - 1, 9],
-          [23, screenBackY - 1, 9],
-          [23, screenTiltY + 1, screenTiltZ - 4],
-          [-23, screenTiltY + 1, screenTiltZ - 4],
+          [-24.5, screenBackY - 1, 9.5],
+          [24.5, screenBackY - 1, 9.5],
+          [24.5, screenTiltY + 1, screenTiltZ - 4],
+          [-24.5, screenTiltY + 1, screenTiltZ - 4],
         ])}
         fill="var(--panel)"
         stroke={accent}
-        strokeWidth="1.1"
+        strokeWidth="1"
       />
 
       {variant === "attacker" ? (
-        /* Terminal prompt >_ + alert symbol */
-        <g stroke={accent} strokeWidth="1.7" strokeLinecap="round" fill="none">
+        <g>
+          {/* Window header bar + 3 control dots */}
+          <line
+            {...lineCoords([-21, screenBackY - 5.5, 34], [21, screenBackY - 5.5, 34])}
+            stroke={accent}
+            strokeWidth="1"
+            opacity="0.6"
+          />
+          {[-18, -14, -10].map((dx, i) => {
+            const [cx, cy] = p(dx, screenBackY - 6.2, 37);
+            return (
+              <circle
+                key={dx}
+                cx={cx}
+                cy={cy}
+                r="1.3"
+                fill={i === 0 ? "var(--red)" : i === 1 ? "var(--amber)" : "var(--green)"}
+              />
+            );
+          })}
+          {/* Terminal prompt >_ + code lines */}
           <polyline
             points={pts([
-              [-15, screenBackY - 4, 29],
-              [-10, screenBackY - 4, 26],
-              [-15, screenBackY - 4, 23],
+              [-17, screenBackY - 4.5, 30],
+              [-12, screenBackY - 4.5, 27],
+              [-17, screenBackY - 4.5, 24],
             ])}
+            stroke={accent}
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            fill="none"
           />
-          <line {...lineCoords([-6, screenBackY - 4, 23], [2, screenBackY - 4, 23])} />
-          <line {...lineCoords([-15, screenBackY - 3, 17], [14, screenBackY - 3, 17])} opacity="0.55" strokeWidth="1.2" />
-          <line {...lineCoords([-15, screenBackY - 2, 13], [8, screenBackY - 2, 13])} opacity="0.55" strokeWidth="1.2" />
-          {/* Warning diamond */}
+          <line {...lineCoords([-8, screenBackY - 4.5, 24], [-1, screenBackY - 4.5, 24])} stroke={accent} strokeWidth="1.8" />
+          <line {...lineCoords([-17, screenBackY - 3, 18], [15, screenBackY - 3, 18])} stroke={accent} strokeWidth="1.2" opacity="0.65" />
+          <line {...lineCoords([-17, screenBackY - 2, 13.5], [7, screenBackY - 2, 13.5])} stroke={accent} strokeWidth="1.2" opacity="0.5" />
+          {/* Exploit diamond badge */}
           <polygon
             points={pts([
-              [12, screenBackY - 5, 31],
-              [18, screenBackY - 5, 27],
-              [12, screenBackY - 5, 23],
-              [6, screenBackY - 5, 27],
+              [14, screenBackY - 5, 31],
+              [20, screenBackY - 5, 27],
+              [14, screenBackY - 5, 23],
+              [8, screenBackY - 5, 27],
             ])}
             fill={accent}
-            stroke="none"
           />
         </g>
       ) : (
-        /* Clean browser UI + padlock inside screen */
-        <g stroke={accent} strokeWidth="1.2" fill="none">
-          <line {...lineCoords([-19, screenBackY - 5, 30], [19, screenBackY - 5, 30])} />
-          <line {...lineCoords([-16, screenBackY - 3, 23], [16, screenBackY - 3, 23])} opacity="0.6" />
-          <line {...lineCoords([-16, screenBackY - 2, 18], [10, screenBackY - 2, 18])} opacity="0.5" />
-          <line {...lineCoords([-16, screenBackY - 1.5, 13], [14, screenBackY - 1.5, 13])} opacity="0.4" />
+        <g>
+          {/* Browser address bar + padlock + page card */}
+          <polygon
+            points={pts([
+              [-20, screenBackY - 6, 33],
+              [20, screenBackY - 6, 33],
+              [20, screenBackY - 7, 38],
+              [-20, screenBackY - 7, 38],
+            ])}
+            fill={`color-mix(in srgb, ${accent} 12%, var(--panel))`}
+            stroke={accent}
+            strokeWidth="0.9"
+          />
+          <line {...lineCoords([-18, screenBackY - 4, 27], [4, screenBackY - 4, 27])} stroke={accent} strokeWidth="1.4" opacity="0.8" />
+          <line {...lineCoords([-18, screenBackY - 3, 21], [16, screenBackY - 3, 21])} stroke={accent} strokeWidth="1.1" opacity="0.55" />
+          <line {...lineCoords([-18, screenBackY - 2, 15.5], [12, screenBackY - 2, 15.5])} stroke={accent} strokeWidth="1.1" opacity="0.45" />
         </g>
       )}
     </g>
   );
 }
 
-/** Isometric multi-tier database cylinder stack */
+/** High-detail Multi-Tier Database Cylinder */
 function IsoDatabase({ accent }: { accent: string }) {
-  const topFill = `color-mix(in srgb, ${accent} 18%, var(--panel))`;
-  const bodyFill = `color-mix(in srgb, ${accent} 8%, var(--panel))`;
-  const tiers = [22, 8, -6];
+  const topFill = `color-mix(in srgb, ${accent} 20%, var(--panel))`;
+  const bodyFill = `color-mix(in srgb, ${accent} 9%, var(--panel))`;
+  const bandFill = `color-mix(in srgb, ${accent} 16%, var(--panel))`;
 
   return (
     <g>
-      {/* Extruded cylinder body */}
+      <ContactShadow rx={33} ry={15} y={24} />
+      {/* Base & body */}
       <path
-        d="M -28 -8 L -28 24 A 28 13 0 0 0 28 24 L 28 -8 Z"
+        d="M -29 -12 L -29 24 A 29 13.5 0 0 0 29 24 L 29 -12 Z"
         fill={bodyFill}
         stroke={accent}
-        strokeWidth="1.8"
+        strokeWidth="1.7"
         strokeLinejoin="round"
       />
-      {/* Disk tier separators */}
+      {/* Highlight platter band */}
       <path
-        d="M -28 3 A 28 13 0 0 0 28 3"
-        fill="none"
-        stroke={accent}
-        strokeWidth="1.4"
+        d="M -29 0 A 29 13.5 0 0 0 29 0 L 29 11 A 29 13.5 0 0 1 -29 11 Z"
+        fill={bandFill}
       />
-      <path
-        d="M -28 14 A 28 13 0 0 0 28 14"
-        fill="none"
-        stroke={accent}
-        strokeWidth="1.4"
-      />
-      {/* Top cap */}
-      <ellipse
-        cx="0"
-        cy="-8"
-        rx="28"
-        ry="13"
-        fill={topFill}
-        stroke={accent}
-        strokeWidth="1.8"
-      />
-      {/* Inner concentric ring on top cap */}
-      <ellipse
-        cx="0"
-        cy="-8"
-        rx="16"
-        ry="7"
-        fill="none"
-        stroke={accent}
-        strokeWidth="1"
-        opacity="0.55"
-      />
-      {/* Front status LEDs per disk platter */}
-      {tiers.map((y, idx) => (
+      {/* Platter bevel seams */}
+      <path d="M -29 0 A 29 13.5 0 0 0 29 0" fill="none" stroke={accent} strokeWidth="1.4" />
+      <path d="M -29 12 A 29 13.5 0 0 0 29 12" fill="none" stroke={accent} strokeWidth="1.4" />
+      {/* Top platter cap */}
+      <ellipse cx="0" cy="-12" rx="29" ry="13.5" fill={topFill} stroke={accent} strokeWidth="1.7" />
+      <ellipse cx="0" cy="-12" rx="19" ry="8.5" fill="none" stroke={accent} strokeWidth="1" opacity="0.6" />
+      <circle cx="0" cy="-12" r="3" fill={accent} opacity="0.8" />
+
+      {/* Platter activity LEDs & ventilation slits */}
+      {[-4, 8, 20].map((y, idx) => (
         <g key={y}>
-          <circle cx="-13" cy={y} r="2" fill={accent} />
-          <circle cx="-6" cy={y + 2} r="1.5" fill={accent} opacity={idx === 0 ? 0.9 : 0.45} />
+          <circle cx="-17" cy={y} r="2" fill={idx === 0 ? "var(--green)" : accent} />
+          <circle cx="-10" cy={y + 2.5} r="1.5" fill={accent} opacity="0.65" />
+          <line x1="2" y1={y + 3.5} x2="18" y2={y - 1} stroke={accent} strokeWidth="1.2" opacity="0.55" />
         </g>
       ))}
     </g>
   );
 }
 
-/** Isometric 3D Cloud + Wireframe Globe */
+/** High-detail 3D Extruded Cloud (Internet / Cloud IMDS) */
 function IsoCloud({ accent, hasKey }: { accent: string; hasKey?: boolean }) {
-  const fill = `color-mix(in srgb, ${accent} 13%, var(--panel))`;
-  const depthFill = `color-mix(in srgb, ${accent} 24%, var(--panel))`;
+  const fill = `color-mix(in srgb, ${accent} 14%, var(--panel))`;
+  const depthFill = `color-mix(in srgb, ${accent} 26%, var(--panel))`;
 
   return (
     <g>
-      {/* 3D bottom extrusion */}
+      <ContactShadow rx={38} ry={14} y={24} />
+      {/* 3D lower bevel */}
       <path
-        d="M -36 14 C -46 14 -48 2 -38 -2 L -38 6 C -48 10 -44 22 -32 22 L 34 22 C 44 22 48 10 38 6 L 38 -2 C 46 4 44 14 34 14 Z"
+        d="M -38 14 C -48 14 -50 2 -40 -2 L -40 7 C -50 11 -46 23 -34 23 L 36 23 C 46 23 50 11 40 7 L 40 -2 C 48 4 46 14 36 14 Z"
         fill={depthFill}
         stroke={accent}
         strokeWidth="1.4"
         strokeLinejoin="round"
       />
-      {/* Main cloud silhouette */}
+      {/* Upper cloud lobes */}
       <path
-        d="M -34 14 C -45 14 -48 -3 -34 -7 C -31 -25 -5 -30 9 -18 C 25 -26 44 -12 37 2 C 45 6 42 14 32 14 Z"
+        d="M -36 14 C -47 14 -50 -3 -35 -7 C -32 -26 -5 -32 10 -19 C 26 -28 46 -13 39 2 C 47 6 44 14 34 14 Z"
         fill={fill}
         stroke={accent}
-        strokeWidth="1.8"
+        strokeWidth="1.7"
         strokeLinejoin="round"
       />
       {hasKey ? (
-        /* Key + Chip emblem for Cloud IMDS */
-        <g stroke={accent} strokeWidth="1.7" fill="var(--panel)">
-          <rect x="-12" y="-13" width="24" height="18" rx="2" />
-          <circle cx="-3" cy="-4" r="3.5" fill="none" />
-          <path d="M 0.5 -4 L 8 -4 L 8 -1 M 5 -4 L 5 -1.5" fill="none" strokeLinecap="round" />
+        /* Security chip + key core for Cloud IMDS */
+        <g stroke={accent} strokeWidth="1.5" fill="var(--panel)">
+          <rect x="-14" y="-15" width="28" height="20" rx="3" />
+          {/* Microchip pins */}
+          {[-8, 0, 8].map((px) => (
+            <g key={px} strokeWidth="1.2">
+              <line x1={px} y1="-19" x2={px} y2="-15" />
+              <line x1={px} y1="5" x2={px} y2="9" />
+            </g>
+          ))}
+          <circle cx="-4" cy="-5" r="3.5" fill="none" />
+          <path d="M -0.5 -5 L 8.5 -5 L 8.5 -1.5 M 5 -5 L 5 -2" fill="none" strokeLinecap="round" />
         </g>
       ) : (
-        /* Wireframe Globe inside Internet cloud */
+        /* Wireframe Globe + orbital nodes */
         <g stroke={accent} strokeWidth="1.2" fill="none">
-          <circle cx="0" cy="-3" r="11" fill="var(--panel)" />
-          <ellipse cx="0" cy="-3" rx="5" ry="11" />
-          <line x1="-11" y1="-3" x2="11" y2="-3" />
-          <path d="M -9 -8.5 Q 0 -6 9 -8.5" />
-          <path d="M -9 2.5 Q 0 0 9 2.5" />
+          <circle cx="0" cy="-3" r="12" fill="var(--panel)" />
+          <ellipse cx="0" cy="-3" rx="5.5" ry="12" />
+          <line x1="-12" y1="-3" x2="12" y2="-3" />
+          <path d="M -10 -9 Q 0 -6 10 -9" />
+          <path d="M -10 3 Q 0 0 10 3" />
+          <circle cx="-8.5" cy="-7" r="1.8" fill={accent} />
+          <circle cx="8.5" cy="1" r="1.8" fill={accent} />
         </g>
       )}
     </g>
   );
 }
 
-/** Isometric Rack Server Tower (Web, App, DNS, DC, C2) */
+/** High-detail Rack Server Tower with hot-swap drive sleds, cooling vents & role emblem */
 function IsoServerTower({
   accent,
   emblem,
@@ -333,176 +388,226 @@ function IsoServerTower({
 }) {
   const topFill = `color-mix(in srgb, ${accent} 18%, var(--panel))`;
   const leftFill = `color-mix(in srgb, ${accent} 9%, var(--panel))`;
-  const rightFill = `color-mix(in srgb, ${accent} 22%, var(--panel))`;
+  const rightFill = `color-mix(in srgb, ${accent} 25%, var(--panel))`;
 
   return (
     <g>
+      <ContactShadow rx={32} ry={15} y={20} />
       <IsoBox
-        w={42}
-        d={42}
-        h={56}
+        w={44}
+        d={44}
+        h={60}
         z={0}
         stroke={accent}
         topFill={topFill}
         leftFill={leftFill}
         rightFill={rightFill}
-        strokeWidth={1.7}
+        strokeWidth={1.6}
       />
 
-      {/* 3 Server Rack U-Units on left-front face */}
-      {[42, 27, 12].map((zPos, idx) => (
+      {/* Top roof cooling vents */}
+      <g stroke={accent} strokeWidth="1.1" opacity="0.65">
+        {[-12, -5, 2, 9].map((vy) => (
+          <line key={vy} {...lineCoords([-13, vy, 60.2], [13, vy, 60.2])} />
+        ))}
+      </g>
+
+      {/* 4 Hot-swap U-bays on front-left face */}
+      {[49, 36, 23, 10].map((zPos, idx) => (
         <g key={zPos}>
-          <line
-            {...lineCoords([-16, 21.2, zPos], [16, 21.2, zPos])}
+          <polygon
+            points={pts([
+              [-18, 22.2, zPos - 4],
+              [18, 22.2, zPos - 4],
+              [18, 22.2, zPos + 5],
+              [-18, 22.2, zPos + 5],
+            ])}
+            fill="var(--panel)"
             stroke={accent}
-            strokeWidth="1.2"
+            strokeWidth="1"
           />
-          {/* Drive bays */}
-          <line
-            {...lineCoords([-15, 21.2, zPos - 5], [3, 21.2, zPos - 5])}
-            stroke={accent}
-            strokeWidth="1.1"
-            opacity="0.65"
+          {/* Drive handle latch + slots */}
+          <line {...lineCoords([-14, 22.3, zPos + 0.5], [4, 22.3, zPos + 0.5])} stroke={accent} strokeWidth="1.3" opacity="0.7" />
+          {/* Dual activity LEDs */}
+          <circle
+            cx={p(13, 22.4, zPos + 1)[0]}
+            cy={p(13, 22.4, zPos + 1)[1]}
+            r="1.8"
+            fill={idx === 0 ? "var(--green)" : accent}
           />
-          {/* Status LED */}
-          {(() => {
-            const [lx, ly] = p(13, 21.5, zPos - 5);
-            return (
-              <circle
-                cx={lx}
-                cy={ly}
-                r="2"
-                fill={idx === 0 ? accent : "var(--green)"}
-              />
-            );
-          })()}
+          <circle
+            cx={p(9, 22.4, zPos + 1)[0]}
+            cy={p(9, 22.4, zPos + 1)[1]}
+            r="1.3"
+            fill={accent}
+            opacity="0.55"
+          />
         </g>
       ))}
 
-      {/* Top grille lines */}
-      <g stroke={accent} strokeWidth="1" opacity="0.6">
-        <line {...lineCoords([-12, -10, 56.2], [12, -10, 56.2])} />
-        <line {...lineCoords([-12, -3, 56.2], [12, -3, 56.2])} />
-        <line {...lineCoords([-12, 4, 56.2], [12, 4, 56.2])} />
+      {/* Side louver vents */}
+      <g stroke={accent} strokeWidth="1" opacity="0.5">
+        {[14, 19, 24, 29].map((zL) => (
+          <line key={zL} {...lineCoords([22.2, -12, zL], [22.2, 12, zL])} />
+        ))}
       </g>
 
-      {/* Right-side louver or emblem */}
+      {/* Role-specific emblem */}
       {emblem === "c2" && (
-        <g stroke={accent} strokeWidth="1.5" fill="none">
-          <line {...lineCoords([0, 0, 56], [0, 0, 74])} />
-          <circle cx={p(0, 0, 75)[0]} cy={p(0, 0, 75)[1]} r="2.5" fill={accent} />
-          <path d="M -8 -58 A 10 10 0 0 1 8 -58" transform={`translate(${p(0, 0, 14)[0]} ${p(0, 0, 14)[1]})`} />
+        <g stroke={accent} strokeWidth="1.6" fill="none">
+          <line {...lineCoords([0, 0, 60], [0, 0, 80])} />
+          <circle cx={p(0, 0, 81)[0]} cy={p(0, 0, 81)[1]} r="2.8" fill={accent} />
+          <path d="M -9 -65 A 11 11 0 0 1 9 -65" transform={`translate(${p(0, 0, 14)[0]} ${p(0, 0, 14)[1]})`} />
         </g>
       )}
       {emblem === "ad" && (
-        /* Crown / Identity tree hint on right face */
         <g stroke={accent} strokeWidth="1.4" fill="none">
-          <line {...lineCoords([21.3, 0, 38], [21.3, 0, 26])} />
-          <line {...lineCoords([21.3, -8, 26], [21.3, 8, 26])} />
-          <line {...lineCoords([21.3, -8, 26], [21.3, -8, 18])} />
-          <line {...lineCoords([21.3, 8, 26], [21.3, 8, 18])} />
+          <circle cx={p(22.4, 0, 48)[0]} cy={p(22.4, 0, 48)[1]} r="3.5" fill="var(--panel)" />
+          <line {...lineCoords([22.4, 0, 44], [22.4, 0, 37])} />
+          <line {...lineCoords([22.4, -9, 37], [22.4, 9, 37])} />
+          <line {...lineCoords([22.4, -9, 37], [22.4, -9, 32])} />
+          <line {...lineCoords([22.4, 9, 37], [22.4, 9, 32])} />
         </g>
       )}
       {emblem === "dns" && (
-        <g stroke={accent} strokeWidth="1.3" fill="none" opacity="0.85">
-          <circle cx={p(21.5, 0, 30)[0]} cy={p(21.5, 0, 30)[1]} r="7" />
-          <line x1={p(21.5, 0, 30)[0] - 7} y1={p(21.5, 0, 30)[1]} x2={p(21.5, 0, 30)[0] + 7} y2={p(21.5, 0, 30)[1]} />
+        <g stroke={accent} strokeWidth="1.3" fill="none">
+          <circle cx={p(22.5, 0, 43)[0]} cy={p(22.5, 0, 43)[1]} r="7" fill="var(--panel)" />
+          <line x1={p(22.5, 0, 43)[0] - 7} y1={p(22.5, 0, 43)[1]} x2={p(22.5, 0, 43)[0] + 7} y2={p(22.5, 0, 43)[1]} />
+          <ellipse cx={p(22.5, 0, 43)[0]} cy={p(22.5, 0, 43)[1]} rx="3.2" ry="7" />
         </g>
+      )}
+      {emblem === "api" && (
+        <text
+          x={p(22.6, 0, 40)[0]}
+          y={p(22.6, 0, 40)[1]}
+          textAnchor="middle"
+          fill={accent}
+          className="font-mono-tech text-[11px] font-extrabold"
+        >
+          {"{ }"}
+        </text>
       )}
     </g>
   );
 }
 
-/** Isometric Router with dual antennas and 4 Ethernet ports */
+/** High-detail Enterprise Router with RJ45 port sockets, LED bar & dual antennas */
 function IsoRouter({ accent }: { accent: string }) {
   const topFill = `color-mix(in srgb, ${accent} 18%, var(--panel))`;
   const leftFill = `color-mix(in srgb, ${accent} 9%, var(--panel))`;
-  const rightFill = `color-mix(in srgb, ${accent} 24%, var(--panel))`;
+  const rightFill = `color-mix(in srgb, ${accent} 25%, var(--panel))`;
 
   return (
     <g>
-      {/* Dual antennas */}
-      <g stroke={accent} strokeWidth="2.2" strokeLinecap="round">
-        <line {...lineCoords([-14, -14, 16], [-14, -14, 42])} />
-        <line {...lineCoords([14, -14, 16], [14, -14, 42])} />
-      </g>
-      {[p(-14, -14, 43), p(14, -14, 43)].map(([cx, cy], i) => (
-        <circle key={i} cx={cx} cy={cy} r="2.5" fill={accent} />
+      <ContactShadow rx={34} ry={15} y={18} />
+      {/* Dual articulated antennas with base collars */}
+      {[-16, 16].map((ax) => (
+        <g key={ax}>
+          <line {...lineCoords([ax, -16, 18], [ax, -16, 46])} stroke={accent} strokeWidth="2.3" strokeLinecap="round" />
+          <circle cx={p(ax, -16, 47)[0]} cy={p(ax, -16, 47)[1]} r="2.6" fill={accent} />
+        </g>
       ))}
 
-      {/* Main chassis */}
       <IsoBox
-        w={52}
-        d={42}
-        h={16}
+        w={56}
+        d={44}
+        h={18}
         stroke={accent}
         topFill={topFill}
         leftFill={leftFill}
         rightFill={rightFill}
       />
 
-      {/* Crossed directional arrows on top face */}
-      <g stroke={accent} strokeWidth="1.4" strokeLinecap="round" opacity="0.8">
-        <line {...lineCoords([-12, 0, 16.3], [12, 0, 16.3])} />
-        <line {...lineCoords([0, -10, 16.3], [0, 10, 16.3])} />
+      {/* Top directional cross arrows */}
+      <g stroke={accent} strokeWidth="1.5" strokeLinecap="round" opacity="0.85">
+        <line {...lineCoords([-14, 0, 18.3], [14, 0, 18.3])} />
+        <line {...lineCoords([0, -11, 18.3], [0, 11, 18.3])} />
       </g>
 
-      {/* Front LEDs & ports */}
-      {[-14, -6, 2, 10].map((px, i) => {
-        const [cx, cy] = p(px, 21.4, 8);
-        return (
-          <circle
-            key={px}
-            cx={cx}
-            cy={cy}
-            r="1.9"
-            fill={i === 0 ? "var(--green)" : accent}
+      {/* 4 RJ45 Ethernet ports + status LEDs on front-left */}
+      {[-17, -7, 3, 13].map((px, i) => (
+        <g key={px}>
+          <polygon
+            points={pts([
+              [px - 3, 22.2, 4],
+              [px + 3, 22.2, 4],
+              [px + 3, 22.2, 10],
+              [px - 3, 22.2, 10],
+            ])}
+            fill="var(--panel)"
+            stroke={accent}
+            strokeWidth="1"
           />
-        );
-      })}
+          <circle
+            cx={p(px, 22.3, 13.5)[0]}
+            cy={p(px, 22.3, 13.5)[1]}
+            r="1.5"
+            fill={i < 2 ? "var(--green)" : accent}
+          />
+        </g>
+      ))}
     </g>
   );
 }
 
-/** Isometric WAF / Firewall Barrier with Protective Shield */
+/** High-detail WAF / Layered Inspection Firewall */
 function IsoWafShield({ accent }: { accent: string }) {
   const topFill = `color-mix(in srgb, ${accent} 18%, var(--panel))`;
   const leftFill = `color-mix(in srgb, ${accent} 10%, var(--panel))`;
-  const rightFill = `color-mix(in srgb, ${accent} 24%, var(--panel))`;
+  const rightFill = `color-mix(in srgb, ${accent} 26%, var(--panel))`;
 
   return (
     <g>
+      <ContactShadow rx={33} ry={15} y={19} />
+      {/* Secondary rear inspection plate */}
       <IsoBox
+        x={0}
+        y={-8}
+        z={0}
         w={48}
-        d={22}
+        d={8}
         h={44}
         stroke={accent}
         topFill={topFill}
         leftFill={leftFill}
         rightFill={rightFill}
+        strokeWidth={1.2}
       />
-      {/* Brick / inspection wall lines */}
+      {/* Front main firewall wall */}
+      <IsoBox
+        x={0}
+        y={6}
+        z={0}
+        w={50}
+        d={12}
+        h={46}
+        stroke={accent}
+        topFill={topFill}
+        leftFill={leftFill}
+        rightFill={rightFill}
+        strokeWidth={1.6}
+      />
+      {/* Brick / packet-filter seams */}
       <g stroke={accent} strokeWidth="1" opacity="0.5">
-        <line {...lineCoords([-24, 11.2, 30], [24, 11.2, 30])} />
-        <line {...lineCoords([-24, 11.2, 15], [24, 11.2, 15])} />
-        <line {...lineCoords([0, 11.2, 30], [0, 11.2, 44])} />
-        <line {...lineCoords([-10, 11.2, 15], [-10, 11.2, 30])} />
-        <line {...lineCoords([10, 11.2, 15], [10, 11.2, 30])} />
+        <line {...lineCoords([-25, 12.2, 31], [25, 12.2, 31])} />
+        <line {...lineCoords([-25, 12.2, 16], [25, 12.2, 16])} />
+        <line {...lineCoords([-10, 12.2, 16], [-10, 12.2, 31])} />
+        <line {...lineCoords([10, 12.2, 16], [10, 12.2, 31])} />
       </g>
-      {/* Shield crest overlay */}
-      <g transform="translate(0 -4)">
+      {/* Raised protective shield emblem */}
+      <g transform="translate(0 -3)">
         <path
-          d="M 0 -22 L 15 -15 L 15 0 C 15 10 0 17 0 17 C 0 17 -15 10 -15 0 L -15 -15 Z"
+          d="M 0 -23 L 16 -16 L 16 1 C 16 11 0 18 0 18 C 0 18 -16 11 -16 1 L -16 -16 Z"
           fill="var(--panel)"
           stroke={accent}
           strokeWidth="2"
           strokeLinejoin="round"
         />
         <path
-          d="M -6 -2 L -1 3 L 7 -6"
+          d="M -6 -2 L -1 3 L 7.5 -6"
           fill="none"
           stroke={accent}
-          strokeWidth="2.2"
+          strokeWidth="2.3"
           strokeLinecap="round"
           strokeLinejoin="round"
         />
@@ -511,7 +616,7 @@ function IsoWafShield({ accent }: { accent: string }) {
   );
 }
 
-/** Isometric SIEM / SOC Monitoring Console */
+/** High-detail Dual-Display SIEM / SOC Workstation */
 function IsoSiemConsole({ accent }: { accent: string }) {
   const topFill = `color-mix(in srgb, ${accent} 16%, var(--panel))`;
   const sideFill = `color-mix(in srgb, ${accent} 10%, var(--panel))`;
@@ -519,46 +624,81 @@ function IsoSiemConsole({ accent }: { accent: string }) {
 
   return (
     <g>
-      {/* Desk / chassis base */}
+      <ContactShadow rx={36} ry={16} y={20} />
+      {/* Desk console */}
       <IsoBox
-        w={54}
-        d={36}
-        h={12}
+        w={58}
+        d={38}
+        h={11}
         stroke={accent}
         topFill={topFill}
         leftFill={sideFill}
         rightFill={darkFill}
       />
-      {/* Monitoring screen stand */}
+      {/* Keyboard pad on desk */}
+      <polygon
+        points={pts([
+          [-16, 4, 11.3],
+          [14, 4, 11.3],
+          [14, 14, 11.3],
+          [-16, 14, 11.3],
+        ])}
+        fill="var(--panel)"
+        stroke={accent}
+        strokeWidth="0.9"
+      />
+      {/* Main Telemetry Display */}
       <IsoBox
-        x={0}
-        y={-8}
-        z={12}
-        w={46}
-        d={8}
-        h={30}
+        x={-4}
+        y={-10}
+        z={11}
+        w={42}
+        d={6}
+        h={32}
         stroke={accent}
         topFill={topFill}
         leftFill="var(--panel)"
         rightFill={darkFill}
       />
-      {/* Live telemetry pulse waveform on screen */}
+      {/* Side Alert Wing Monitor */}
+      <IsoBox
+        x={21}
+        y={-2}
+        z={11}
+        w={6}
+        d={18}
+        h={26}
+        stroke={accent}
+        topFill={topFill}
+        leftFill={sideFill}
+        rightFill="var(--panel)"
+      />
+      {/* Live waveform + bar telemetry */}
       <polyline
         points={pts([
-          [-18, -3.5, 26],
-          [-10, -3.5, 26],
-          [-6, -3.5, 34],
-          [-1, -3.5, 19],
-          [4, -3.5, 31],
-          [9, -3.5, 26],
-          [18, -3.5, 26],
+          [-21, -6.5, 29],
+          [-14, -6.5, 29],
+          [-10, -6.5, 37],
+          [-5, -6.5, 21],
+          [0, -6.5, 34],
+          [5, -6.5, 28],
+          [13, -6.5, 28],
         ])}
         fill="none"
         stroke={accent}
-        strokeWidth="1.8"
+        strokeWidth="1.9"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
+      {/* Alert bar columns below waveform */}
+      {[-18, -11, -4, 3, 10].map((bx, i) => (
+        <line
+          key={bx}
+          {...lineCoords([bx, -6.5, 15], [bx, -6.5, 17 + ((i * 3) % 6)])}
+          stroke={i === 2 ? "var(--red)" : accent}
+          strokeWidth="2.2"
+        />
+      ))}
     </g>
   );
 }

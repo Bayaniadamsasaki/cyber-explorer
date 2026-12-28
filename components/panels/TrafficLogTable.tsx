@@ -1,26 +1,12 @@
 "use client";
 
-import { PLAYBACK_SPEEDS } from "@/engine/playback";
 import type { ColorTone } from "@/types/inspector";
-import type {
-  PlaybackSpeed,
-  ScenarioDefinition,
-  TrafficEvent,
-} from "@/types/scenario";
+import type { ScenarioDefinition, TrafficEvent } from "@/types/scenario";
 
 interface TrafficLogTableProps {
   scenario: ScenarioDefinition;
   visibleEvents: TrafficEvent[];
-  totalEvents: number;
-  playing: boolean;
-  done: boolean;
-  speed: PlaybackSpeed;
   inspectedEventId: string | null;
-  onTogglePlay: () => void;
-  onStepForward: () => void;
-  onPrevStep: () => void;
-  onReset: () => void;
-  onChangeSpeed: (speed: PlaybackSpeed) => void;
   onInspectEvent: (eventId: string) => void;
 }
 
@@ -36,103 +22,42 @@ const DOT_BG: Record<ColorTone, string> = {
 export function TrafficLogTable({
   scenario,
   visibleEvents,
-  totalEvents,
-  playing,
-  done,
-  speed,
   inspectedEventId,
-  onTogglePlay,
-  onStepForward,
-  onPrevStep,
-  onReset,
-  onChangeSpeed,
   onInspectEvent,
 }: TrafficLogTableProps) {
   return (
-    <section className="flex h-full min-h-0 flex-col border border-[var(--line-mid)] bg-[var(--panel)]">
-      {/* Header + Controls */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--line-soft)] px-4 py-2">
-        <div className="flex flex-wrap items-center gap-4">
-          <h2 className="text-xs font-extrabold tracking-[0.12em] text-[var(--ink-strong)] uppercase">
-            Log Trafik &amp; Telemetri
+    <section className="flex h-full min-h-0 flex-col overflow-hidden rounded-xl border border-[var(--line-mid)] bg-[var(--panel)] shadow-[var(--shadow-card)]">
+      {/* Header + Legend */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--line-soft)] px-4 py-2.5">
+        <div className="flex items-center gap-2">
+          <span className="h-2 w-2 rounded-full bg-[var(--active)]" />
+          <h2 className="text-xs font-bold tracking-tight text-[var(--ink-strong)]">
+            Aliran Trafik &amp; Telemetri
           </h2>
-
-          <div className="hidden sm:flex items-center gap-3 text-[11px] text-[var(--ink-soft)]">
-            {scenario.legend.map((item) => (
-              <span key={item.label} className="inline-flex items-center gap-1.5">
-                <span className={`h-2 w-2 rounded-full ${DOT_BG[item.tone]}`} />
-                {item.label}
-              </span>
-            ))}
-          </div>
         </div>
 
-        <div className="flex items-center gap-1.5">
-          {/* Speed selector */}
-          <select
-            aria-label="Kecepatan simulasi"
-            value={speed}
-            onChange={(e) => onChangeSpeed(Number(e.target.value) as PlaybackSpeed)}
-            className="h-8 rounded-[2px] border border-[var(--line-mid)] bg-[var(--panel-alt)] px-2 text-xs font-bold text-[var(--ink-strong)]"
-          >
-            {PLAYBACK_SPEEDS.map((s) => (
-              <option key={s} value={s}>
-                {s}×
-              </option>
-            ))}
-          </select>
-
-          <button
-            type="button"
-            onClick={onPrevStep}
-            title="Langkah sebelumnya (←)"
-            className="grid h-8 w-8 place-items-center rounded-[2px] border border-[var(--line-mid)] bg-[var(--panel)] text-xs font-bold text-[var(--ink-strong)] hover:border-[var(--active)]"
-          >
-            ‹
-          </button>
-
-          <button
-            type="button"
-            onClick={onTogglePlay}
-            title="Mulai / Jeda (Spasi)"
-            className="h-8 min-w-[92px] rounded-[2px] bg-[var(--active)] px-3 text-xs font-extrabold tracking-wider text-white transition-opacity hover:opacity-90"
-          >
-            {playing ? "❚❚ JEDA" : done ? "▶ ULANGI" : "▶ MULAI"}
-          </button>
-
-          <button
-            type="button"
-            onClick={onStepForward}
-            disabled={visibleEvents.length >= totalEvents}
-            title="Maju satu event (S)"
-            className="h-8 rounded-[2px] border border-[var(--line-mid)] bg-[var(--panel)] px-2.5 text-xs font-bold text-[var(--ink-strong)] hover:border-[var(--active)] disabled:opacity-40"
-          >
-            LANGKAH
-          </button>
-
-          <button
-            type="button"
-            onClick={onReset}
-            title="Ulang dari awal (Esc)"
-            className="h-8 rounded-[2px] border border-[var(--line-mid)] bg-[var(--panel)] px-2.5 text-xs font-bold text-[var(--ink-soft)] hover:border-[var(--active)] hover:text-[var(--ink-strong)]"
-          >
-            ↻ RESET
-          </button>
+        <div className="hidden sm:flex flex-wrap items-center gap-3 text-[11px] text-[var(--ink-soft)]">
+          {scenario.legend.map((item) => (
+            <span key={item.label} className="inline-flex items-center gap-1.5">
+              <span className={`h-2 w-2 rounded-full ${DOT_BG[item.tone]}`} />
+              {item.label}
+            </span>
+          ))}
         </div>
       </div>
 
       {/* Table */}
       <div className="flex-1 overflow-auto">
-        <table className="w-full border-collapse text-left text-[11px]">
-          <thead className="sticky top-0 z-10 border-b border-[var(--line-soft)] bg-[var(--panel-alt)] text-[10px] font-extrabold tracking-wider text-[var(--ink-muted)] uppercase">
+        <table className="font-mono-tech w-full border-collapse text-left text-[11px]">
+          <thead className="sticky top-0 z-10 border-b border-[var(--line-soft)] bg-[var(--panel-alt)] text-[10px] font-bold tracking-wider text-[var(--ink-muted)] uppercase">
             <tr>
-              <th className="px-3 py-1.5 w-12">NO.</th>
-              <th className="px-3 py-1.5 w-20">WAKTU</th>
-              <th className="px-3 py-1.5">SUMBER</th>
-              <th className="px-3 py-1.5">TUJUAN</th>
-              <th className="px-3 py-1.5 w-24">PROTO</th>
-              <th className="px-3 py-1.5">INFO</th>
-              <th className="px-3 py-1.5 w-20 text-right">UKURAN</th>
+              <th className="px-3.5 py-2 w-12">No.</th>
+              <th className="px-3 py-2 w-20">Waktu</th>
+              <th className="px-3 py-2">Sumber</th>
+              <th className="px-3 py-2">Tujuan</th>
+              <th className="px-3 py-2 w-24">Proto</th>
+              <th className="px-3 py-2">Info</th>
+              <th className="px-3.5 py-2 w-20 text-right">Ukuran</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[var(--line-soft)]">
@@ -140,10 +65,9 @@ export function TrafficLogTable({
               <tr>
                 <td
                   colSpan={7}
-                  className="px-4 py-6 text-center text-xs text-[var(--ink-muted)]"
+                  className="font-sans px-4 py-6 text-center text-xs text-[var(--ink-muted)]"
                 >
-                  Tekan <strong>MULAI</strong> atau <strong>LANGKAH</strong> untuk merekam trafik &amp; telemetri. Klik baris berlabel{" "}
-                  <span className="underline">PERIKSA</span> untuk membuka inspektor mendalam.
+                  Tekan <strong>Mulai</strong> atau <strong>Langkah</strong> pada kontrol kanvas di atas untuk merekam trafik &amp; telemetri.
                 </td>
               </tr>
             ) : (
@@ -171,38 +95,36 @@ export function TrafficLogTable({
                         : ""
                     }`}
                   >
-                    <td className="px-3 py-1.5 font-bold">
-                      <span className="inline-flex items-center gap-1.5">
-                        <span
-                          className={`inline-grid h-4 w-4 place-items-center rounded-full text-[9px] text-white ${DOT_BG[ev.tone]}`}
-                        >
-                          {ev.row.no}
-                        </span>
+                    <td className="px-3.5 py-2 font-bold">
+                      <span
+                        className={`inline-grid h-4 w-4 place-items-center rounded-full text-[9px] text-white ${DOT_BG[ev.tone]}`}
+                      >
+                        {ev.row.no}
                       </span>
                     </td>
-                    <td className="px-3 py-1.5 tabular-nums text-[var(--ink-soft)]">
+                    <td className="px-3 py-2 tabular-nums text-[var(--ink-soft)]">
                       {ev.row.timeSec.toFixed(3)}s
                     </td>
-                    <td className="px-3 py-1.5 font-medium text-[var(--ink-strong)]">
+                    <td className="px-3 py-2 font-semibold text-[var(--ink-strong)]">
                       {ev.row.source}
                     </td>
-                    <td className="px-3 py-1.5 font-medium text-[var(--ink-strong)]">
+                    <td className="px-3 py-2 font-semibold text-[var(--ink-strong)]">
                       {ev.row.destination}
                     </td>
-                    <td className="px-3 py-1.5 font-bold text-[var(--ink)]">
+                    <td className="px-3 py-2 font-bold text-[var(--active)]">
                       {ev.row.protocol}
                     </td>
-                    <td className="px-3 py-1.5 text-[var(--ink-strong)]">
+                    <td className="px-3 py-2 text-[var(--ink-strong)]">
                       <span className="inline-flex items-center gap-2">
                         <span>{ev.row.info}</span>
                         {hasInspector && (
-                          <span className="rounded-[2px] border border-[var(--active)] px-1 text-[9px] font-bold text-[var(--active)]">
-                            PERIKSA
+                          <span className="rounded-full border border-[var(--active)] px-2 py-0.2 text-[9px] font-bold text-[var(--active)]">
+                            Periksa
                           </span>
                         )}
                       </span>
                     </td>
-                    <td className="px-3 py-1.5 text-right tabular-nums text-[var(--ink-soft)]">
+                    <td className="px-3.5 py-2 text-right tabular-nums text-[var(--ink-soft)]">
                       {ev.row.sizeLabel}
                     </td>
                   </tr>
