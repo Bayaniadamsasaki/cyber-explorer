@@ -30,10 +30,10 @@ export function SequenceStage({
 
   return (
     <div className="studio-canvas h-full w-full overflow-auto px-6 pb-20 pt-16">
-      <div className="min-w-[640px]">
+      <div className="min-w-160">
         {/* Actor Column Headers */}
         <div
-          className="grid border-b border-[var(--line-mid)] pb-3 text-center"
+          className="grid border-b border-(--line-mid) pb-3 text-center"
           style={{
             gridTemplateColumns: `repeat(${branch.nodes.length}, minmax(0, 1fr))`,
           }}
@@ -43,10 +43,10 @@ export function SequenceStage({
             const override = branch.nodeLabels?.[nodeId];
             return (
               <div key={nodeId} className="px-2">
-                <div className="text-xs font-extrabold text-[var(--ink-strong)]">
+                <div className="text-xs font-extrabold text-(--ink-strong)">
                   {override?.name ?? meta.defaultLabel}
                 </div>
-                <div className="font-mono-tech text-[11px] text-[var(--ink-soft)]">
+                <div className="font-mono-tech text-[11px] text-(--ink-soft)">
                   {override?.address ?? meta.defaultAddress}
                 </div>
               </div>
@@ -63,7 +63,7 @@ export function SequenceStage({
                 key={nodeId}
                 className="flex-1 flex justify-center"
               >
-                <div className="h-full border-l border-dashed border-[var(--line-mid)]" />
+                <div className="h-full border-l border-dashed border-(--line-mid)" />
               </div>
             ))}
           </div>
@@ -88,7 +88,7 @@ export function SequenceStage({
             return (
               <div key={ev.id} className="relative z-10">
                 {showStepBand && stepMeta && (
-                  <div className="my-2 flex items-center gap-2 rounded-lg border border-[var(--line-soft)] bg-[color-mix(in_srgb,var(--panel)_88%,transparent)] px-3 py-1 text-[10px] font-bold tracking-widest text-[var(--ink-muted)] uppercase">
+                  <div className="my-2 flex items-center gap-2 rounded-lg border border-(--line-soft) bg-[color-mix(in_srgb,var(--panel)_88%,transparent)] px-3 py-1 text-[10px] font-bold tracking-widest text-(--ink-muted) uppercase">
                     <span>
                       LANGKAH {stepMeta.index + 1} · {stepMeta.title}
                     </span>
@@ -113,7 +113,7 @@ export function SequenceStage({
                     }}
                   >
                     <span
-                      className="font-mono-tech mb-1 rounded-full border bg-[var(--panel)] px-2.5 py-0.5 text-[10px] font-semibold text-[var(--ink-strong)] shadow-xs"
+                      className="font-mono-tech mb-1 rounded-full border bg-(--panel) px-2.5 py-0.5 text-[10px] font-semibold text-(--ink-strong) shadow-xs"
                       style={{ borderColor: color }}
                     >
                       #{ev.row.no} {ev.packetLabel}
@@ -128,7 +128,7 @@ export function SequenceStage({
                         </span>
                       )}
                       <div
-                        className="h-[2px] flex-1"
+                        className="h-0.5 flex-1"
                         style={{ backgroundColor: color }}
                       />
                       {goingRight && (

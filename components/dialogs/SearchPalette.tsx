@@ -45,11 +45,11 @@ function SearchPaletteBody({
       aria-label="Cari skenario"
     >
       <div
-        className="w-full max-w-xl overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--panel)] shadow-2xl"
+        className="w-full max-w-xl overflow-hidden rounded-2xl border border-(--line) bg-(--panel) shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center gap-2 border-b border-[var(--line-mid)] px-4 py-3">
-          <span className="text-sm text-[var(--ink-muted)]">⌕</span>
+        <div className="flex items-center gap-2 border-b border-(--line-mid) px-4 py-3">
+          <span className="text-sm text-(--ink-muted)">⌕</span>
           <input
             ref={inputRef}
             type="text"
@@ -73,20 +73,20 @@ function SearchPaletteBody({
               }
             }}
             placeholder="Cari serangan, CWE, OWASP, atau MITRE ATT&CK..."
-            className="flex-1 bg-transparent text-sm text-[var(--ink-strong)] outline-none placeholder:text-[var(--ink-muted)]"
+            className="flex-1 bg-transparent text-sm text-(--ink-strong) outline-none placeholder:text-(--ink-muted)"
           />
           <button
             type="button"
             onClick={onClose}
-            className="font-mono-tech rounded-full border border-[var(--line-mid)] px-2.5 py-0.5 text-[10px] font-semibold text-[var(--ink-muted)] hover:border-[var(--active)]"
+            className="font-mono-tech rounded-full border border-(--line-mid) px-2.5 py-0.5 text-[10px] font-semibold text-(--ink-muted) hover:border-(--active)"
           >
             Esc
           </button>
         </div>
 
-        <div className="max-h-72 overflow-y-auto divide-y divide-[var(--line-soft)]">
+        <div className="max-h-72 overflow-y-auto divide-y divide-(--line-soft)">
           {matches.length === 0 ? (
-            <div className="p-6 text-center text-xs text-[var(--ink-muted)]">
+            <div className="p-6 text-center text-xs text-(--ink-muted)">
               Tidak ada skenario yang cocok.
             </div>
           ) : (
@@ -100,17 +100,17 @@ function SearchPaletteBody({
                 }}
                 className={`grid w-full grid-cols-[150px_1fr_auto] items-center gap-3 px-4 py-2.5 text-left text-xs transition-colors ${
                   idx === cursor
-                    ? "border-l-4 border-l-[var(--active)] bg-[var(--panel-alt)]"
-                    : "hover:bg-[var(--panel-alt)]"
+                    ? "border-l-4 border-l-(--active) bg-(--panel-alt)"
+                    : "hover:bg-(--panel-alt)"
                 }`}
               >
-                <span className="font-extrabold text-[var(--ink-strong)]">
+                <span className="font-extrabold text-(--ink-strong)">
                   {item.name}
                 </span>
-                <span className="truncate text-[var(--ink-soft)]">
+                <span className="truncate text-(--ink-soft)">
                   {item.subtitle}
                 </span>
-                <span className="font-mono-tech rounded-full border border-[var(--line-soft)] bg-[var(--panel-alt)] px-2 py-0.5 text-[9px] font-semibold tracking-wider text-[var(--ink-muted)]">
+                <span className="font-mono-tech rounded-full border border-(--line-soft) bg-(--panel-alt) px-2 py-0.5 text-[9px] font-semibold tracking-wider text-(--ink-muted)">
                   {CATEGORY_LABELS[item.category]}
                 </span>
               </button>
@@ -118,7 +118,7 @@ function SearchPaletteBody({
           )}
         </div>
 
-        <div className="font-mono-tech flex items-center gap-4 border-t border-[var(--line-soft)] bg-[var(--panel-alt)] px-4 py-2 text-[10px] text-[var(--ink-muted)]">
+        <div className="font-mono-tech flex items-center gap-4 border-t border-(--line-soft) bg-(--panel-alt) px-4 py-2 text-[10px] text-(--ink-muted)">
           <span>↑ ↓ navigasi</span>
           <span>Enter buka</span>
           <span>Esc tutup</span>

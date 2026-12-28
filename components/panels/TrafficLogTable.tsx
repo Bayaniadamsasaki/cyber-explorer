@@ -11,12 +11,12 @@ interface TrafficLogTableProps {
 }
 
 const DOT_BG: Record<ColorTone, string> = {
-  blue: "bg-[var(--blue)]",
-  green: "bg-[var(--green)]",
-  amber: "bg-[var(--amber)]",
-  red: "bg-[var(--red)]",
-  violet: "bg-[var(--violet)]",
-  grey: "bg-[var(--grey)]",
+  blue: "bg-(--blue)",
+  green: "bg-(--green)",
+  amber: "bg-(--amber)",
+  red: "bg-(--red)",
+  violet: "bg-(--violet)",
+  grey: "bg-(--grey)",
 };
 
 export function TrafficLogTable({
@@ -26,17 +26,17 @@ export function TrafficLogTable({
   onInspectEvent,
 }: TrafficLogTableProps) {
   return (
-    <section className="flex h-full min-h-0 flex-col overflow-hidden rounded-xl border border-[var(--line-mid)] bg-[var(--panel)] shadow-[var(--shadow-card)]">
+    <section className="flex h-full min-h-0 flex-col overflow-hidden rounded-xl border border-(--line-mid) bg-(--panel) shadow-(--shadow-card)">
       {/* Header + Legend */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--line-soft)] px-4 py-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-(--line-soft) px-4 py-2.5">
         <div className="flex items-center gap-2">
-          <span className="h-2 w-2 rounded-full bg-[var(--active)]" />
-          <h2 className="text-xs font-bold tracking-tight text-[var(--ink-strong)]">
+          <span className="h-2 w-2 rounded-full bg-(--active)" />
+          <h2 className="text-xs font-bold tracking-tight text-(--ink-strong)">
             Aliran Trafik &amp; Telemetri
           </h2>
         </div>
 
-        <div className="hidden sm:flex flex-wrap items-center gap-3 text-[11px] text-[var(--ink-soft)]">
+        <div className="hidden sm:flex flex-wrap items-center gap-3 text-[11px] text-(--ink-soft)">
           {scenario.legend.map((item) => (
             <span key={item.label} className="inline-flex items-center gap-1.5">
               <span className={`h-2 w-2 rounded-full ${DOT_BG[item.tone]}`} />
@@ -49,7 +49,7 @@ export function TrafficLogTable({
       {/* Table */}
       <div className="flex-1 overflow-auto">
         <table className="font-mono-tech w-full border-collapse text-left text-[11px]">
-          <thead className="sticky top-0 z-10 border-b border-[var(--line-soft)] bg-[var(--panel-alt)] text-[10px] font-bold tracking-wider text-[var(--ink-muted)] uppercase">
+          <thead className="sticky top-0 z-10 border-b border-(--line-soft) bg-(--panel-alt) text-[10px] font-bold tracking-wider text-(--ink-muted) uppercase">
             <tr>
               <th className="px-3.5 py-2 w-12">No.</th>
               <th className="px-3 py-2 w-20">Waktu</th>
@@ -60,12 +60,12 @@ export function TrafficLogTable({
               <th className="px-3.5 py-2 w-20 text-right">Ukuran</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[var(--line-soft)]">
+          <tbody className="divide-y divide-(--line-soft)">
             {visibleEvents.length === 0 ? (
               <tr>
                 <td
                   colSpan={7}
-                  className="font-sans px-4 py-6 text-center text-xs text-[var(--ink-muted)]"
+                  className="font-sans px-4 py-6 text-center text-xs text-(--ink-muted)"
                 >
                   Tekan <strong>Mulai</strong> atau <strong>Langkah</strong> pada kontrol kanvas di atas untuk merekam trafik &amp; telemetri.
                 </td>
@@ -102,29 +102,29 @@ export function TrafficLogTable({
                         {ev.row.no}
                       </span>
                     </td>
-                    <td className="px-3 py-2 tabular-nums text-[var(--ink-soft)]">
+                    <td className="px-3 py-2 tabular-nums text-(--ink-soft)">
                       {ev.row.timeSec.toFixed(3)}s
                     </td>
-                    <td className="px-3 py-2 font-semibold text-[var(--ink-strong)]">
+                    <td className="px-3 py-2 font-semibold text-(--ink-strong)">
                       {ev.row.source}
                     </td>
-                    <td className="px-3 py-2 font-semibold text-[var(--ink-strong)]">
+                    <td className="px-3 py-2 font-semibold text-(--ink-strong)">
                       {ev.row.destination}
                     </td>
-                    <td className="px-3 py-2 font-bold text-[var(--active)]">
+                    <td className="px-3 py-2 font-bold text-(--active)">
                       {ev.row.protocol}
                     </td>
-                    <td className="px-3 py-2 text-[var(--ink-strong)]">
+                    <td className="px-3 py-2 text-(--ink-strong)">
                       <span className="inline-flex items-center gap-2">
                         <span>{ev.row.info}</span>
                         {hasInspector && (
-                          <span className="rounded-full border border-[var(--active)] px-2 py-0.2 text-[9px] font-bold text-[var(--active)]">
+                          <span className="rounded-full border border-(--active) px-2 py-0.2 text-[9px] font-bold text-(--active)">
                             Periksa
                           </span>
                         )}
                       </span>
                     </td>
-                    <td className="px-3.5 py-2 text-right tabular-nums text-[var(--ink-soft)]">
+                    <td className="px-3.5 py-2 text-right tabular-nums text-(--ink-soft)">
                       {ev.row.sizeLabel}
                     </td>
                   </tr>

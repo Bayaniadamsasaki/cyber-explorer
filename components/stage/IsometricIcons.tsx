@@ -31,7 +31,7 @@ function ContactShadow({ rx = 34, ry = 15, y = 16 }: { rx?: number; ry?: number;
       rx={rx}
       ry={ry}
       fill="currentColor"
-      className="text-[var(--ink-strong)] opacity-[0.07]"
+      className="text-(--ink-strong) opacity-[0.07]"
     />
   );
 }

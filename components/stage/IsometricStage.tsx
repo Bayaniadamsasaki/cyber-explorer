@@ -461,14 +461,14 @@ export function IsometricStage({
                 <g transform={`translate(0 68) scale(${labelScale.toFixed(3)})`}>
                   <text
                     textAnchor="middle"
-                    className="fill-[var(--ink-strong)] text-[13px] font-bold tracking-tight"
+                    className="fill-(--ink-strong) text-[13px] font-bold tracking-tight"
                   >
                     {label}
                   </text>
                   <text
                     y="15"
                     textAnchor="middle"
-                    className="font-mono-tech fill-[var(--ink-soft)] text-[10.5px] font-medium"
+                    className="font-mono-tech fill-(--ink-soft) text-[10.5px] font-medium"
                   >
                     {address}
                   </text>
@@ -535,7 +535,7 @@ export function IsometricStage({
                 <text
                   y="-5"
                   textAnchor="middle"
-                  className="font-mono-tech fill-[var(--ink-strong)] text-[9.5px] font-bold"
+                  className="font-mono-tech fill-(--ink-strong) text-[9.5px] font-bold"
                 >
                   {activeEvent.packetLabel.slice(0, 34)}
                 </text>

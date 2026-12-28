@@ -44,17 +44,17 @@ export function ShortcutsDialog({ open, onClose }: ShortcutsDialogProps) {
       aria-label="Pintasan keyboard"
     >
       <div
-        className="w-full max-w-2xl overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--panel)] shadow-2xl"
+        className="w-full max-w-2xl overflow-hidden rounded-2xl border border-(--line) bg-(--panel) shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-[var(--line-mid)] px-5 py-3.5">
-          <h2 className="text-sm font-bold tracking-tight text-[var(--ink-strong)]">
+        <div className="flex items-center justify-between border-b border-(--line-mid) px-5 py-3.5">
+          <h2 className="text-sm font-bold tracking-tight text-(--ink-strong)">
             Pintasan Keyboard
           </h2>
           <button
             type="button"
             onClick={onClose}
-            className="grid h-7 w-7 place-items-center rounded-lg border border-[var(--line-mid)] text-xs font-bold hover:border-[var(--active)]"
+            className="grid h-7 w-7 place-items-center rounded-lg border border-(--line-mid) text-xs font-bold hover:border-(--active)"
           >
             ✕
           </button>
@@ -63,10 +63,10 @@ export function ShortcutsDialog({ open, onClose }: ShortcutsDialogProps) {
         <div className="grid grid-cols-1 gap-6 p-5 sm:grid-cols-2">
           {GROUPS.map((group) => (
             <div key={group.title}>
-              <h3 className="mb-2 text-[11px] font-extrabold tracking-widest text-[var(--ink-muted)]">
+              <h3 className="mb-2 text-[11px] font-extrabold tracking-widest text-(--ink-muted)">
                 {group.title}
               </h3>
-              <dl className="divide-y divide-[var(--line-soft)]">
+              <dl className="divide-y divide-(--line-soft)">
                 {group.items.map((item) => (
                   <div
                     key={item.desc}
@@ -76,13 +76,13 @@ export function ShortcutsDialog({ open, onClose }: ShortcutsDialogProps) {
                       {item.keys.map((k) => (
                         <kbd
                           key={k}
-                          className="font-mono-tech rounded-md border border-[var(--line-mid)] bg-[var(--panel-alt)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--ink-strong)]"
+                          className="font-mono-tech rounded-md border border-(--line-mid) bg-(--panel-alt) px-1.5 py-0.5 text-[10px] font-semibold text-(--ink-strong)"
                         >
                           {k}
                         </kbd>
                       ))}
                     </dt>
-                    <dd className="text-right text-[var(--ink-soft)]">
+                    <dd className="text-right text-(--ink-soft)">
                       {item.desc}
                     </dd>
                   </div>

@@ -39,10 +39,10 @@ export function Topbar({
   ).length;
 
   return (
-    <header className="mx-3 mt-3 flex h-14 shrink-0 items-center justify-between gap-3 rounded-xl border border-[var(--line-mid)] bg-[var(--panel)] px-4 shadow-[var(--shadow-card)]">
+    <header className="mx-3 mt-3 flex h-14 shrink-0 items-center justify-between gap-3 rounded-xl border border-(--line-mid) bg-(--panel) px-4 shadow-(--shadow-card)">
       {/* Brand Mark */}
       <div className="flex items-center gap-3">
-        <div className="grid h-9 w-9 place-items-center rounded-lg bg-[color-mix(in_srgb,var(--active)_14%,transparent)] text-[var(--active)]">
+        <div className="grid h-9 w-9 place-items-center rounded-lg bg-[color-mix(in_srgb,var(--active)_14%,transparent)] text-(--active)">
           <svg viewBox="0 0 28 28" className="h-5 w-5" fill="none" aria-hidden="true">
             <path
               d="M14 2.5L24 7v7.2c0 6-4.3 10.7-10 12.3C8.3 24.9 4 20.2 4 14.2V7l10-4.5Z"
@@ -55,18 +55,18 @@ export function Topbar({
         </div>
 
         <div className="leading-tight">
-          <h1 className="text-sm font-bold tracking-tight text-[var(--ink-strong)]">
-            Cyber<span className="text-[var(--active)]">Explorer</span>
+          <h1 className="text-sm font-bold tracking-tight text-(--ink-strong)">
+            Cyber<span className="text-(--active)">Explorer</span>
           </h1>
-          <p className="text-[10px] font-medium text-[var(--ink-muted)]">
+          <p className="text-[10px] font-medium text-(--ink-muted)">
             Studio Simulasi Serangan &amp; Pertahanan
           </p>
         </div>
       </div>
 
       {/* Kill Chain Stepper Pill */}
-      <div className="hidden lg:flex items-center gap-2 rounded-full border border-[var(--line-soft)] bg-[var(--panel-alt)] px-3 py-1">
-        <span className="text-[10px] font-bold tracking-wider text-[var(--ink-muted)] uppercase">
+      <div className="hidden lg:flex items-center gap-2 rounded-full border border-(--line-soft) bg-(--panel-alt) px-3 py-1">
+        <span className="text-[10px] font-bold tracking-wider text-(--ink-muted) uppercase">
           Fase
         </span>
         <div className="flex items-center gap-1" role="group" aria-label="Fase Kill Chain">
@@ -78,8 +78,8 @@ export function Topbar({
                 title={`Fase ${item.phase}: ${item.name}`}
                 className={`grid h-5 min-w-6 place-items-center rounded-full px-1.5 text-[10px] font-bold transition-all ${
                   isActive
-                    ? "bg-[var(--active)] text-white shadow-sm"
-                    : "text-[var(--ink-muted)]"
+                    ? "bg-(--active) text-white shadow-sm"
+                    : "text-(--ink-muted)"
                 }`}
               >
                 {item.phase}
@@ -87,7 +87,7 @@ export function Topbar({
             );
           })}
         </div>
-        <span className="border-l border-[var(--line-mid)] pl-2 text-[11px] font-semibold text-[var(--ink-strong)]">
+        <span className="border-l border-(--line-mid) pl-2 text-[11px] font-semibold text-(--ink-strong)">
           {activePhaseMeta.name}
         </span>
       </div>
@@ -97,20 +97,20 @@ export function Topbar({
         <button
           type="button"
           onClick={onOpenSearch}
-          className="flex h-8 items-center gap-3 rounded-lg border border-[var(--line-mid)] bg-[var(--panel-alt)] px-3 text-xs text-[var(--ink-soft)] transition-colors hover:border-[var(--active)] hover:text-[var(--ink-strong)]"
+          className="flex h-8 items-center gap-3 rounded-lg border border-(--line-mid) bg-(--panel-alt) px-3 text-xs text-(--ink-soft) transition-colors hover:border-(--active) hover:text-(--ink-strong)"
         >
           <span>⌕ Cari skenario &amp; CWE...</span>
-          <kbd className="font-mono-tech rounded border border-[var(--line-mid)] bg-[var(--panel)] px-1.5 py-0.2 text-[10px] font-bold text-[var(--ink-muted)]">
+          <kbd className="font-mono-tech rounded border border-(--line-mid) bg-(--panel) px-1.5 py-0.2 text-[10px] font-bold text-(--ink-muted)">
             Ctrl K
           </kbd>
         </button>
 
         <div
-          className="hidden xl:flex h-8 items-center gap-1.5 rounded-lg border border-[var(--line-soft)] bg-[var(--panel-alt)] px-2.5 text-[11px]"
+          className="hidden xl:flex h-8 items-center gap-1.5 rounded-lg border border-(--line-soft) bg-(--panel-alt) px-2.5 text-[11px]"
           title="Skenario selesai"
         >
-          <span className="font-medium text-[var(--ink-muted)]">Selesai</span>
-          <span className="font-mono-tech font-bold text-[var(--active)]">
+          <span className="font-medium text-(--ink-muted)">Selesai</span>
+          <span className="font-mono-tech font-bold text-(--active)">
             {completedCount}/{scenarioCount}
           </span>
         </div>
@@ -125,8 +125,8 @@ export function Topbar({
           title="Tampilkan/Sembunyikan daftar skenario (L)"
           className={`grid h-8 w-8 place-items-center rounded-lg border text-xs font-bold transition-colors ${
             isListOpen
-              ? "border-[var(--active)] bg-[color-mix(in_srgb,var(--active)_12%,transparent)] text-[var(--active)]"
-              : "border-[var(--line-mid)] bg-[var(--panel-alt)] text-[var(--ink-soft)] hover:text-[var(--ink-strong)]"
+              ? "border-(--active) bg-[color-mix(in_srgb,var(--active)_12%,transparent)] text-(--active)"
+              : "border-(--line-mid) bg-(--panel-alt) text-(--ink-soft) hover:text-(--ink-strong)"
           }`}
         >
           ☰
@@ -138,8 +138,8 @@ export function Topbar({
           title="Mode fokus kanvas (D)"
           className={`hidden md:grid h-8 w-8 place-items-center rounded-lg border text-xs font-bold transition-colors ${
             isFocusMode
-              ? "border-[var(--active)] bg-[var(--active)] text-white"
-              : "border-[var(--line-mid)] bg-[var(--panel-alt)] text-[var(--ink-soft)] hover:text-[var(--ink-strong)]"
+              ? "border-(--active) bg-(--active) text-white"
+              : "border-(--line-mid) bg-(--panel-alt) text-(--ink-soft) hover:text-(--ink-strong)"
           }`}
         >
           ◫
@@ -148,7 +148,7 @@ export function Topbar({
           type="button"
           onClick={onOpenShortcuts}
           title="Pintasan keyboard (?)"
-          className="grid h-8 w-8 place-items-center rounded-lg border border-[var(--line-mid)] bg-[var(--panel-alt)] text-xs font-bold text-[var(--ink-soft)] transition-colors hover:border-[var(--active)] hover:text-[var(--ink-strong)]"
+          className="grid h-8 w-8 place-items-center rounded-lg border border-(--line-mid) bg-(--panel-alt) text-xs font-bold text-(--ink-soft) transition-colors hover:border-(--active) hover:text-(--ink-strong)"
         >
           ?
         </button>
@@ -156,7 +156,7 @@ export function Topbar({
         <div
           role="group"
           aria-label="Tema"
-          className="ml-1 flex h-8 overflow-hidden rounded-lg border border-[var(--line-mid)] bg-[var(--panel-alt)] p-0.5"
+          className="ml-1 flex h-8 overflow-hidden rounded-lg border border-(--line-mid) bg-(--panel-alt) p-0.5"
         >
           <button
             type="button"
@@ -165,8 +165,8 @@ export function Topbar({
             title="Tema terang (T)"
             className={`rounded-md px-2 text-xs font-bold transition-colors ${
               theme === "light"
-                ? "bg-[var(--panel)] text-[var(--ink-strong)] shadow-sm"
-                : "text-[var(--ink-muted)] hover:text-[var(--ink-strong)]"
+                ? "bg-(--panel) text-(--ink-strong) shadow-sm"
+                : "text-(--ink-muted) hover:text-(--ink-strong)"
             }`}
           >
             ☀
@@ -178,8 +178,8 @@ export function Topbar({
             title="Tema gelap (T)"
             className={`rounded-md px-2 text-xs font-bold transition-colors ${
               theme === "dark"
-                ? "bg-[var(--panel)] text-[var(--ink-strong)] shadow-sm"
-                : "text-[var(--ink-muted)] hover:text-[var(--ink-strong)]"
+                ? "bg-(--panel) text-(--ink-strong) shadow-sm"
+                : "text-(--ink-muted) hover:text-(--ink-strong)"
             }`}
           >
             ☾

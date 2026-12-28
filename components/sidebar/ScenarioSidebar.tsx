@@ -34,19 +34,19 @@ const SEVERITY_STYLE: Record<
   { text: string; bg: string }
 > = {
   low: {
-    text: "text-[var(--blue)]",
+    text: "text-(--blue)",
     bg: "bg-[color-mix(in_srgb,var(--blue)_14%,transparent)]",
   },
   medium: {
-    text: "text-[var(--amber)]",
+    text: "text-(--amber)",
     bg: "bg-[color-mix(in_srgb,var(--amber)_15%,transparent)]",
   },
   high: {
-    text: "text-[var(--amber)]",
+    text: "text-(--amber)",
     bg: "bg-[color-mix(in_srgb,var(--amber)_18%,transparent)]",
   },
   critical: {
-    text: "text-[var(--red)]",
+    text: "text-(--red)",
     bg: "bg-[color-mix(in_srgb,var(--red)_16%,transparent)]",
   },
 };
@@ -94,14 +94,14 @@ export function ScenarioSidebar({
   ];
 
   return (
-    <aside className="flex h-full min-h-0 flex-col overflow-hidden rounded-xl border border-[var(--line-mid)] bg-[var(--panel)] shadow-[var(--shadow-card)]">
+    <aside className="flex h-full min-h-0 flex-col overflow-hidden rounded-xl border border-(--line-mid) bg-(--panel) shadow-(--shadow-card)">
       {/* Sidebar Header */}
-      <div className="border-b border-[var(--line-soft)] px-3.5 pb-3 pt-3.5 space-y-2.5">
+      <div className="border-b border-(--line-soft) px-3.5 pb-3 pt-3.5 space-y-2.5">
         <div className="flex items-center justify-between px-0.5">
-          <h2 className="text-xs font-bold tracking-tight text-[var(--ink-strong)]">
+          <h2 className="text-xs font-bold tracking-tight text-(--ink-strong)">
             Skenario Keamanan
           </h2>
-          <span className="font-mono-tech text-[10px] font-bold text-[var(--ink-muted)]">
+          <span className="font-mono-tech text-[10px] font-bold text-(--ink-muted)">
             {filtered.length}/{scenarios.length}
           </span>
         </div>
@@ -123,14 +123,14 @@ export function ScenarioSidebar({
                 onClick={() => setFilter(tab.key)}
                 className={`flex items-center justify-between gap-1 rounded-full border px-2.5 py-1 text-[10px] font-bold tracking-wide transition-colors ${
                   active
-                    ? "border-[var(--active)] bg-[var(--active)] text-white"
-                    : "border-[var(--line-mid)] bg-transparent text-[var(--ink-soft)] hover:border-[var(--active)] hover:text-[var(--ink-strong)]"
+                    ? "border-(--active) bg-(--active) text-white"
+                    : "border-(--line-mid) bg-transparent text-(--ink-soft) hover:border-(--active) hover:text-(--ink-strong)"
                 }`}
               >
                 <span className="truncate">{tab.label}</span>
                 <span
                   className={`font-mono-tech text-[9px] font-bold tabular-nums ${
-                    active ? "text-white/90" : "text-[var(--ink-muted)]"
+                    active ? "text-white/90" : "text-(--ink-muted)"
                   }`}
                 >
                   {tab.count}
@@ -157,8 +157,8 @@ export function ScenarioSidebar({
               key={item.id}
               className={`rounded-lg border transition-all ${
                 isOpen
-                  ? "border-[var(--line-mid)] bg-[var(--panel-alt)]"
-                  : "border-transparent bg-transparent hover:border-[var(--line-soft)] hover:bg-[color-mix(in_srgb,var(--panel-alt)_55%,transparent)]"
+                  ? "border-(--line-mid) bg-(--panel-alt)"
+                  : "border-transparent bg-transparent hover:border-(--line-soft) hover:bg-[color-mix(in_srgb,var(--panel-alt)_55%,transparent)]"
               }`}
               style={
                 isOpen
@@ -178,18 +178,18 @@ export function ScenarioSidebar({
                   <span
                     className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${
                       atkDone && defDone
-                        ? "bg-[var(--green)]"
+                        ? "bg-(--green)"
                         : isOpen
                           ? activeMode === "attack"
-                            ? "bg-[var(--red)]"
-                            : "bg-[var(--green)]"
-                          : "bg-[var(--line)] opacity-50"
+                            ? "bg-(--red)"
+                            : "bg-(--green)"
+                          : "bg-(--line) opacity-50"
                     }`}
                   />
 
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5">
-                      <span className="truncate text-[13px] font-bold text-[var(--ink-strong)]">
+                      <span className="truncate text-[13px] font-bold text-(--ink-strong)">
                         {item.name}
                       </span>
                       <span
@@ -199,18 +199,18 @@ export function ScenarioSidebar({
                       </span>
                     </div>
 
-                    <p className="mt-0.5 truncate text-[11px] text-[var(--ink-soft)]">
+                    <p className="mt-0.5 truncate text-[11px] text-(--ink-soft)">
                       {item.subtitle}
                     </p>
 
-                    <div className="font-mono-tech mt-1.5 flex items-center gap-2 text-[9px] font-semibold text-[var(--ink-muted)]">
-                      <span className="rounded bg-[var(--panel)] px-1.5 py-0.5 border border-[var(--line-soft)]">
+                    <div className="font-mono-tech mt-1.5 flex items-center gap-2 text-[9px] font-semibold text-(--ink-muted)">
+                      <span className="rounded bg-(--panel) px-1.5 py-0.5 border border-(--line-soft)">
                         {item.tags[0]}
                       </span>
-                      <span className={atkDone ? "text-[var(--red)]" : "opacity-40"}>
+                      <span className={atkDone ? "text-(--red)" : "opacity-40"}>
                         ⚔ {atkDone ? "✓" : "·"}
                       </span>
-                      <span className={defDone ? "text-[var(--green)]" : "opacity-40"}>
+                      <span className={defDone ? "text-(--green)" : "opacity-40"}>
                         🛡 {defDone ? "✓" : "·"}
                       </span>
                     </div>
@@ -219,8 +219,8 @@ export function ScenarioSidebar({
 
                 <svg
                   viewBox="0 0 10 16"
-                  className={`mt-1.5 h-3 w-2 shrink-0 text-[var(--ink-muted)] transition-transform duration-300 ${
-                    isOpen ? "rotate-90 text-[var(--ink-strong)]" : ""
+                  className={`mt-1.5 h-3 w-2 shrink-0 text-(--ink-muted) transition-transform duration-300 ${
+                    isOpen ? "rotate-90 text-(--ink-strong)" : ""
                   }`}
                   fill="none"
                   aria-hidden="true"
@@ -244,7 +244,7 @@ export function ScenarioSidebar({
                 }`}
               >
                 <div className="overflow-hidden">
-                  <ol className="border-t border-[var(--line-soft)] px-3 py-2">
+                  <ol className="border-t border-(--line-soft) px-3 py-2">
                     {activeBranch.steps.map((step, sIdx) => {
                       const isStepActive =
                         started && !done && activeStep === step.index;
@@ -257,10 +257,10 @@ export function ScenarioSidebar({
                           {!isLast && (
                             <span
                               aria-hidden="true"
-                              className={`absolute left-[13px] top-7 bottom-0 w-[1.5px] transition-colors ${
+                              className={`absolute left-3.25 top-7 bottom-0 w-[1.5px] transition-colors ${
                                 isStepDone
-                                  ? "bg-[var(--green)]"
-                                  : "bg-[var(--line-mid)]"
+                                  ? "bg-(--green)"
+                                  : "bg-(--line-mid)"
                               }`}
                             />
                           )}
@@ -277,14 +277,14 @@ export function ScenarioSidebar({
                             <span
                               className={`font-mono-tech relative z-10 mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full text-[10px] font-bold transition-colors ${
                                 isStepDone
-                                  ? "bg-[var(--green)] text-white"
+                                  ? "bg-(--green) text-white"
                                   : isStepActive
-                                    ? "bg-[var(--active)] text-white"
-                                    : "border border-[var(--line-mid)] bg-[var(--panel)] text-[var(--ink-muted)]"
+                                    ? "bg-(--active) text-white"
+                                    : "border border-(--line-mid) bg-(--panel) text-(--ink-muted)"
                               }`}
                             >
                               {isStepActive && (
-                                <span className="animate-step-spin absolute -inset-1 rounded-full border-2 border-transparent border-r-[var(--active)] border-t-[var(--active)]" />
+                                <span className="animate-step-spin absolute -inset-1 rounded-full border-2 border-transparent border-r-(--active) border-t-(--active)" />
                               )}
                               {isStepDone ? "✓" : step.index + 1}
                             </span>
@@ -293,13 +293,13 @@ export function ScenarioSidebar({
                               <div
                                 className={`text-[11px] font-bold ${
                                   isStepActive
-                                    ? "text-[var(--active)]"
-                                    : "text-[var(--ink-strong)]"
+                                    ? "text-(--active)"
+                                    : "text-(--ink-strong)"
                                 }`}
                               >
                                 {step.title}
                               </div>
-                              <div className="mt-0.5 text-[10px] leading-snug text-[var(--ink-soft)]">
+                              <div className="mt-0.5 text-[10px] leading-snug text-(--ink-soft)">
                                 {step.summary}
                               </div>
                             </div>
@@ -316,14 +316,14 @@ export function ScenarioSidebar({
       </div>
 
       {/* Compact Footer */}
-      <div className="flex items-center justify-between border-t border-[var(--line-soft)] bg-[var(--panel-alt)] px-3.5 py-2 text-[10px] text-[var(--ink-muted)]">
+      <div className="flex items-center justify-between border-t border-(--line-soft) bg-(--panel-alt) px-3.5 py-2 text-[10px] text-(--ink-muted)">
         <span>Klik langkah untuk lompat</span>
         <span className="font-mono-tech">
-          <kbd className="rounded border border-[var(--line-mid)] bg-[var(--panel)] px-1 font-bold text-[var(--ink-soft)]">
+          <kbd className="rounded border border-(--line-mid) bg-(--panel) px-1 font-bold text-(--ink-soft)">
             N
           </kbd>{" "}
           /{" "}
-          <kbd className="rounded border border-[var(--line-mid)] bg-[var(--panel)] px-1 font-bold text-[var(--ink-soft)]">
+          <kbd className="rounded border border-(--line-mid) bg-(--panel) px-1 font-bold text-(--ink-soft)">
             P
           </kbd>{" "}
           ganti

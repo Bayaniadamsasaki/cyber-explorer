@@ -95,7 +95,7 @@ export function CyberExplorerShell({ scenarios }: CyberExplorerShellProps) {
   });
 
   return (
-    <div className="flex h-screen w-screen flex-col overflow-hidden bg-[var(--bg)] text-[var(--ink)]">
+    <div className="flex h-screen w-screen flex-col overflow-hidden bg-(--bg) text-(--ink)">
       <Topbar
         activePhase={activeKillChainPhase}
         scenarioCount={scenarios.length}
@@ -144,9 +144,9 @@ export function CyberExplorerShell({ scenarios }: CyberExplorerShellProps) {
           )}
 
           {/* Center Simulation Stage */}
-          <section className="relative min-h-0 overflow-hidden rounded-xl border border-[var(--line-mid)] bg-[var(--panel)] shadow-[var(--shadow-card)]">
+          <section className="relative min-h-0 overflow-hidden rounded-xl border border-(--line-mid) bg-(--panel) shadow-(--shadow-card)">
             {/* Top-Left View Mode Pills */}
-            <div className="absolute left-3.5 top-3.5 z-10 flex items-center rounded-full border border-[var(--line-mid)] bg-[color-mix(in_srgb,var(--panel)_90%,transparent)] p-0.5 backdrop-blur-md shadow-sm">
+            <div className="absolute left-3.5 top-3.5 z-10 flex items-center rounded-full border border-(--line-mid) bg-[color-mix(in_srgb,var(--panel)_90%,transparent)] p-0.5 backdrop-blur-md shadow-sm">
               <button
                 type="button"
                 role="tab"
@@ -154,8 +154,8 @@ export function CyberExplorerShell({ scenarios }: CyberExplorerShellProps) {
                 onClick={() => setView("network")}
                 className={`rounded-full px-3 py-1 text-[11px] font-bold transition-colors ${
                   state.view === "network"
-                    ? "bg-[var(--active)] text-white"
-                    : "text-[var(--ink-soft)] hover:text-[var(--ink-strong)]"
+                    ? "bg-(--active) text-white"
+                    : "text-(--ink-soft) hover:text-(--ink-strong)"
                 }`}
               >
                 ◈ Topologi
@@ -167,8 +167,8 @@ export function CyberExplorerShell({ scenarios }: CyberExplorerShellProps) {
                 onClick={() => setView("sequence")}
                 className={`rounded-full px-3 py-1 text-[11px] font-bold transition-colors ${
                   state.view === "sequence"
-                    ? "bg-[var(--active)] text-white"
-                    : "text-[var(--ink-soft)] hover:text-[var(--ink-strong)]"
+                    ? "bg-(--active) text-white"
+                    : "text-(--ink-soft) hover:text-(--ink-strong)"
                 }`}
               >
                 ⇅ Urutan
@@ -179,7 +179,7 @@ export function CyberExplorerShell({ scenarios }: CyberExplorerShellProps) {
             <div
               role="group"
               aria-label="Mode simulasi"
-              className="absolute right-3.5 top-3.5 z-10 flex items-center rounded-full border border-[var(--line-mid)] bg-[color-mix(in_srgb,var(--panel)_90%,transparent)] p-0.5 backdrop-blur-md shadow-sm"
+              className="absolute right-3.5 top-3.5 z-10 flex items-center rounded-full border border-(--line-mid) bg-[color-mix(in_srgb,var(--panel)_90%,transparent)] p-0.5 backdrop-blur-md shadow-sm"
             >
               <button
                 type="button"
@@ -187,8 +187,8 @@ export function CyberExplorerShell({ scenarios }: CyberExplorerShellProps) {
                 onClick={() => setMode("attack")}
                 className={`rounded-full px-3 py-1 text-[11px] font-bold transition-colors ${
                   state.mode === "attack"
-                    ? "bg-[var(--red)] text-white"
-                    : "text-[var(--ink-soft)] hover:text-[var(--ink-strong)]"
+                    ? "bg-(--red) text-white"
+                    : "text-(--ink-soft) hover:text-(--ink-strong)"
                 }`}
               >
                 ⚔ Serangan
@@ -199,8 +199,8 @@ export function CyberExplorerShell({ scenarios }: CyberExplorerShellProps) {
                 onClick={() => setMode("defend")}
                 className={`rounded-full px-3 py-1 text-[11px] font-bold transition-colors ${
                   state.mode === "defend"
-                    ? "bg-[var(--green)] text-white"
-                    : "text-[var(--ink-soft)] hover:text-[var(--ink-strong)]"
+                    ? "bg-(--green) text-white"
+                    : "text-(--ink-soft) hover:text-(--ink-strong)"
                 }`}
               >
                 🛡 Pertahanan
@@ -208,12 +208,12 @@ export function CyberExplorerShell({ scenarios }: CyberExplorerShellProps) {
             </div>
 
             {/* Floating Bottom-Center Playback Dock */}
-            <div className="absolute bottom-3.5 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1.5 rounded-full border border-[var(--line-mid)] bg-[color-mix(in_srgb,var(--panel)_88%,transparent)] px-2.5 py-1.5 backdrop-blur-md shadow-lg">
+            <div className="absolute bottom-3.5 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1.5 rounded-full border border-(--line-mid) bg-[color-mix(in_srgb,var(--panel)_88%,transparent)] px-2.5 py-1.5 backdrop-blur-md shadow-lg">
               <select
                 aria-label="Kecepatan simulasi"
                 value={state.speed}
                 onChange={(e) => setSpeed(Number(e.target.value) as PlaybackSpeed)}
-                className="font-mono-tech h-7 rounded-full border border-[var(--line-mid)] bg-[var(--panel-alt)] px-2 text-[11px] font-bold text-[var(--ink-strong)] outline-none"
+                className="font-mono-tech h-7 rounded-full border border-(--line-mid) bg-(--panel-alt) px-2 text-[11px] font-bold text-(--ink-strong) outline-none"
               >
                 {PLAYBACK_SPEEDS.map((s) => (
                   <option key={s} value={s}>
@@ -226,7 +226,7 @@ export function CyberExplorerShell({ scenarios }: CyberExplorerShellProps) {
                 type="button"
                 onClick={() => jumpToStep(state.activeStep - 1)}
                 title="Langkah sebelumnya (←)"
-                className="grid h-7 w-7 place-items-center rounded-full border border-[var(--line-mid)] bg-[var(--panel-alt)] text-xs font-bold text-[var(--ink-strong)] hover:border-[var(--active)]"
+                className="grid h-7 w-7 place-items-center rounded-full border border-(--line-mid) bg-(--panel-alt) text-xs font-bold text-(--ink-strong) hover:border-(--active)"
               >
                 ‹
               </button>
@@ -235,7 +235,7 @@ export function CyberExplorerShell({ scenarios }: CyberExplorerShellProps) {
                 type="button"
                 onClick={togglePlay}
                 title="Mulai / Jeda (Spasi)"
-                className="h-7 min-w-[86px] rounded-full bg-[var(--active)] px-3.5 text-[11px] font-bold text-white transition-opacity hover:opacity-90"
+                className="h-7 min-w-21.5 rounded-full bg-(--active) px-3.5 text-[11px] font-bold text-white transition-opacity hover:opacity-90"
               >
                 {state.playing ? "❚❚ Jeda" : state.done ? "▶ Ulangi" : "▶ Mulai"}
               </button>
@@ -245,7 +245,7 @@ export function CyberExplorerShell({ scenarios }: CyberExplorerShellProps) {
                 onClick={stepForward}
                 disabled={visibleEvents.length >= branch.events.length}
                 title="Maju satu event (S)"
-                className="h-7 rounded-full border border-[var(--line-mid)] bg-[var(--panel-alt)] px-3 text-[11px] font-bold text-[var(--ink-strong)] hover:border-[var(--active)] disabled:opacity-40"
+                className="h-7 rounded-full border border-(--line-mid) bg-(--panel-alt) px-3 text-[11px] font-bold text-(--ink-strong) hover:border-(--active) disabled:opacity-40"
               >
                 Langkah
               </button>
@@ -254,7 +254,7 @@ export function CyberExplorerShell({ scenarios }: CyberExplorerShellProps) {
                 type="button"
                 onClick={reset}
                 title="Reset simulasi (Esc)"
-                className="grid h-7 w-7 place-items-center rounded-full border border-[var(--line-mid)] bg-[var(--panel-alt)] text-xs font-bold text-[var(--ink-soft)] hover:border-[var(--active)] hover:text-[var(--ink-strong)]"
+                className="grid h-7 w-7 place-items-center rounded-full border border-(--line-mid) bg-(--panel-alt) text-xs font-bold text-(--ink-soft) hover:border-(--active) hover:text-(--ink-strong)"
               >
                 ↻
               </button>
