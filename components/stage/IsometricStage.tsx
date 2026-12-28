@@ -40,10 +40,16 @@ const NODE_ACCENT: Record<NodeSemanticTone, string> = {
   compromised: "var(--red)",
 };
 
-function computePacketPoint(
+function computePacketMotion(
   activeEvent: TrafficEvent | null,
   progress: number
-): { x: number; y: number; angleDeg: number } | null {
+): {
+  x: number;
+  y: number;
+  angleDeg: number;
+  hopIndex: number;
+  hopCount: number;
+} | null {
   if (!activeEvent) return null;
   const hops = [activeEvent.from, ...(activeEvent.via ?? []), activeEvent.to]
     .map((id) => TOPOLOGY_NODES[id]?.position)
@@ -57,7 +63,10 @@ function computePacketPoint(
     segLengths.push(len);
     totalLen += len;
   }
-  if (totalLen <= 0) return { ...hops[0], angleDeg: 0 };
+  const hopCount = hops.length - 1;
+  if (totalLen <= 0) {
+    return { ...hops[0], angleDeg: 0, hopIndex: 0, hopCount };
+  }
 
   const targetDist = totalLen * Math.min(1, Math.max(0, progress));
   let walked = 0;
@@ -72,11 +81,44 @@ function computePacketPoint(
         x: hops[i].x + dx * localT,
         y: hops[i].y + dy * localT,
         angleDeg: (Math.atan2(dy, dx) * 180) / Math.PI,
+        hopIndex: i,
+        hopCount,
       };
     }
     walked += segLen;
   }
-  return { ...hops[hops.length - 1], angleDeg: 0 };
+  return {
+    ...hops[hops.length - 1],
+    angleDeg: 0,
+    hopIndex: hopCount - 1,
+    hopCount,
+  };
+}
+
+function getCameraPhase(
+  started: boolean,
+  done: boolean,
+  effectiveProgress: number,
+  activeEvent: TrafficEvent | null,
+  activeHopCount: number,
+  activeHopIndex: number
+): "overview" | "step-idle" | "dwell-overview" | "arrive-target" | `hop-${number}` {
+  if (!started || (done && effectiveProgress >= 0.94)) {
+    return "overview";
+  }
+  if (!activeEvent) {
+    return "step-idle";
+  }
+  if (effectiveProgress >= 0.92) {
+    return "dwell-overview";
+  }
+  if (activeHopCount >= 2) {
+    return `hop-${activeHopIndex}`;
+  }
+  if (!activeEvent.quick && effectiveProgress >= 0.56) {
+    return "arrive-target";
+  }
+  return "hop-0";
 }
 
 export function IsometricStage({
@@ -100,7 +142,13 @@ export function IsometricStage({
   useEffect(() => {
     speedRef.current = speed;
   }, [speed]);
-  const [packetProgress, setPacketProgress] = useState(0);
+  const [packetState, setPacketState] = useState<{ eventId: string | null; progress: number }>({
+    eventId: null,
+    progress: 0,
+  });
+
+  const effectiveProgress =
+    activeEvent && packetState.eventId === activeEvent.id ? packetState.progress : 0;
 
   useEffect(() => {
     const el = containerRef.current;
@@ -115,13 +163,27 @@ export function IsometricStage({
     return () => ro.disconnect();
   }, []);
 
-  /**
-   * Zoom dinamis yang lebih agresif & hidup:
-   * - Sebelum mulai atau sesudah selesai: zoom-out menampilkan seluruh topologi.
-   * - Saat event/step aktif: zoom-in ketat pada hop atau node fokus!
-   */
+  const packetPos = computePacketMotion(activeEvent, effectiveProgress);
+  const activeHopIndex = packetPos?.hopIndex ?? 0;
+  const trail1 = computePacketMotion(activeEvent, Math.max(0, effectiveProgress - 0.06));
+  const trail2 = computePacketMotion(activeEvent, Math.max(0, effectiveProgress - 0.12));
+  const showImpact = Boolean(activeEvent && effectiveProgress >= 0.88);
+
+  const activeHopCount = activeEvent
+    ? 1 + (activeEvent.via?.length ?? 0)
+    : 0;
+
+  const cameraPhase = getCameraPhase(
+    started,
+    done,
+    effectiveProgress,
+    activeEvent,
+    activeHopCount,
+    activeHopIndex
+  );
+
   const targetViewBox = useMemo(() => {
-    if (!started || done) {
+    if (cameraPhase === "overview" || cameraPhase === "dwell-overview") {
       return computeFocusViewBox(
         branch.nodes,
         branch.nodes,
@@ -132,21 +194,62 @@ export function IsometricStage({
     }
 
     const step = branch.steps[activeStep];
-    const eventFocus: TopologyNodeId[] = activeEvent
-      ? [activeEvent.from, ...(activeEvent.via ?? []), activeEvent.to]
-      : step?.focusNodes ?? branch.nodes;
+    if (cameraPhase === "step-idle" || !activeEvent) {
+      return computeFocusViewBox(
+        step?.focusNodes.length ? step.focusNodes : branch.nodes,
+        branch.nodes,
+        stageSize.width,
+        stageSize.height,
+        true
+      );
+    }
 
-    const focus = eventFocus.length > 0 ? eventFocus : branch.nodes;
+    if (cameraPhase === "arrive-target") {
+      return computeFocusViewBox(
+        [activeEvent.to],
+        branch.nodes,
+        stageSize.width,
+        stageSize.height,
+        true
+      );
+    }
+
+    const hops = [activeEvent.from, ...(activeEvent.via ?? []), activeEvent.to];
+    const hopIdx = Number(cameraPhase.slice(4)) || 0;
+    const segA = hops[hopIdx] ?? activeEvent.from;
+    const segB = hops[hopIdx + 1] ?? activeEvent.to;
     return computeFocusViewBox(
-      focus,
+      [segA, segB],
       branch.nodes,
       stageSize.width,
       stageSize.height,
       true
     );
-  }, [branch.nodes, branch.steps, activeStep, started, done, activeEvent, stageSize]);
+  }, [
+    cameraPhase,
+    branch.nodes,
+    branch.steps,
+    activeStep,
+    activeEvent,
+    stageSize.width,
+    stageSize.height,
+  ]);
+
+  const lastTargetRef = useRef<ViewBoxRect | null>(null);
 
   useEffect(() => {
+    const prevTarget = lastTargetRef.current;
+    if (
+      prevTarget &&
+      Math.abs(prevTarget.x - targetViewBox.x) < 0.5 &&
+      Math.abs(prevTarget.y - targetViewBox.y) < 0.5 &&
+      Math.abs(prevTarget.width - targetViewBox.width) < 0.5 &&
+      Math.abs(prevTarget.height - targetViewBox.height) < 0.5
+    ) {
+      return;
+    }
+    lastTargetRef.current = targetViewBox;
+
     const from = currentViewBoxRef.current;
     const to = targetViewBox;
 
@@ -185,6 +288,7 @@ export function IsometricStage({
 
   useEffect(() => {
     if (!activeEvent) return;
+    const eventId = activeEvent.id;
     let rafId = 0;
     let lastTime = performance.now();
     let progress = 0;
@@ -199,7 +303,7 @@ export function IsometricStage({
       const dt = Math.max(0, now - lastTime);
       lastTime = now;
       progress = Math.min(1, progress + (dt * speedRef.current) / baseDuration);
-      setPacketProgress(progress);
+      setPacketState({ eventId, progress });
       if (progress < 1) {
         rafId = window.requestAnimationFrame(tick);
       }
@@ -250,11 +354,6 @@ export function IsometricStage({
 
   const stepNodeStates = started ? branch.steps[activeStep]?.nodeStates : undefined;
   const labelScale = computeInverseLabelScale(viewBox.width);
-
-  const packetPos = computePacketPoint(activeEvent, packetProgress);
-  const trail1 = computePacketPoint(activeEvent, Math.max(0, packetProgress - 0.06));
-  const trail2 = computePacketPoint(activeEvent, Math.max(0, packetProgress - 0.12));
-  const showImpact = Boolean(activeEvent && packetProgress >= 0.88);
 
   return (
     <div ref={containerRef} className="studio-canvas relative h-full w-full overflow-hidden">
@@ -334,10 +433,10 @@ export function IsometricStage({
                   <circle
                     cx="0"
                     cy="0"
-                    r="38"
+                    r="54"
                     fill="none"
                     stroke={accent}
-                    strokeWidth="2"
+                    strokeWidth="2.4"
                     className="animate-pulse-ring"
                   />
                 )}
@@ -346,21 +445,23 @@ export function IsometricStage({
                   <circle
                     cx="0"
                     cy="0"
-                    r="34"
+                    r="50"
                     fill="none"
                     stroke={TONE_COLOR[activeEvent.tone]}
-                    strokeWidth="3"
+                    strokeWidth="3.5"
                     className="animate-impact-burst"
                   />
                 )}
 
-                {renderIsometricNodeIcon(nodeId, accent)}
+                <g transform="scale(1.52)">
+                  {renderIsometricNodeIcon(nodeId, accent)}
+                </g>
 
                 {/* Node Label */}
-                <g transform={`translate(0 46) scale(${labelScale.toFixed(3)})`}>
+                <g transform={`translate(0 68) scale(${labelScale.toFixed(3)})`}>
                   <text
                     textAnchor="middle"
-                    className="fill-[var(--ink-strong)] text-[12.5px] font-bold tracking-tight"
+                    className="fill-[var(--ink-strong)] text-[13px] font-bold tracking-tight"
                   >
                     {label}
                   </text>

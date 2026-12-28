@@ -22,9 +22,9 @@ export const PLAYBACK_TIMINGS: Record<
     flightMs: 1200,
     multiHopFlightMs: 1450,
     quickFlightMs: 550,
-    dwellMs: 350,
-    stepPauseMs: 750,
-    cameraMs: 650,
+    dwellMs: 420,
+    stepPauseMs: 800,
+    cameraMs: 420,
   },
   sequence: {
     flightMs: 650,

@@ -1,8 +1,8 @@
 import { CANVAS_HEIGHT, CANVAS_WIDTH, TOPOLOGY_NODES } from "@/data/topology/nodes";
 import type { TopologyNodeId, ViewBoxRect } from "@/types/topology";
 
-const DEFAULT_PADDING = 36;
-const MIN_CAMERA_WIDTH = 250;
+const DEFAULT_PADDING = 38;
+const MIN_CAMERA_WIDTH = 225;
 const MAX_LABEL_SCALE = 1.45;
 
 /**
@@ -16,8 +16,8 @@ export function easeCamera(t: number): number {
 }
 
 /**
- * Menghitung target SVG viewBox secara dinamis agar node fokus tampil besar
- * dan proporsional tanpa tertindih kontrol bawah/atas kanvas.
+ * Menghitung target SVG viewBox secara dinamis agar saat simulasi berjalan
+ * kamera zoom-in tajam ke node/segmen aktif, dan zoom-out lega saat jeda/selesai.
  */
 export function computeFocusViewBox(
   focusNodes: TopologyNodeId[],
@@ -44,20 +44,22 @@ export function computeFocusViewBox(
 
   for (const id of targets) {
     const meta = TOPOLOGY_NODES[id];
-    const halfW = meta.bounds.width / 2;
-    const halfH = meta.bounds.height / 2;
+    const halfW = isTightFocus ? 52 : meta.bounds.width / 2;
+    const halfH = isTightFocus ? 50 : meta.bounds.height / 2;
     minX = Math.min(minX, meta.position.x - halfW);
     minY = Math.min(minY, meta.position.y - halfH);
     maxX = Math.max(maxX, meta.position.x + halfW);
     maxY = Math.max(maxY, meta.position.y + halfH);
   }
 
-  const effectivePad = isTightFocus ? 26 : padding;
-  // Ruang ekstra di atas untuk pill corner & di bawah untuk label + floating playback dock
+  const effectivePad = isTightFocus ? 20 : padding;
+  const extraTop = isTightFocus ? 26 : 28;
+  const extraBottom = isTightFocus ? 52 : 46;
+
   const boxX = minX - effectivePad;
-  const boxY = minY - effectivePad - 30;
+  const boxY = minY - effectivePad - extraTop;
   const boxW = Math.max(maxX - minX + effectivePad * 2, MIN_CAMERA_WIDTH);
-  const boxH = maxY - minY + effectivePad * 2 + 68;
+  const boxH = maxY - minY + effectivePad * 2 + extraTop + extraBottom;
 
   const scale = Math.min(safeW / boxW, safeH / boxH);
   const viewW = safeW / scale;
