@@ -428,7 +428,7 @@ export function CyberExplorerShell({ scenarios }: CyberExplorerShellProps) {
           aria-label="Daftar skenario keamanan"
         >
           <div
-            className="h-dvh w-[min(350px,90vw)] p-2 sm:p-3"
+            className="h-dvh w-[min(360px,92vw)] p-2.5 pb-4 sm:p-3 sm:pb-4"
             onClick={(e) => e.stopPropagation()}
           >
             <ScenarioSidebar

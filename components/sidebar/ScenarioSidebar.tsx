@@ -124,7 +124,7 @@ export function ScenarioSidebar({
 
         {/* 3x2 Symmetrical 3D Badge Filter Grid */}
         <div
-          className="grid grid-cols-3 gap-1.5"
+          className="grid grid-cols-3 gap-2"
           role="tablist"
           aria-label="Kategori skenario"
         >
@@ -137,7 +137,7 @@ export function ScenarioSidebar({
                 role="tab"
                 aria-selected={active}
                 onClick={() => setFilter(tab.key)}
-                className={`flex min-h-8 items-center justify-between gap-1 rounded-full px-2.5 py-1 text-[10px] font-bold tracking-wide xl:min-h-0 ${
+                className={`flex h-8 items-center justify-between gap-1 rounded-full px-2.5 text-[10px] font-bold leading-none tracking-wide ${
                   active
                     ? "btn-3d-accent text-white"
                     : "btn-3d text-(--ink-soft) hover:text-(--ink-strong)"
@@ -145,8 +145,8 @@ export function ScenarioSidebar({
               >
                 <span className="truncate">{tab.label}</span>
                 <span
-                  className={`font-mono-tech text-[9px] font-bold tabular-nums ${
-                    active ? "text-white/90" : "text-(--ink-muted)"
+                  className={`font-mono-tech shrink-0 text-[10px] font-bold leading-none tabular-nums ${
+                    active ? "text-white/95" : "text-(--ink-muted)"
                   }`}
                 >
                   {tab.count}
@@ -273,7 +273,7 @@ export function ScenarioSidebar({
                           {!isLast && (
                             <span
                               aria-hidden="true"
-                              className={`absolute left-3.25 top-7 bottom-0 w-[1.5px] transition-colors ${
+                              className={`absolute left-3.5 top-6.5 -bottom-2 w-[1.5px] -translate-x-1/2 transition-colors ${
                                 isStepDone
                                   ? "bg-(--green)"
                                   : "bg-(--line-mid)"
