@@ -114,6 +114,7 @@ export function CyberExplorerShell({ scenarios }: CyberExplorerShellProps) {
         isMobileDrawerOpen={mobileDrawerOpen}
         isFocusMode={isFocusMode}
         theme={theme}
+        onOpenSearch={() => setSearchOpen(true)}
         onToggleList={handleToggleList}
         onToggleFocus={() => setIsFocusMode((v) => !v)}
         onOpenShortcuts={() => setShortcutsOpen(true)}

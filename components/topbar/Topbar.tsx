@@ -9,6 +9,7 @@ interface TopbarProps {
   isMobileDrawerOpen: boolean;
   isFocusMode: boolean;
   theme: ThemeMode;
+  onOpenSearch: () => void;
   onToggleList: () => void;
   onToggleFocus: () => void;
   onOpenShortcuts: () => void;
@@ -20,6 +21,7 @@ export function Topbar({
   isMobileDrawerOpen,
   isFocusMode,
   theme,
+  onOpenSearch,
   onToggleList,
   onToggleFocus,
   onOpenShortcuts,
@@ -113,8 +115,25 @@ export function Topbar({
         </span>
       </div>
 
-      {/* Right: Credit, View Tools & Theme */}
+      {/* Right: Desktop Search, Credit, View Tools & Theme */}
       <div className="flex shrink-0 items-center gap-1.5">
+        <button
+          type="button"
+          onClick={onOpenSearch}
+          aria-label="Cari skenario dan CWE"
+          className="btn-3d hidden xl:flex h-9 items-center gap-2 rounded-xl px-3 text-xs text-(--ink-soft) hover:text-(--ink-strong)"
+        >
+          <svg viewBox="0 0 20 20" className="h-3.5 w-3.5 shrink-0 text-(--active)" fill="none" aria-hidden="true">
+            <circle cx="8.5" cy="8.5" r="5" stroke="currentColor" strokeWidth="1.9" />
+            <path d="M12.5 12.5L16.5 16.5" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
+          </svg>
+          <span className="2xl:hidden">Cari...</span>
+          <span className="hidden 2xl:inline">Cari skenario &amp; CWE...</span>
+          <kbd className="kbd-3d font-mono-tech rounded px-1.5 py-0.2 text-[10px] font-bold text-(--ink-muted)">
+            Ctrl K
+          </kbd>
+        </button>
+
         <a
           href="https://github.com/Bayaniadamsasaki"
           target="_blank"

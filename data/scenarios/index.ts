@@ -11,6 +11,7 @@ import { php2shellScenario } from "./php2shell";
 import { s3PublicBucketScenario } from "./s3-public-bucket";
 import { sqliAuthBypassScenario } from "./sqli-auth-bypass";
 import { ssrfImdsScenario } from "./ssrf-imds";
+import { ssrfInternalScenario } from "./ssrf-internal";
 import { synFloodDdosScenario } from "./syn-flood-ddos";
 import { WEB_PACK_SCENARIOS } from "./web-pack";
 import { xssSessionHijackScenario } from "./xss-session-hijack";
@@ -18,6 +19,7 @@ import type { ScenarioDefinition, ScenarioMeta } from "@/types/scenario";
 
 export const SCENARIOS: readonly ScenarioDefinition[] = [
   ssrfImdsScenario,
+  ssrfInternalScenario,
   sqliAuthBypassScenario,
   php2shellScenario,
   xssSessionHijackScenario,
