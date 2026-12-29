@@ -2,7 +2,7 @@ import { CANVAS_HEIGHT, CANVAS_WIDTH, TOPOLOGY_NODES } from "@/data/topology/nod
 import type { TopologyNodeId, ViewBoxRect } from "@/types/topology";
 
 const DEFAULT_PADDING = 36;
-const MIN_CAMERA_WIDTH = 340;
+const MIN_CAMERA_WIDTH = 290;
 const MAX_LABEL_SCALE = 1.38;
 
 /**

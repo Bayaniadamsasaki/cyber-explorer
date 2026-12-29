@@ -168,8 +168,8 @@ export function usePlayback(
 
     let delayMs: number;
     if (isInitialEvent) {
-      // Launch the first packet promptly when PLAY is pressed
-      delayMs = Math.round(120 / speed);
+      // Beri waktu kamera zoom-in ke perangkat pertama sebelum paket meluncur
+      delayMs = Math.round(650 / speed);
     } else {
       const currentShowing =
         state.activeEventIndex !== null ? currentEvents[state.activeEventIndex] : null;

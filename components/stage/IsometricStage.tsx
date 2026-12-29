@@ -43,7 +43,7 @@ const NODE_ACCENT: Record<NodeSemanticTone, string> = {
 
 function computePacketMotion(
   activeEvent: TrafficEvent | null,
-  progress: number
+  flightProgress: number
 ): {
   x: number;
   y: number;
@@ -69,7 +69,7 @@ function computePacketMotion(
     return { ...hops[0], angleDeg: 0, hopIndex: 0, hopCount };
   }
 
-  const targetDist = totalLen * Math.min(1, Math.max(0, progress));
+  const targetDist = totalLen * Math.min(1, Math.max(0, flightProgress));
   let walked = 0;
   for (let i = 0; i < segLengths.length; i++) {
     const segLen = segLengths[i];
@@ -96,30 +96,37 @@ function computePacketMotion(
   };
 }
 
+type CameraPhase =
+  | "overview"
+  | "step-idle"
+  | "focus-source"
+  | "focus-pair"
+  | "arrive-target"
+  | `hop-${number}`;
+
 function getCameraPhase(
   started: boolean,
-  done: boolean,
+  doneOverviewReady: boolean,
   effectiveProgress: number,
   activeEvent: TrafficEvent | null,
-  activeHopCount: number,
   activeHopIndex: number
-): "overview" | "step-idle" | "dwell-overview" | "arrive-target" | `hop-${number}` {
-  if (!started || (done && effectiveProgress >= 0.94)) {
+): CameraPhase {
+  if (!started || doneOverviewReady) {
     return "overview";
   }
   if (!activeEvent) {
     return "step-idle";
   }
-  if (effectiveProgress >= 0.92) {
-    return "dwell-overview";
+  if (activeEvent.quick) {
+    return effectiveProgress >= 0.76 ? "arrive-target" : "focus-pair";
   }
-  if (activeHopCount >= 2) {
-    return `hop-${activeHopIndex}`;
+  if (effectiveProgress < 0.28) {
+    return "focus-source";
   }
-  if (!activeEvent.quick && effectiveProgress >= 0.56) {
+  if (effectiveProgress >= 0.8) {
     return "arrive-target";
   }
-  return "hop-0";
+  return `hop-${activeHopIndex}`;
 }
 
 export function IsometricStage({
@@ -144,13 +151,21 @@ export function IsometricStage({
   useEffect(() => {
     speedRef.current = speed;
   }, [speed]);
-  const [packetState, setPacketState] = useState<{ eventId: string | null; progress: number }>({
+  const [packetState, setPacketState] = useState<{
+    eventId: string | null;
+    progress: number;
+    settled: boolean;
+  }>({
     eventId: null,
     progress: 0,
+    settled: false,
   });
 
   const effectiveProgress =
     activeEvent && packetState.eventId === activeEvent.id ? packetState.progress : 0;
+  const isEventSettled =
+    Boolean(activeEvent && packetState.eventId === activeEvent.id && packetState.settled);
+  const doneOverviewReady = done && (!activeEvent || isEventSettled);
 
   useEffect(() => {
     const el = containerRef.current;
@@ -165,27 +180,76 @@ export function IsometricStage({
     return () => ro.disconnect();
   }, []);
 
-  const packetPos = computePacketMotion(activeEvent, effectiveProgress);
-  const activeHopIndex = packetPos?.hopIndex ?? 0;
-  const trail1 = computePacketMotion(activeEvent, Math.max(0, effectiveProgress - 0.06));
-  const trail2 = computePacketMotion(activeEvent, Math.max(0, effectiveProgress - 0.12));
-  const showImpact = Boolean(activeEvent && effectiveProgress >= 0.88);
-
-  const activeHopCount = activeEvent
-    ? 1 + (activeEvent.via?.length ?? 0)
+  const isQuick = Boolean(activeEvent?.quick);
+  // 0..0.28: zoom-in fokus 1 perangkat pengirim; 0.28..0.80: paket meluncur & memunculkan hop berikutnya; 0.80..1.00: zoom-in ke penerima
+  const flightT = activeEvent
+    ? isQuick
+      ? Math.min(1, effectiveProgress / 0.76)
+      : effectiveProgress <= 0.28
+        ? 0
+        : Math.min(1, (effectiveProgress - 0.28) / 0.52)
     : 0;
+
+  const isPacketInFlight = Boolean(activeEvent && (isQuick || effectiveProgress >= 0.26));
+  const packetPos = computePacketMotion(activeEvent, flightT);
+  const activeHopIndex = packetPos?.hopIndex ?? 0;
+  const trail1 = computePacketMotion(activeEvent, Math.max(0, flightT - 0.06));
+  const trail2 = computePacketMotion(activeEvent, Math.max(0, flightT - 0.12));
+  const showImpact = Boolean(
+    activeEvent && (isQuick ? effectiveProgress >= 0.76 : effectiveProgress >= 0.8)
+  );
 
   const cameraPhase = getCameraPhase(
     started,
-    done,
+    doneOverviewReady,
     effectiveProgress,
     activeEvent,
-    activeHopCount,
     activeHopIndex
   );
 
-  const targetViewBox = useMemo(() => {
-    if (cameraPhase === "overview" || cameraPhase === "dwell-overview") {
+  // Perangkat dimunculkan satu per satu secara progresif saat simulasi berjalan
+  const revealedNodes = (() => {
+    if (!started || doneOverviewReady) {
+      return new Set<TopologyNodeId>(branch.nodes);
+    }
+
+    const revealed = new Set<TopologyNodeId>();
+    if (!activeEvent) {
+      const firstId =
+        branch.events[0]?.from ??
+        branch.steps[activeStep]?.focusNodes[0] ??
+        branch.nodes[0];
+      if (firstId) revealed.add(firstId);
+      return revealed;
+    }
+
+    const activeIdx = branch.events.findIndex((ev) => ev.id === activeEvent.id);
+    if (activeIdx > 0) {
+      for (let i = 0; i < activeIdx; i++) {
+        const ev = branch.events[i];
+        revealed.add(ev.from);
+        for (const v of ev.via ?? []) revealed.add(v);
+        revealed.add(ev.to);
+      }
+    }
+
+    const hops = [activeEvent.from, ...(activeEvent.via ?? []), activeEvent.to];
+    revealed.add(activeEvent.from);
+
+    if (isQuick) {
+      for (const h of hops) revealed.add(h);
+    } else if (effectiveProgress >= 0.26) {
+      const maxRevealIdx = Math.min(hops.length - 1, activeHopIndex + 1);
+      for (let i = 1; i <= maxRevealIdx; i++) {
+        revealed.add(hops[i]);
+      }
+    }
+
+    return revealed;
+  })();
+
+  const targetViewBox = (() => {
+    if (cameraPhase === "overview") {
       return computeFocusViewBox(
         branch.nodes,
         branch.nodes,
@@ -197,8 +261,29 @@ export function IsometricStage({
 
     const step = branch.steps[activeStep];
     if (cameraPhase === "step-idle" || !activeEvent) {
+      const focusOne = step?.focusNodes[0] ?? branch.events[0]?.from ?? branch.nodes[0];
       return computeFocusViewBox(
-        step?.focusNodes.length ? step.focusNodes : branch.nodes,
+        focusOne ? [focusOne] : branch.nodes,
+        branch.nodes,
+        stageSize.width,
+        stageSize.height,
+        true
+      );
+    }
+
+    if (cameraPhase === "focus-source") {
+      return computeFocusViewBox(
+        [activeEvent.from],
+        branch.nodes,
+        stageSize.width,
+        stageSize.height,
+        true
+      );
+    }
+
+    if (cameraPhase === "focus-pair") {
+      return computeFocusViewBox(
+        [activeEvent.from, activeEvent.to],
         branch.nodes,
         stageSize.width,
         stageSize.height,
@@ -227,37 +312,18 @@ export function IsometricStage({
       stageSize.height,
       true
     );
-  }, [
-    cameraPhase,
-    branch.nodes,
-    branch.steps,
-    activeStep,
-    activeEvent,
-    stageSize.width,
-    stageSize.height,
-  ]);
+  })();
 
-  const lastTargetRef = useRef<ViewBoxRect | null>(null);
   const lastSceneKeyRef = useRef<string | null>(null);
+  const targetX = Number(targetViewBox.x.toFixed(1));
+  const targetY = Number(targetViewBox.y.toFixed(1));
+  const targetW = Number(targetViewBox.width.toFixed(1));
+  const targetH = Number(targetViewBox.height.toFixed(1));
 
   useEffect(() => {
     const isSceneChange = lastSceneKeyRef.current !== sceneKey;
-    const prevTarget = lastTargetRef.current;
+    const to: ViewBoxRect = { x: targetX, y: targetY, width: targetW, height: targetH };
 
-    if (
-      !isSceneChange &&
-      prevTarget &&
-      Math.abs(prevTarget.x - targetViewBox.x) < 0.5 &&
-      Math.abs(prevTarget.y - targetViewBox.y) < 0.5 &&
-      Math.abs(prevTarget.width - targetViewBox.width) < 0.5 &&
-      Math.abs(prevTarget.height - targetViewBox.height) < 0.5
-    ) {
-      return;
-    }
-
-    lastTargetRef.current = targetViewBox;
-
-    const to = targetViewBox;
     // Saat berpindah/klik skenario baru, kamera mulai sedikit lebih lebar (1.18x) lalu ease-in ke topologi baru
     const from: ViewBoxRect = isSceneChange
       ? {
@@ -287,8 +353,8 @@ export function IsometricStage({
     const duration = isSceneChange
       ? 620
       : Math.max(
-          300,
-          Math.round(PLAYBACK_TIMINGS.network.cameraMs / Math.max(0.65, speedRef.current))
+          280,
+          Math.round(PLAYBACK_TIMINGS.network.cameraMs / Math.max(0.25, speedRef.current))
         );
 
     const tick = (now: number) => {
@@ -303,12 +369,13 @@ export function IsometricStage({
 
     rafId = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(rafId);
-  }, [targetViewBox, sceneKey]);
+  }, [targetX, targetY, targetW, targetH, sceneKey]);
 
   useEffect(() => {
     if (!activeEvent) return;
     const eventId = activeEvent.id;
     let rafId = 0;
+    let dwellTimer: number | null = null;
     let lastTime = performance.now();
     let progress = 0;
     const timing = PLAYBACK_TIMINGS.network;
@@ -322,13 +389,25 @@ export function IsometricStage({
       const dt = Math.max(0, now - lastTime);
       lastTime = now;
       progress = Math.min(1, progress + (dt * speedRef.current) / baseDuration);
-      setPacketState({ eventId, progress });
+      setPacketState({ eventId, progress, settled: false });
       if (progress < 1) {
         rafId = window.requestAnimationFrame(tick);
+      } else {
+        const dwellDelay = Math.round(
+          timing.dwellMs / Math.max(0.25, speedRef.current)
+        );
+        dwellTimer = window.setTimeout(() => {
+          setPacketState({ eventId, progress: 1, settled: true });
+        }, dwellDelay);
       }
     };
     rafId = window.requestAnimationFrame(tick);
-    return () => window.cancelAnimationFrame(rafId);
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      if (dwellTimer !== null) {
+        window.clearTimeout(dwellTimer);
+      }
+    };
   }, [activeEvent]);
 
   const edges = useMemo(() => {
@@ -409,15 +488,23 @@ export function IsometricStage({
             {edges.map(({ from, to }) => {
               const p1 = TOPOLOGY_NODES[from].position;
               const p2 = TOPOLOGY_NODES[to].position;
+              const isEdgeRevealed = revealedNodes.has(from) && revealedNodes.has(to);
               const isActiveEdge =
                 activeEvent !== null &&
+                isEdgeRevealed &&
                 activeHopSegments.has([from, to].sort().join("--"));
               const edgeColor = isActiveEdge
                 ? TONE_COLOR[activeEvent.tone]
                 : "var(--line)";
 
               return (
-                <g key={`${from}-${to}`}>
+                <g
+                  key={`${from}-${to}`}
+                  style={{
+                    opacity: isEdgeRevealed ? 1 : 0,
+                    transition: "opacity 360ms ease",
+                  }}
+                >
                   {/* Floor projection shadow beneath elevated 3D cable */}
                   <line
                     x1={p1.x}
@@ -466,87 +553,98 @@ export function IsometricStage({
               const state = stepNodeStates?.[nodeId];
               const tone: NodeSemanticTone = state?.tone ?? "neutral";
               const accent = NODE_ACCENT[tone];
+              const isRevealed = revealedNodes.has(nodeId);
               const isDestinationHit = showImpact && activeEvent?.to === nodeId;
               const isFocused =
                 !started ||
-                done ||
-                (branch.steps[activeStep]?.focusNodes.includes(nodeId) ?? true) ||
+                doneOverviewReady ||
                 activeEvent?.from === nodeId ||
                 activeEvent?.to === nodeId ||
-                Boolean(activeEvent?.via?.includes(nodeId));
+                Boolean(activeEvent?.via?.includes(nodeId)) ||
+                (!activeEvent && (branch.steps[activeStep]?.focusNodes.includes(nodeId) ?? true));
+
+              const nodeOpacity = !isRevealed ? 0 : isFocused ? 1 : 0.35;
 
               return (
                 <g
                   key={nodeId}
                   transform={`translate(${meta.position.x} ${meta.position.y})`}
-                  style={{ opacity: isFocused ? 1 : 0.32, transition: "opacity 280ms" }}
                 >
                   <g
-                    className="animate-iso-enter"
-                    style={{ animationDelay: `${idx * 65}ms` }}
+                    style={{
+                      opacity: nodeOpacity,
+                      transform: isRevealed ? "translateY(0px)" : "translateY(14px)",
+                      pointerEvents: isRevealed ? "auto" : "none",
+                      transition: "opacity 400ms ease, transform 420ms var(--ease-out)",
+                    }}
                   >
-                    {state?.tone && state.tone !== "neutral" && (
-                      <circle
-                        cx="0"
-                        cy="0"
-                        r="54"
-                        fill="none"
-                        stroke={accent}
-                        strokeWidth="2.4"
-                        className="animate-pulse-ring"
-                      />
-                    )}
-
-                    {isDestinationHit && activeEvent && (
-                      <circle
-                        cx="0"
-                        cy="0"
-                        r="50"
-                        fill="none"
-                        stroke={TONE_COLOR[activeEvent.tone]}
-                        strokeWidth="3.5"
-                        className="animate-impact-burst"
-                      />
-                    )}
-
-                    <g transform="scale(1.52)" filter="url(#iso-drop-shadow)">
-                      {renderIsometricNodeIcon(nodeId, accent)}
-                    </g>
-
-                    {/* Node Label */}
-                    <g transform={`translate(0 68) scale(${labelScale.toFixed(3)})`}>
-                      <text
-                        textAnchor="middle"
-                        className="fill-(--ink-strong) text-[13px] font-bold tracking-tight"
-                      >
-                        {label}
-                      </text>
-                      <text
-                        y="15"
-                        textAnchor="middle"
-                        className="font-mono-tech fill-(--ink-soft) text-[10.5px] font-medium"
-                      >
-                        {address}
-                      </text>
-                      {state?.badge && (
-                        <g transform="translate(0 23)">
-                          <rect
-                            x="-46"
-                            y="0"
-                            width="92"
-                            height="16"
-                            rx="8"
-                            fill={accent}
-                          />
-                          <text
-                            y="11"
-                            textAnchor="middle"
-                            className="font-mono-tech fill-white text-[9px] font-extrabold tracking-wider"
-                          >
-                            {state.badge}
-                          </text>
-                        </g>
+                    <g
+                      className="animate-iso-enter"
+                      style={{ animationDelay: `${idx * 65}ms` }}
+                    >
+                      {isRevealed && state?.tone && state.tone !== "neutral" && (
+                        <circle
+                          cx="0"
+                          cy="0"
+                          r="54"
+                          fill="none"
+                          stroke={accent}
+                          strokeWidth="2.4"
+                          className="animate-pulse-ring"
+                        />
                       )}
+
+                      {isDestinationHit && activeEvent && (
+                        <circle
+                          cx="0"
+                          cy="0"
+                          r="50"
+                          fill="none"
+                          stroke={TONE_COLOR[activeEvent.tone]}
+                          strokeWidth="3.5"
+                          className="animate-impact-burst"
+                        />
+                      )}
+
+                      <g transform="scale(1.52)" filter="url(#iso-drop-shadow)">
+                        {renderIsometricNodeIcon(nodeId, accent)}
+                      </g>
+
+                      {/* Node Label */}
+                      <g transform={`translate(0 68) scale(${labelScale.toFixed(3)})`}>
+                        <text
+                          textAnchor="middle"
+                          className="fill-(--ink-strong) text-[13px] font-bold tracking-tight"
+                        >
+                          {label}
+                        </text>
+                        <text
+                          y="15"
+                          textAnchor="middle"
+                          className="font-mono-tech fill-(--ink-soft) text-[10.5px] font-medium"
+                        >
+                          {address}
+                        </text>
+                        {state?.badge && (
+                          <g transform="translate(0 23)">
+                            <rect
+                              x="-46"
+                              y="0"
+                              width="92"
+                              height="16"
+                              rx="8"
+                              fill={accent}
+                            />
+                            <text
+                              y="11"
+                              textAnchor="middle"
+                              className="font-mono-tech fill-white text-[9px] font-extrabold tracking-wider"
+                            >
+                              {state.badge}
+                            </text>
+                          </g>
+                        )}
+                      </g>
                     </g>
                   </g>
                 </g>
@@ -556,7 +654,7 @@ export function IsometricStage({
         </g>
 
         {/* Active Traveling Packet + Comet Trail */}
-        {activeEvent && packetPos && (
+        {activeEvent && isPacketInFlight && packetPos && (
           <g>
             {trail2 && (
               <circle
