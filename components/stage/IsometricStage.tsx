@@ -7,7 +7,6 @@ import {
   computeFocusViewBox,
   computeInverseLabelScale,
   formatViewBox,
-  interpolateViewBox,
 } from "@/engine/camera";
 import { PLAYBACK_TIMINGS } from "@/engine/playback";
 import type { ColorTone } from "@/types/inspector";
@@ -40,6 +39,13 @@ const NODE_ACCENT: Record<NodeSemanticTone, string> = {
   defense: "var(--green)",
   compromised: "var(--red)",
 };
+
+function easePacket(t: number): number {
+  const clamped = Math.min(1, Math.max(0, t));
+  return clamped < 0.5
+    ? 2 * clamped * clamped
+    : 1 - Math.pow(-2 * clamped + 2, 2) / 2;
+}
 
 function computePacketMotion(
   activeEvent: TrafficEvent | null,
@@ -108,6 +114,7 @@ function getCameraPhase(
   started: boolean,
   doneOverviewReady: boolean,
   effectiveProgress: number,
+  flightT: number,
   activeEvent: TrafficEvent | null,
   activeHopIndex: number
 ): CameraPhase {
@@ -118,12 +125,12 @@ function getCameraPhase(
     return "step-idle";
   }
   if (activeEvent.quick) {
-    return effectiveProgress >= 0.76 ? "arrive-target" : "focus-pair";
+    return effectiveProgress >= 0.72 ? "arrive-target" : "focus-pair";
   }
   if (effectiveProgress < 0.28) {
     return "focus-source";
   }
-  if (effectiveProgress >= 0.8) {
+  if (flightT >= 0.85 || effectiveProgress >= 0.74) {
     return "arrive-target";
   }
   return `hop-${activeHopIndex}`;
@@ -181,20 +188,21 @@ export function IsometricStage({
   }, []);
 
   const isQuick = Boolean(activeEvent?.quick);
-  // 0..0.28: zoom-in fokus 1 perangkat pengirim; 0.28..0.80: paket meluncur & memunculkan hop berikutnya; 0.80..1.00: zoom-in ke penerima
-  const flightT = activeEvent
+  // 0..0.28: zoom-in fokus 1 perangkat pengirim; 0.22: perangkat tujuan mulai muncul halus; 0.28..0.80: paket meluncur halus; 0.80..1.00: zoom-in ke penerima
+  const rawFlightT = activeEvent
     ? isQuick
       ? Math.min(1, effectiveProgress / 0.76)
       : effectiveProgress <= 0.28
         ? 0
         : Math.min(1, (effectiveProgress - 0.28) / 0.52)
     : 0;
+  const flightT = easePacket(rawFlightT);
 
   const isPacketInFlight = Boolean(activeEvent && (isQuick || effectiveProgress >= 0.26));
   const packetPos = computePacketMotion(activeEvent, flightT);
   const activeHopIndex = packetPos?.hopIndex ?? 0;
-  const trail1 = computePacketMotion(activeEvent, Math.max(0, flightT - 0.06));
-  const trail2 = computePacketMotion(activeEvent, Math.max(0, flightT - 0.12));
+  const trail1 = computePacketMotion(activeEvent, Math.max(0, flightT - 0.055));
+  const trail2 = computePacketMotion(activeEvent, Math.max(0, flightT - 0.11));
   const showImpact = Boolean(
     activeEvent && (isQuick ? effectiveProgress >= 0.76 : effectiveProgress >= 0.8)
   );
@@ -203,11 +211,12 @@ export function IsometricStage({
     started,
     doneOverviewReady,
     effectiveProgress,
+    flightT,
     activeEvent,
     activeHopIndex
   );
 
-  // Perangkat dimunculkan satu per satu secara progresif saat simulasi berjalan
+  // Perangkat dimunculkan satu per satu secara progresif sebelum kamera/paket tiba
   const revealedNodes = (() => {
     if (!started || doneOverviewReady) {
       return new Set<TopologyNodeId>(branch.nodes);
@@ -238,9 +247,14 @@ export function IsometricStage({
 
     if (isQuick) {
       for (const h of hops) revealed.add(h);
-    } else if (effectiveProgress >= 0.26) {
-      const maxRevealIdx = Math.min(hops.length - 1, activeHopIndex + 1);
-      for (let i = 1; i <= maxRevealIdx; i++) {
+    } else if (effectiveProgress >= 0.2) {
+      const hopCount = Math.max(1, hops.length - 1);
+      // Munculkan node berikutnya sedikit sebelum paket tiba di node perantara agar transisi terasa mengalir
+      const lookaheadHop = Math.min(
+        hops.length - 1,
+        Math.floor(rawFlightT * hopCount + 0.18) + 1
+      );
+      for (let i = 1; i <= lookaheadHop; i++) {
         revealed.add(hops[i]);
       }
     }
@@ -315,24 +329,42 @@ export function IsometricStage({
   })();
 
   const lastSceneKeyRef = useRef<string | null>(null);
+  const targetViewBoxRef = useRef<ViewBoxRect>(targetViewBox);
+  const cameraRafRef = useRef<number>(0);
+  const cameraLoopActiveRef = useRef<boolean>(false);
+  const cameraStiffnessBoostRef = useRef<boolean>(false);
+
   const targetX = Number(targetViewBox.x.toFixed(1));
   const targetY = Number(targetViewBox.y.toFixed(1));
   const targetW = Number(targetViewBox.width.toFixed(1));
   const targetH = Number(targetViewBox.height.toFixed(1));
 
   useEffect(() => {
+    return () => {
+      if (cameraRafRef.current) {
+        window.cancelAnimationFrame(cameraRafRef.current);
+        cameraRafRef.current = 0;
+      }
+      cameraLoopActiveRef.current = false;
+    };
+  }, []);
+
+  useEffect(() => {
     const isSceneChange = lastSceneKeyRef.current !== sceneKey;
     const to: ViewBoxRect = { x: targetX, y: targetY, width: targetW, height: targetH };
+    targetViewBoxRef.current = to;
 
-    // Saat berpindah/klik skenario baru, kamera mulai sedikit lebih lebar (1.18x) lalu ease-in ke topologi baru
-    const from: ViewBoxRect = isSceneChange
-      ? {
-          x: to.x - to.width * 0.09,
-          y: to.y - to.height * 0.09,
-          width: to.width * 1.18,
-          height: to.height * 1.18,
-        }
-      : currentViewBoxRef.current;
+    if (isSceneChange) {
+      cameraStiffnessBoostRef.current = true;
+      currentViewBoxRef.current = {
+        x: to.x - to.width * 0.09,
+        y: to.y - to.height * 0.09,
+        width: to.width * 1.18,
+        height: to.height * 1.18,
+      };
+    } else {
+      cameraStiffnessBoostRef.current = false;
+    }
 
     lastSceneKeyRef.current = sceneKey;
 
@@ -340,35 +372,67 @@ export function IsometricStage({
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    let rafId = 0;
     if (prefersReduced) {
-      rafId = window.requestAnimationFrame(() => {
+      if (cameraRafRef.current) {
+        window.cancelAnimationFrame(cameraRafRef.current);
+        cameraRafRef.current = 0;
+        cameraLoopActiveRef.current = false;
+      }
+      cameraRafRef.current = window.requestAnimationFrame(() => {
         currentViewBoxRef.current = to;
         setViewBox(to);
       });
-      return () => window.cancelAnimationFrame(rafId);
+      return;
     }
 
-    const start = performance.now();
-    const duration = isSceneChange
-      ? 620
-      : Math.max(
-          280,
-          Math.round(PLAYBACK_TIMINGS.network.cameraMs / Math.max(0.25, speedRef.current))
-        );
+    if (cameraLoopActiveRef.current) {
+      return;
+    }
 
-    const tick = (now: number) => {
-      const t = Math.min(1, (now - start) / duration);
-      const next = interpolateViewBox(from, to, t);
+    cameraLoopActiveRef.current = true;
+    let lastTime = performance.now();
+
+    const stepCamera = (now: number) => {
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+      lastTime = now;
+
+      const cur = currentViewBoxRef.current;
+      const goal = targetViewBoxRef.current;
+      const speedFactor = Math.max(0.25, speedRef.current);
+      const baseRate = cameraStiffnessBoostRef.current ? 6.8 : 6.2;
+      const rate = baseRate * Math.pow(speedFactor, 0.72);
+      const alpha = 1 - Math.exp(-rate * dt);
+
+      const dx = goal.x - cur.x;
+      const dy = goal.y - cur.y;
+      const dw = goal.width - cur.width;
+      const dh = goal.height - cur.height;
+
+      if (
+        Math.abs(dx) < 0.08 &&
+        Math.abs(dy) < 0.08 &&
+        Math.abs(dw) < 0.08 &&
+        Math.abs(dh) < 0.08
+      ) {
+        currentViewBoxRef.current = goal;
+        setViewBox(goal);
+        cameraLoopActiveRef.current = false;
+        cameraRafRef.current = 0;
+        return;
+      }
+
+      const next: ViewBoxRect = {
+        x: cur.x + dx * alpha,
+        y: cur.y + dy * alpha,
+        width: cur.width + dw * alpha,
+        height: cur.height + dh * alpha,
+      };
       currentViewBoxRef.current = next;
       setViewBox(next);
-      if (t < 1) {
-        rafId = window.requestAnimationFrame(tick);
-      }
+      cameraRafRef.current = window.requestAnimationFrame(stepCamera);
     };
 
-    rafId = window.requestAnimationFrame(tick);
-    return () => window.cancelAnimationFrame(rafId);
+    cameraRafRef.current = window.requestAnimationFrame(stepCamera);
   }, [targetX, targetY, targetW, targetH, sceneKey]);
 
   useEffect(() => {
@@ -502,7 +566,7 @@ export function IsometricStage({
                   key={`${from}-${to}`}
                   style={{
                     opacity: isEdgeRevealed ? 1 : 0,
-                    transition: "opacity 360ms ease",
+                    transition: "opacity 560ms cubic-bezier(0.22, 1, 0.36, 1)",
                   }}
                 >
                   {/* Floor projection shadow beneath elevated 3D cable */}
@@ -573,9 +637,14 @@ export function IsometricStage({
                   <g
                     style={{
                       opacity: nodeOpacity,
-                      transform: isRevealed ? "translateY(0px)" : "translateY(14px)",
+                      transform: isRevealed
+                        ? "translateY(0px) scale(1)"
+                        : "translateY(18px) scale(0.88)",
+                      transformBox: "fill-box",
+                      transformOrigin: "center bottom",
                       pointerEvents: isRevealed ? "auto" : "none",
-                      transition: "opacity 400ms ease, transform 420ms var(--ease-out)",
+                      transition:
+                        "opacity 580ms cubic-bezier(0.22, 1, 0.36, 1), transform 620ms cubic-bezier(0.22, 1, 0.36, 1)",
                     }}
                   >
                     <g

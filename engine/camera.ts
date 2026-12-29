@@ -46,10 +46,10 @@ export function computeFocusViewBox(
 
   for (const id of targets) {
     const meta = TOPOLOGY_NODES[id];
-    // Jangkauan visual aktual: lebar ikon 1.52x (±82), puncak atas menara/laptop (-108), dasar label+badge (+102)
-    const halfW = isTightFocus ? 82 : Math.max(meta.bounds.width / 2, 86);
-    const reachTop = isTightFocus ? 108 : Math.max(meta.bounds.height / 2 + 18, 108);
-    const reachBottom = isTightFocus ? 100 : Math.max(meta.bounds.height / 2 + 14, 102);
+    // Jangkauan visual aktual: lebar ikon 1.52x (±84), puncak atas menara/laptop (-124), dasar label+badge (+116)
+    const halfW = isTightFocus ? 84 : Math.max(meta.bounds.width / 2, 86);
+    const reachTop = isTightFocus ? 124 : Math.max(meta.bounds.height / 2 + 22, 122);
+    const reachBottom = isTightFocus ? 116 : Math.max(meta.bounds.height / 2 + 16, 114);
 
     minX = Math.min(minX, meta.position.x - halfW);
     minY = Math.min(minY, meta.position.y - reachTop);
@@ -59,12 +59,14 @@ export function computeFocusViewBox(
 
   const effectivePad = isTightFocus ? 24 : padding;
   // Ruang bebas proporsional untuk pill mengambang di atas & dock playback di bawah
-  const extraTop = isTightFocus ? 32 : 34;
-  const extraBottom = isTightFocus ? 44 : 42;
+  const extraTop = isTightFocus ? 34 : 34;
+  const extraBottom = isTightFocus ? 42 : 42;
 
-  const boxX = minX - effectivePad;
+  const centerX = (minX + maxX) / 2;
+  const rawW = maxX - minX + effectivePad * 2;
+  const boxW = Math.max(rawW, MIN_CAMERA_WIDTH);
+  const boxX = centerX - boxW / 2;
   const boxY = minY - effectivePad - extraTop;
-  const boxW = Math.max(maxX - minX + effectivePad * 2, MIN_CAMERA_WIDTH);
   const boxH = maxY - minY + effectivePad * 2 + extraTop + extraBottom;
 
   const scale = Math.min(safeW / boxW, safeH / boxH);
