@@ -8,7 +8,9 @@ import {
   computeInverseLabelScale,
   formatViewBox,
 } from "@/engine/camera";
+import { TOPOLOGY_NODE_EN, UI_TEXT } from "@/engine/i18n";
 import { PLAYBACK_TIMINGS } from "@/engine/playback";
+import type { LocaleMode } from "@/engine/storage";
 import type { ColorTone } from "@/types/inspector";
 import type { PlaybackSpeed, ScenarioBranch, TrafficEvent } from "@/types/scenario";
 import type { NodeSemanticTone, TopologyNodeId, ViewBoxRect } from "@/types/topology";
@@ -21,6 +23,7 @@ interface IsometricStageProps {
   done: boolean;
   speed: PlaybackSpeed;
   activeEvent: TrafficEvent | null;
+  locale: LocaleMode;
 }
 
 const TONE_COLOR: Record<ColorTone, string> = {
@@ -145,7 +148,9 @@ export function IsometricStage({
   done,
   speed,
   activeEvent,
+  locale,
 }: IsometricStageProps) {
+  const t = UI_TEXT[locale];
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [stageSize, setStageSize] = useState({ width: 920, height: 520 });
   const [viewBox, setViewBox] = useState<ViewBoxRect>({
@@ -544,7 +549,7 @@ export function IsometricStage({
         viewBox={formatViewBox(viewBox)}
         className="h-full w-full select-none"
         role="img"
-        aria-label="Diagram topologi keamanan 3D interaktif"
+        aria-label={t.stageAriaLabel}
       >
         <defs>
           <filter id="iso-drop-shadow" x="-30%" y="-30%" width="160%" height="160%">
@@ -634,8 +639,9 @@ export function IsometricStage({
               const meta = TOPOLOGY_NODES[nodeId];
               const nodePos = branch.nodePositions?.[nodeId] ?? meta.position;
               const override = branch.nodeLabels?.[nodeId];
-              const label = override?.name ?? meta.defaultLabel;
-              const address = override?.address ?? meta.defaultAddress;
+              const enFallback = locale === "en" ? TOPOLOGY_NODE_EN[nodeId] : undefined;
+              const label = override?.name ?? enFallback?.name ?? meta.defaultLabel;
+              const address = override?.address ?? enFallback?.address ?? meta.defaultAddress;
               const state = stepNodeStates?.[nodeId];
               const tone: NodeSemanticTone = state?.tone ?? "neutral";
               const accent = NODE_ACCENT[tone];

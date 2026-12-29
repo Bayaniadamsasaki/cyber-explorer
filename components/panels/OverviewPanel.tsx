@@ -1,5 +1,7 @@
 "use client";
 
+import { UI_TEXT } from "@/engine/i18n";
+import type { LocaleMode } from "@/engine/storage";
 import type { ScenarioBranch, ScenarioDefinition, ScenarioMode } from "@/types/scenario";
 
 interface OverviewPanelProps {
@@ -9,6 +11,7 @@ interface OverviewPanelProps {
   started: boolean;
   done: boolean;
   activeStep: number;
+  locale: LocaleMode;
   onBackToOverview: () => void;
   onSwitchMode: (mode: ScenarioMode) => void;
 }
@@ -20,9 +23,11 @@ export function OverviewPanel({
   started,
   done,
   activeStep,
+  locale,
   onBackToOverview,
   onSwitchMode,
 }: OverviewPanelProps) {
+  const t = UI_TEXT[locale];
   const step = branch.steps[activeStep];
   const isAttack = mode === "attack";
 
@@ -36,7 +41,7 @@ export function OverviewPanel({
     <aside className="surface-3d flex h-full min-h-0 flex-col overflow-hidden rounded-2xl">
       <div className="flex items-center justify-between gap-2 border-b border-(--line-soft) px-4 py-3">
         <h2 className="text-xs font-bold tracking-tight text-(--ink-strong)">
-          {started ? (done ? "Ringkasan Akhir" : "Detail Langkah") : "Ringkasan Skenario"}
+          {started ? (done ? t.finalSummaryTitle : t.stepDetailsTitle) : t.overviewTitle}
         </h2>
 
         {started ? (
@@ -45,14 +50,14 @@ export function OverviewPanel({
             onClick={onBackToOverview}
             className="btn-3d rounded-full px-2.5 py-0.5 text-[10px] font-bold text-(--ink-strong)"
           >
-            ‹ Ringkasan
+            {t.backToOverview}
           </button>
         ) : (
           <span
             className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-2 py-1 text-[9.5px] font-extrabold leading-none tracking-wider uppercase ${modePillClass}`}
           >
             <span aria-hidden="true" className={`orb-3d h-1.5 w-1.5 rounded-full ${modeDotClass}`} />
-            {isAttack ? "Serangan" : "Pertahanan"}
+            {isAttack ? t.attackTag : t.defendTag}
           </span>
         )}
       </div>
@@ -86,11 +91,11 @@ export function OverviewPanel({
               </div>
             </div>
 
-            <dl className="flex flex-1 flex-col justify-between gap-2 border-t border-(--line-soft) pt-3">
+            <dl className="space-y-2 border-t border-(--line-soft) pt-3">
               {scenario.overview.facts.map((fact) => (
                 <div
                   key={fact.label}
-                  className="well-3d flex flex-1 flex-col justify-center rounded-xl px-3 py-2 text-[11px]"
+                  className="well-3d rounded-xl px-3 py-2 text-[11px]"
                 >
                   <dt className="text-[10px] font-bold uppercase tracking-wider text-(--ink-muted)">
                     {fact.label}
@@ -109,7 +114,7 @@ export function OverviewPanel({
                 className={`inline-flex items-center gap-1.5 rounded-lg border px-2 py-1 text-[9.5px] font-extrabold leading-none tracking-wider uppercase ${modePillClass}`}
               >
                 <span aria-hidden="true" className={`orb-3d h-1.5 w-1.5 rounded-full ${modeDotClass}`} />
-                {isAttack ? "Eksploitasi Berhasil" : "Ancaman Dicegah"}
+                {isAttack ? t.exploitSucceeded : t.threatPrevented}
               </span>
               <h3 className="mt-2 text-base font-bold text-(--ink-strong)">
                 {branch.outro.title}
@@ -122,11 +127,11 @@ export function OverviewPanel({
               </p>
             </div>
 
-            <dl className="flex flex-1 flex-col justify-between gap-2 border-t border-(--line-soft) pt-3">
+            <dl className="space-y-2 border-t border-(--line-soft) pt-3">
               {branch.outro.facts.map((fact) => (
                 <div
                   key={fact.label}
-                  className="well-3d flex flex-1 flex-col justify-center rounded-xl px-3 py-2 text-[11px]"
+                  className="well-3d rounded-xl px-3 py-2 text-[11px]"
                 >
                   <dt className="text-[10px] font-bold uppercase tracking-wider text-(--ink-muted)">
                     {fact.label}
@@ -144,14 +149,14 @@ export function OverviewPanel({
                 onClick={() => onSwitchMode("defend")}
                 className="btn-3d-green w-full shrink-0 rounded-xl px-3 py-2 text-xs font-bold"
               >
-                Lihat Mode Pertahanan ›
+                {t.viewDefendMode}
               </button>
             )}
 
             {scenario.mitigation && (
               <div className="well-3d shrink-0 rounded-xl p-3 space-y-2">
                 <div className="text-[10px] font-bold uppercase tracking-wider text-(--green)">
-                  Perbaikan Aman · {scenario.mitigation.title}
+                  {t.secureFix} · {scenario.mitigation.title}
                 </div>
                 <pre className="font-mono-tech overflow-x-auto rounded-lg border border-(--line-soft) bg-(--bg) p-2.5 text-[10px] leading-relaxed text-(--ink-strong)">
                   <code>{scenario.mitigation.secureSnippet}</code>
@@ -168,13 +173,13 @@ export function OverviewPanel({
               <div>
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-mono-tech text-[10px] font-bold tracking-wider text-(--active) uppercase">
-                    Langkah {step.index + 1} dari {branch.steps.length}
+                    {t.stepWord} {step.index + 1} {t.ofWord} {branch.steps.length}
                   </span>
                   <span
                     className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-2 py-0.5 text-[9px] font-extrabold leading-none tracking-wider uppercase ${modePillClass}`}
                   >
                     <span aria-hidden="true" className={`orb-3d h-1.5 w-1.5 rounded-full ${modeDotClass}`} />
-                    {isAttack ? "Serangan" : "Pertahanan"}
+                    {isAttack ? t.attackTag : t.defendTag}
                   </span>
                 </div>
                 <h3 className="mt-1 text-base font-bold text-(--ink-strong)">
@@ -188,11 +193,11 @@ export function OverviewPanel({
                 </p>
               </div>
 
-              <dl className="flex flex-1 flex-col justify-between gap-2 border-t border-(--line-soft) pt-3">
+              <dl className="space-y-2 border-t border-(--line-soft) pt-3">
                 {step.facts.map((fact) => (
                   <div
                     key={fact.label}
-                    className="well-3d flex flex-1 flex-col justify-center rounded-xl px-3 py-2 text-[11px]"
+                    className="well-3d rounded-xl px-3 py-2 text-[11px]"
                   >
                     <dt className="text-[10px] font-bold uppercase tracking-wider text-(--ink-muted)">
                       {fact.label}
@@ -211,14 +216,14 @@ export function OverviewPanel({
       {/* Compact Mode Footer Bar */}
       <div className="flex shrink-0 items-center justify-between border-t border-(--line-soft) bg-(--panel-alt) px-3.5 py-2 text-[10px] text-(--ink-muted)">
         <span className="font-mono-tech font-semibold">
-          {branch.steps.length} langkah · {branch.events.length} event
+          {branch.steps.length} {t.stepsUnit} · {branch.events.length} {t.eventsUnit}
         </span>
         <button
           type="button"
           onClick={() => onSwitchMode(isAttack ? "defend" : "attack")}
           className="font-bold text-(--active) hover:underline"
         >
-          {isAttack ? "Mode Pertahanan ›" : "Mode Serangan ›"}
+          {isAttack ? t.toDefendMode : t.toAttackMode}
         </button>
       </div>
     </aside>

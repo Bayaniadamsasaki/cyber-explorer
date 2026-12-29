@@ -1,12 +1,14 @@
 "use client";
 
+import { UI_TEXT } from "@/engine/i18n";
+import type { LocaleMode } from "@/engine/storage";
 import type { ColorTone } from "@/types/inspector";
-import type { ScenarioDefinition, TrafficEvent } from "@/types/scenario";
+import type { TrafficEvent } from "@/types/scenario";
 
 interface TrafficLogTableProps {
-  scenario: ScenarioDefinition;
   visibleEvents: TrafficEvent[];
   inspectedEventId: string | null;
+  locale: LocaleMode;
   onInspectEvent: (eventId: string) => void;
 }
 
@@ -20,29 +22,21 @@ const DOT_BG: Record<ColorTone, string> = {
 };
 
 export function TrafficLogTable({
-  scenario,
   visibleEvents,
   inspectedEventId,
+  locale,
   onInspectEvent,
 }: TrafficLogTableProps) {
+  const t = UI_TEXT[locale];
   return (
     <section className="surface-3d flex h-full min-h-0 flex-col overflow-hidden rounded-2xl">
-      {/* Header + Legend */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-(--line-soft) px-4 py-2.5">
+      {/* Header */}
+      <div className="flex items-center justify-between gap-2 border-b border-(--line-soft) px-4 py-2.5">
         <div className="flex items-center gap-2">
           <span className="h-2 w-2 rounded-full bg-(--active)" />
           <h2 className="text-xs font-bold tracking-tight text-(--ink-strong)">
-            Aliran Trafik &amp; Telemetri
+            {t.trafficTitle}
           </h2>
-        </div>
-
-        <div className="hidden sm:flex flex-wrap items-center gap-3 text-[11px] text-(--ink-soft)">
-          {scenario.legend.map((item) => (
-            <span key={item.label} className="inline-flex items-center gap-1.5">
-              <span className={`h-2 w-2 rounded-full ${DOT_BG[item.tone]}`} />
-              {item.label}
-            </span>
-          ))}
         </div>
       </div>
 
@@ -50,7 +44,7 @@ export function TrafficLogTable({
       <div className="flex-1 overflow-y-auto divide-y divide-(--line-soft) lg:hidden">
         {visibleEvents.length === 0 ? (
           <div className="px-4 py-8 text-center text-xs text-(--ink-muted)">
-            Tekan <strong>Mulai</strong> atau <strong>Langkah</strong> untuk merekam aliran trafik &amp; telemetri.
+            {t.trafficEmptyMobile}
           </div>
         ) : (
           visibleEvents.map((ev) => {
@@ -87,7 +81,7 @@ export function TrafficLogTable({
 
                   {hasInspector ? (
                     <span className="btn-3d rounded-full px-2.5 py-0.5 text-[10px] font-bold text-(--active)">
-                      Periksa ›
+                      {t.inspect} ›
                     </span>
                   ) : (
                     <span className="font-mono-tech text-[10px] text-(--ink-muted)">
@@ -119,13 +113,13 @@ export function TrafficLogTable({
         <table className="font-mono-tech w-full border-collapse text-left text-[11px]">
           <thead className="sticky top-0 z-10 border-b border-(--line-soft) bg-(--panel-alt) text-[10px] font-bold tracking-wider text-(--ink-muted) uppercase">
             <tr>
-              <th className="px-3.5 py-2 w-12">No.</th>
-              <th className="px-3 py-2 w-20">Waktu</th>
-              <th className="px-3 py-2">Sumber</th>
-              <th className="px-3 py-2">Tujuan</th>
-              <th className="px-3 py-2 w-24">Proto</th>
-              <th className="px-3 py-2">Info</th>
-              <th className="px-3.5 py-2 w-20 text-right">Ukuran</th>
+              <th className="px-3.5 py-2 w-12">{t.colNo}</th>
+              <th className="px-3 py-2 w-20">{t.colTime}</th>
+              <th className="px-3 py-2">{t.colSource}</th>
+              <th className="px-3 py-2">{t.colDest}</th>
+              <th className="px-3 py-2 w-24">{t.colProto}</th>
+              <th className="px-3 py-2">{t.colInfo}</th>
+              <th className="px-3.5 py-2 w-20 text-right">{t.colSize}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-(--line-soft)">
@@ -135,7 +129,7 @@ export function TrafficLogTable({
                   colSpan={7}
                   className="font-sans px-4 py-6 text-center text-xs text-(--ink-muted)"
                 >
-                  Tekan <strong>Mulai</strong> atau <strong>Langkah</strong> pada kontrol kanvas di atas untuk merekam trafik &amp; telemetri.
+                  {t.trafficEmptyDesktop}
                 </td>
               </tr>
             ) : (
@@ -187,7 +181,7 @@ export function TrafficLogTable({
                         <span>{ev.row.info}</span>
                         {hasInspector && (
                           <span className="btn-3d rounded-full px-2 py-0.2 text-[9px] font-bold text-(--active)">
-                            Periksa
+                            {t.inspect}
                           </span>
                         )}
                       </span>

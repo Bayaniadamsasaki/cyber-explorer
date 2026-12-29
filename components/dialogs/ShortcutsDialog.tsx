@@ -1,39 +1,44 @@
 "use client";
 
+import { UI_TEXT } from "@/engine/i18n";
+import type { LocaleMode } from "@/engine/storage";
+
 interface ShortcutsDialogProps {
   open: boolean;
+  locale: LocaleMode;
   onClose: () => void;
 }
 
-const GROUPS = [
-  {
-    title: "PEMUTARAN",
-    items: [
-      { keys: ["Spasi"], desc: "Mulai atau jeda" },
-      { keys: ["→"], desc: "Langkah berikutnya" },
-      { keys: ["←"], desc: "Langkah sebelumnya" },
-      { keys: ["S"], desc: "Maju satu event" },
-      { keys: ["1–9"], desc: "Lompat ke langkah 1..9" },
-      { keys: ["[", "]"], desc: "Perlambat / percepat" },
-      { keys: ["Esc"], desc: "Tutup inspektor atau reset" },
-    ],
-  },
-  {
-    title: "TAMPILAN & MODE",
-    items: [
-      { keys: ["M"], desc: "Ganti mode Serangan / Pertahanan" },
-      { keys: ["V"], desc: "Tampilan Jaringan atau Urutan" },
-      { keys: ["D"], desc: "Mode diagram saja" },
-      { keys: ["L"], desc: "Tampilkan / sembunyikan sidebar" },
-      { keys: ["T"], desc: "Tema terang atau gelap" },
-      { keys: ["Ctrl K", "/"], desc: "Cari skenario" },
-      { keys: ["N", "P"], desc: "Skenario berikutnya / sebelumnya" },
-    ],
-  },
-];
-
-export function ShortcutsDialog({ open, onClose }: ShortcutsDialogProps) {
+export function ShortcutsDialog({ open, locale, onClose }: ShortcutsDialogProps) {
   if (!open) return null;
+  const t = UI_TEXT[locale];
+
+  const groups = [
+    {
+      title: t.playbackGroup,
+      items: [
+        { keys: [locale === "id" ? "Spasi" : "Space"], desc: t.shortcutPlayPause },
+        { keys: ["→"], desc: t.shortcutNextStep },
+        { keys: ["←"], desc: t.shortcutPrevStep },
+        { keys: ["S"], desc: t.shortcutStepEvent },
+        { keys: ["1–9"], desc: t.shortcutJumpStep },
+        { keys: ["[", "]"], desc: t.shortcutSpeed },
+        { keys: ["Esc"], desc: t.shortcutEsc },
+      ],
+    },
+    {
+      title: t.viewModeGroup,
+      items: [
+        { keys: ["M"], desc: t.shortcutMode },
+        { keys: ["V"], desc: t.shortcutView },
+        { keys: ["D"], desc: t.shortcutFocus },
+        { keys: ["L"], desc: t.shortcutList },
+        { keys: ["T"], desc: t.shortcutTheme },
+        { keys: ["Ctrl K", "/"], desc: t.shortcutSearch },
+        { keys: ["N", "P"], desc: t.shortcutScenario },
+      ],
+    },
+  ];
 
   return (
     <div
@@ -41,7 +46,7 @@ export function ShortcutsDialog({ open, onClose }: ShortcutsDialogProps) {
       onClick={onClose}
       role="dialog"
       aria-modal="true"
-      aria-label="Pintasan keyboard"
+      aria-label={t.shortcutsHeading}
     >
       <div
         className="surface-3d-floating w-full max-w-2xl overflow-hidden rounded-2xl"
@@ -49,7 +54,7 @@ export function ShortcutsDialog({ open, onClose }: ShortcutsDialogProps) {
       >
         <div className="flex items-center justify-between border-b border-(--line-mid) px-5 py-3.5">
           <h2 className="text-sm font-bold tracking-tight text-(--ink-strong)">
-            Pintasan Keyboard
+            {t.shortcutsHeading}
           </h2>
           <button
             type="button"
@@ -61,7 +66,7 @@ export function ShortcutsDialog({ open, onClose }: ShortcutsDialogProps) {
         </div>
 
         <div className="grid grid-cols-1 gap-6 p-5 sm:grid-cols-2">
-          {GROUPS.map((group) => (
+          {groups.map((group) => (
             <div key={group.title}>
               <h3 className="mb-2 text-[11px] font-extrabold tracking-widest text-(--ink-muted)">
                 {group.title}

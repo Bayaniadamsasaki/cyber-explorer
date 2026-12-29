@@ -2,11 +2,32 @@ import type { PlaybackSpeed, ScenarioProgress } from "@/types/scenario";
 
 const KEYS = {
   theme: "cyber-explorer:theme",
+  locale: "cyber-explorer:locale",
   speed: "cyber-explorer:speed",
   progress: "cyber-explorer:progress:v1",
 } as const;
 
 export type ThemeMode = "light" | "dark";
+export type LocaleMode = "id" | "en";
+
+export function readStoredLocale(): LocaleMode | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const val = window.localStorage.getItem(KEYS.locale);
+    return val === "id" || val === "en" ? val : null;
+  } catch {
+    return null;
+  }
+}
+
+export function writeStoredLocale(locale: LocaleMode): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(KEYS.locale, locale);
+  } catch {
+    // Ignore
+  }
+}
 
 export function readStoredTheme(): ThemeMode | null {
   if (typeof window === "undefined") return null;

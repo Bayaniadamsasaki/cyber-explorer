@@ -1,21 +1,26 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { CATEGORY_LABELS } from "@/data/topology/nodes";
+import { FULL_CATEGORY_LABELS, UI_TEXT } from "@/engine/i18n";
+import type { LocaleMode } from "@/engine/storage";
 import type { ScenarioDefinition } from "@/types/scenario";
 
 interface SearchPaletteProps {
   open: boolean;
   scenarios: readonly ScenarioDefinition[];
+  locale: LocaleMode;
   onSelect: (scenarioId: string) => void;
   onClose: () => void;
 }
 
 function SearchPaletteBody({
   scenarios,
+  locale,
   onSelect,
   onClose,
 }: Omit<SearchPaletteProps, "open">) {
+  const t = UI_TEXT[locale];
+  const catLabels = FULL_CATEGORY_LABELS[locale];
   const [query, setQuery] = useState("");
   const [cursor, setCursor] = useState(0);
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -42,7 +47,7 @@ function SearchPaletteBody({
       onClick={onClose}
       role="dialog"
       aria-modal="true"
-      aria-label="Cari skenario"
+      aria-label={t.searchPaletteLabel}
     >
       <div
         className="surface-3d-floating w-full max-w-xl overflow-hidden rounded-2xl"
@@ -72,7 +77,7 @@ function SearchPaletteBody({
                 onClose();
               }
             }}
-            placeholder="Cari serangan, CWE, OWASP, atau MITRE ATT&CK..."
+            placeholder={t.searchPalettePlaceholder}
             className="flex-1 bg-transparent text-sm text-(--ink-strong) outline-none placeholder:text-(--ink-muted)"
           />
           <button
@@ -87,7 +92,7 @@ function SearchPaletteBody({
         <div className="max-h-72 overflow-y-auto divide-y divide-(--line-soft)">
           {matches.length === 0 ? (
             <div className="p-6 text-center text-xs text-(--ink-muted)">
-              Tidak ada skenario yang cocok.
+              {t.searchEmpty}
             </div>
           ) : (
             matches.map((item, idx) => (
@@ -111,7 +116,7 @@ function SearchPaletteBody({
                   {item.subtitle}
                 </span>
                 <span className="font-mono-tech rounded-full border border-(--line-soft) bg-(--panel-alt) px-2 py-0.5 text-[9px] font-semibold tracking-wider text-(--ink-muted)">
-                  {CATEGORY_LABELS[item.category]}
+                  {catLabels[item.category]}
                 </span>
               </button>
             ))
@@ -119,9 +124,9 @@ function SearchPaletteBody({
         </div>
 
         <div className="font-mono-tech flex items-center gap-4 border-t border-(--line-soft) bg-(--panel-alt) px-4 py-2 text-[10px] text-(--ink-muted)">
-          <span>↑ ↓ navigasi</span>
-          <span>Enter buka</span>
-          <span>Esc tutup</span>
+          <span>{t.searchNav}</span>
+          <span>{t.searchOpen}</span>
+          <span>{t.searchClose}</span>
         </div>
       </div>
     </div>
@@ -131,6 +136,7 @@ function SearchPaletteBody({
 export function SearchPalette({
   open,
   scenarios,
+  locale,
   onSelect,
   onClose,
 }: SearchPaletteProps) {
@@ -138,6 +144,7 @@ export function SearchPalette({
   return (
     <SearchPaletteBody
       scenarios={scenarios}
+      locale={locale}
       onSelect={onSelect}
       onClose={onClose}
     />

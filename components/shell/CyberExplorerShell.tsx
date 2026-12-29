@@ -10,8 +10,11 @@ import { ScenarioSidebar } from "@/components/sidebar/ScenarioSidebar";
 import { IsometricStage } from "@/components/stage/IsometricStage";
 import { SequenceStage } from "@/components/stage/SequenceStage";
 import { Topbar } from "@/components/topbar/Topbar";
+import { localizeScenarios } from "@/engine/localizeScenario";
 import { PLAYBACK_SPEEDS } from "@/engine/playback";
+import { UI_TEXT } from "@/engine/i18n";
 import { useKeyboardShortcuts } from "@/hooks/useKeyboardShortcuts";
+import { useLocale } from "@/hooks/useLocale";
 import { usePlayback } from "@/hooks/usePlayback";
 import { useTheme } from "@/hooks/useTheme";
 import type { PlaybackSpeed, ScenarioDefinition } from "@/types/scenario";
@@ -21,9 +24,14 @@ interface CyberExplorerShellProps {
 }
 
 export function CyberExplorerShell({ scenarios }: CyberExplorerShellProps) {
+  const { locale, setLocale } = useLocale();
+  const localizedScenarios = useMemo(
+    () => localizeScenarios(scenarios, locale),
+    [scenarios, locale]
+  );
   const scenariosMap = useMemo(
-    () => Object.fromEntries(scenarios.map((s) => [s.id, s])),
-    [scenarios]
+    () => Object.fromEntries(localizedScenarios.map((s) => [s.id, s])),
+    [localizedScenarios]
   );
 
   const {
@@ -46,6 +54,7 @@ export function CyberExplorerShell({ scenarios }: CyberExplorerShellProps) {
   } = usePlayback(scenariosMap, scenarios[0]?.id ?? "ssrf-imds");
 
   const { theme, setTheme, toggleTheme } = useTheme();
+  const t = UI_TEXT[locale];
   const [isListOpen, setIsListOpen] = useState(true);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [mobileTab, setMobileTab] = useState<"details" | "traffic">("details");
@@ -114,11 +123,13 @@ export function CyberExplorerShell({ scenarios }: CyberExplorerShellProps) {
         isMobileDrawerOpen={mobileDrawerOpen}
         isFocusMode={isFocusMode}
         theme={theme}
+        locale={locale}
         onOpenSearch={() => setSearchOpen(true)}
         onToggleList={handleToggleList}
         onToggleFocus={() => setIsFocusMode((v) => !v)}
         onOpenShortcuts={() => setShortcutsOpen(true)}
         onSetTheme={setTheme}
+        onSetLocale={setLocale}
       />
 
       <main className="flex-1 min-h-0 p-2 sm:p-3">
@@ -131,7 +142,7 @@ export function CyberExplorerShell({ scenarios }: CyberExplorerShellProps) {
           {isListOpen && (
             <div className="hidden min-h-0 xl:block xl:row-span-full">
               <ScenarioSidebar
-                scenarios={scenarios}
+                scenarios={localizedScenarios}
                 activeScenarioId={scenario.id}
                 activeMode={state.mode}
                 activeStep={state.activeStep}
@@ -139,6 +150,7 @@ export function CyberExplorerShell({ scenarios }: CyberExplorerShellProps) {
                 done={state.done}
                 activeBranch={branch}
                 progressMap={progressMap}
+                locale={locale}
                 onSelectScenario={selectScenario}
               />
             </div>
@@ -148,7 +160,7 @@ export function CyberExplorerShell({ scenarios }: CyberExplorerShellProps) {
           <button
             type="button"
             onClick={() => setSearchOpen(true)}
-            aria-label="Cari skenario dan CWE"
+            aria-label={t.searchLong}
             className="surface-3d flex min-h-11 items-center justify-between gap-2.5 rounded-2xl px-3 py-2 text-left transition-colors hover:border-(--active) md:col-span-2 xl:hidden"
           >
             <div className="flex min-w-0 items-center gap-2.5">
@@ -167,11 +179,11 @@ export function CyberExplorerShell({ scenarios }: CyberExplorerShellProps) {
                 </svg>
               </span>
               <span className="truncate text-xs font-medium text-(--ink-muted)">
-                Cari skenario, CWE, OWASP, atau MITRE...
+                {t.searchPlaceholder}
               </span>
             </div>
             <span className="btn-3d shrink-0 rounded-full px-2.5 py-1 text-[10px] font-bold text-(--active)">
-              Cari
+              {t.searchBtn}
             </span>
           </button>
 
@@ -182,7 +194,7 @@ export function CyberExplorerShell({ scenarios }: CyberExplorerShellProps) {
               {/* View Mode Pills */}
               <div
                 role="tablist"
-                aria-label="Tampilan simulasi"
+                aria-label={t.simViewLabel}
                 className="surface-3d-floating pointer-events-auto flex items-center gap-0.5 rounded-full p-0.5 sm:p-1"
               >
                 <button
@@ -196,7 +208,7 @@ export function CyberExplorerShell({ scenarios }: CyberExplorerShellProps) {
                       : "text-(--ink-soft) hover:text-(--ink-strong)"
                   }`}
                 >
-                  ◈ Topologi
+                  {t.topologyView}
                 </button>
                 <button
                   type="button"
@@ -209,14 +221,14 @@ export function CyberExplorerShell({ scenarios }: CyberExplorerShellProps) {
                       : "text-(--ink-soft) hover:text-(--ink-strong)"
                   }`}
                 >
-                  ⇅ Urutan
+                  {t.sequenceView}
                 </button>
               </div>
 
               {/* Attack vs Defend Switch */}
               <div
                 role="group"
-                aria-label="Mode simulasi"
+                aria-label="Mode"
                 className="surface-3d-floating pointer-events-auto flex items-center gap-0.5 rounded-full p-0.5 sm:p-1"
               >
                 <button
@@ -229,7 +241,7 @@ export function CyberExplorerShell({ scenarios }: CyberExplorerShellProps) {
                       : "text-(--ink-soft) hover:text-(--ink-strong)"
                   }`}
                 >
-                  ⚔ Serangan
+                  {t.attackMode}
                 </button>
                 <button
                   type="button"
@@ -241,7 +253,7 @@ export function CyberExplorerShell({ scenarios }: CyberExplorerShellProps) {
                       : "text-(--ink-soft) hover:text-(--ink-strong)"
                   }`}
                 >
-                  🛡 Pertahanan
+                  {t.defendMode}
                 </button>
               </div>
             </div>
@@ -256,12 +268,14 @@ export function CyberExplorerShell({ scenarios }: CyberExplorerShellProps) {
                   done={state.done}
                   speed={state.speed}
                   activeEvent={activeEvent}
+                  locale={locale}
                 />
               ) : (
                 <SequenceStage
                   branch={branch}
                   visibleEvents={visibleEvents}
                   inspectedEventId={state.inspectedEventId}
+                  locale={locale}
                   onInspectEvent={inspectEvent}
                 />
               )}
@@ -271,7 +285,7 @@ export function CyberExplorerShell({ scenarios }: CyberExplorerShellProps) {
             <div className="flex shrink-0 items-center justify-center gap-2 border-t border-(--line-soft) bg-(--panel-alt) px-2 py-2 md:surface-3d-floating md:absolute md:bottom-4 md:left-1/2 md:z-10 md:-translate-x-1/2 md:rounded-full md:px-3 md:py-1.5">
               <div className="relative inline-flex items-center">
                 <select
-                  aria-label="Kecepatan simulasi"
+                  aria-label={t.speedLabel}
                   value={state.speed}
                   onChange={(e) => setSpeed(Number(e.target.value) as PlaybackSpeed)}
                   className="btn-3d font-mono-tech h-9 cursor-pointer appearance-none rounded-full pl-3 pr-6.5 text-[11px] font-bold leading-none text-(--ink-strong) outline-none md:h-7 md:pl-2.5 md:pr-6"
@@ -305,7 +319,7 @@ export function CyberExplorerShell({ scenarios }: CyberExplorerShellProps) {
               <button
                 type="button"
                 onClick={() => jumpToStep(state.activeStep - 1)}
-                title="Langkah sebelumnya (←)"
+                title={t.prevStepTitle}
                 className="btn-3d grid h-9 w-9 place-items-center rounded-full text-xs font-bold text-(--ink-strong) md:h-7 md:w-7"
               >
                 ‹
@@ -314,26 +328,26 @@ export function CyberExplorerShell({ scenarios }: CyberExplorerShellProps) {
               <button
                 type="button"
                 onClick={togglePlay}
-                title="Mulai / Jeda (Spasi)"
+                title={t.playPauseTitle}
                 className="btn-3d-accent h-9 min-w-23 rounded-full px-4 text-xs font-bold text-white md:h-7 md:min-w-21.5 md:px-3.5 md:text-[11px]"
               >
-                {state.playing ? "❚❚ Jeda" : state.done ? "▶ Ulangi" : "▶ Mulai"}
+                {state.playing ? t.pause : state.done ? t.replay : t.play}
               </button>
 
               <button
                 type="button"
                 onClick={stepForward}
                 disabled={visibleEvents.length >= branch.events.length}
-                title="Maju satu event (S)"
+                title={t.stepForwardTitle}
                 className="btn-3d h-9 rounded-full px-3.5 text-xs font-bold text-(--ink-strong) disabled:opacity-40 md:h-7 md:px-3 md:text-[11px]"
               >
-                Langkah
+                {t.stepBtn}
               </button>
 
               <button
                 type="button"
                 onClick={reset}
-                title="Reset simulasi (Esc)"
+                title={t.resetTitle}
                 className="btn-3d grid h-9 w-9 place-items-center rounded-full text-xs font-bold text-(--ink-soft) hover:text-(--ink-strong) md:h-7 md:w-7"
               >
                 ↻
@@ -348,6 +362,7 @@ export function CyberExplorerShell({ scenarios }: CyberExplorerShellProps) {
                 hasNext={
                   inspectedIdx !== -1 && inspectedIdx < inspectableEvents.length - 1
                 }
+                locale={locale}
                 onPrev={() =>
                   inspectedIdx > 0 &&
                   inspectEvent(inspectableEvents[inspectedIdx - 1].id)
@@ -364,7 +379,7 @@ export function CyberExplorerShell({ scenarios }: CyberExplorerShellProps) {
           {/* Mobile Panel Switcher (< md) */}
           <div
             role="tablist"
-            aria-label="Panel informasi"
+            aria-label="Panel"
             className="surface-3d grid grid-cols-2 gap-1.5 rounded-2xl p-1 md:hidden"
           >
             <button
@@ -378,7 +393,7 @@ export function CyberExplorerShell({ scenarios }: CyberExplorerShellProps) {
                   : "text-(--ink-soft)"
               }`}
             >
-              Ringkasan &amp; Langkah
+              {t.tabDetails}
             </button>
             <button
               type="button"
@@ -391,7 +406,7 @@ export function CyberExplorerShell({ scenarios }: CyberExplorerShellProps) {
                   : "text-(--ink-soft)"
               }`}
             >
-              Aliran Trafik ({visibleEvents.length})
+              {t.tabTraffic} ({visibleEvents.length})
             </button>
           </div>
 
@@ -409,6 +424,7 @@ export function CyberExplorerShell({ scenarios }: CyberExplorerShellProps) {
                 started={state.started}
                 done={state.done}
                 activeStep={state.activeStep}
+                locale={locale}
                 onBackToOverview={reset}
                 onSwitchMode={setMode}
               />
@@ -427,9 +443,9 @@ export function CyberExplorerShell({ scenarios }: CyberExplorerShellProps) {
               }`}
             >
               <TrafficLogTable
-                scenario={scenario}
                 visibleEvents={visibleEvents}
                 inspectedEventId={state.inspectedEventId}
+                locale={locale}
                 onInspectEvent={inspectEvent}
               />
             </div>
@@ -444,14 +460,14 @@ export function CyberExplorerShell({ scenarios }: CyberExplorerShellProps) {
           onClick={() => setMobileDrawerOpen(false)}
           role="dialog"
           aria-modal="true"
-          aria-label="Daftar skenario keamanan"
+          aria-label={t.sidebarTitle}
         >
           <div
             className="h-dvh w-full max-w-105 p-2.5 pb-4 sm:p-3 sm:pb-4 md:w-90 md:max-w-none"
             onClick={(e) => e.stopPropagation()}
           >
             <ScenarioSidebar
-              scenarios={scenarios}
+              scenarios={localizedScenarios}
               activeScenarioId={scenario.id}
               activeMode={state.mode}
               activeStep={state.activeStep}
@@ -459,6 +475,7 @@ export function CyberExplorerShell({ scenarios }: CyberExplorerShellProps) {
               done={state.done}
               activeBranch={branch}
               progressMap={progressMap}
+              locale={locale}
               onSelectScenario={(id, stepIndex) => {
                 selectScenario(id, stepIndex);
                 setMobileDrawerOpen(false);
@@ -471,13 +488,15 @@ export function CyberExplorerShell({ scenarios }: CyberExplorerShellProps) {
 
       <SearchPalette
         open={searchOpen}
-        scenarios={scenarios}
+        scenarios={localizedScenarios}
+        locale={locale}
         onSelect={(id) => selectScenario(id)}
         onClose={() => setSearchOpen(false)}
       />
 
       <ShortcutsDialog
         open={shortcutsOpen}
+        locale={locale}
         onClose={() => setShortcutsOpen(false)}
       />
     </div>

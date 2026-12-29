@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { UI_TEXT } from "@/engine/i18n";
+import type { LocaleMode } from "@/engine/storage";
 import type { ColorTone, HttpPayload, TelemetryPayload, WireHexPayload } from "@/types/inspector";
 import type { TrafficEvent } from "@/types/scenario";
 
@@ -8,6 +10,7 @@ interface InspectorDrawerProps {
   event: TrafficEvent;
   hasPrev: boolean;
   hasNext: boolean;
+  locale: LocaleMode;
   onPrev: () => void;
   onNext: () => void;
   onClose: () => void;
@@ -31,7 +34,8 @@ const TONE_BAR_BG: Record<ColorTone, string> = {
   grey: "bg-(--grey)",
 };
 
-function WireHexView({ payload }: { payload: WireHexPayload }) {
+function WireHexView({ payload, locale }: { payload: WireHexPayload; locale: LocaleMode }) {
+  const t = UI_TEXT[locale];
   const [hoverRange, setHoverRange] = useState<[number, number] | null>(null);
 
   const getLayerForByte = (idx: number) =>
@@ -124,7 +128,7 @@ function WireHexView({ payload }: { payload: WireHexPayload }) {
         <div className="font-mono-tech overflow-y-auto bg-(--panel-alt) p-4 text-[11px]">
           <div className="mb-2 flex items-center justify-between text-[10px] font-extrabold tracking-wider text-(--ink-muted) uppercase">
             <span>BYTE</span>
-            <span>{payload.bytes.length} byte pada frame ini</span>
+            <span>{payload.bytes.length} {t.byteUnit}</span>
           </div>
           <div className="space-y-1">
             {rows.map(({ offset, slice }) => (
@@ -178,7 +182,8 @@ function WireHexView({ payload }: { payload: WireHexPayload }) {
   );
 }
 
-function HttpPayloadView({ payload }: { payload: HttpPayload }) {
+function HttpPayloadView({ payload, locale }: { payload: HttpPayload; locale: LocaleMode }) {
+  const t = UI_TEXT[locale];
   const fullText = payload.rawBody
     ? `${payload.rawHead}\n\n${payload.rawBody}`
     : payload.rawHead;
@@ -215,7 +220,7 @@ function HttpPayloadView({ payload }: { payload: HttpPayload }) {
     <div className="grid flex-1 min-h-0 grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-(--line-soft)">
       <div className="overflow-y-auto p-4 space-y-3">
         <div className="text-[10px] font-extrabold uppercase tracking-wider text-(--ink-muted)">
-          HTTP MENTAH ({payload.direction === "request" ? "PERMINTAAN" : "RESPONS"})
+          {t.rawHttp} ({payload.direction === "request" ? t.reqDirection : t.resDirection})
         </div>
         <pre className="well-3d font-mono-tech whitespace-pre-wrap break-all rounded-xl p-3 text-[11px] leading-relaxed text-(--ink-strong)">
           {renderHighlighted()}
@@ -273,7 +278,8 @@ function HttpPayloadView({ payload }: { payload: HttpPayload }) {
   );
 }
 
-function TelemetryView({ payload }: { payload: TelemetryPayload }) {
+function TelemetryView({ payload, locale }: { payload: TelemetryPayload; locale: LocaleMode }) {
+  const t = UI_TEXT[locale];
   return (
     <div className="flex-1 overflow-y-auto p-5 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-(--green) bg-[color-mix(in_srgb,var(--green)_10%,transparent)] p-3.5">
@@ -286,13 +292,13 @@ function TelemetryView({ payload }: { payload: TelemetryPayload }) {
           </h4>
         </div>
         <span className="font-mono-tech rounded-full bg-(--green) px-3 py-1 text-[11px] font-bold text-white">
-          AKSI: {payload.action}
+          {t.telemetryAction}: {payload.action}
         </span>
       </div>
 
       <div className="space-y-2">
         <div className="text-[10px] font-extrabold uppercase tracking-wider text-(--ink-muted)">
-          Artifak / Pola Terdeteksi
+          {t.detectedPattern}
         </div>
         <pre className="well-3d font-mono-tech overflow-x-auto rounded-xl p-3 text-xs text-(--ink-strong)">
           {payload.matchedInput}
@@ -305,7 +311,7 @@ function TelemetryView({ payload }: { payload: TelemetryPayload }) {
 
       {payload.mitigationHint && (
         <div className="well-3d rounded-xl p-3.5 text-xs text-(--ink-soft)">
-          <strong className="text-(--ink-strong)">Tips Pengamanan:</strong>{" "}
+          <strong className="text-(--ink-strong)">{t.mitigationTips}</strong>{" "}
           {payload.mitigationHint}
         </div>
       )}
@@ -317,17 +323,19 @@ export function InspectorDrawer({
   event,
   hasPrev,
   hasNext,
+  locale,
   onPrev,
   onNext,
   onClose,
 }: InspectorDrawerProps) {
   if (!event.inspector) return null;
+  const t = UI_TEXT[locale];
 
   return (
     <div
       className="fixed inset-0 z-40 flex flex-col bg-(--panel) md:absolute md:inset-0 md:z-20"
       role="region"
-      aria-label="Inspektor Paket & Payload"
+      aria-label={locale === "en" ? "Packet & Payload Inspector" : "Inspektor Paket & Payload"}
     >
       {/* Inspector Header */}
       <div className="flex items-center justify-between gap-3 border-b border-(--line-mid) px-4 py-2.5">
@@ -369,7 +377,7 @@ export function InspectorDrawer({
           <button
             type="button"
             onClick={onClose}
-            title="Tutup inspektor (Esc)"
+            title={t.closeInspectorTitle}
             className="btn-3d grid h-9 w-9 place-items-center rounded-lg text-xs font-bold md:h-7 md:w-7"
           >
             ✕
@@ -378,13 +386,13 @@ export function InspectorDrawer({
       </div>
 
       {event.inspector.kind === "wire" && (
-        <WireHexView payload={event.inspector} />
+        <WireHexView payload={event.inspector} locale={locale} />
       )}
       {event.inspector.kind === "http" && (
-        <HttpPayloadView payload={event.inspector} />
+        <HttpPayloadView payload={event.inspector} locale={locale} />
       )}
       {event.inspector.kind === "telemetry" && (
-        <TelemetryView payload={event.inspector} />
+        <TelemetryView payload={event.inspector} locale={locale} />
       )}
     </div>
   );

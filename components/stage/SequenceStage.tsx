@@ -1,6 +1,8 @@
 "use client";
 
 import { TOPOLOGY_NODES } from "@/data/topology/nodes";
+import { TOPOLOGY_NODE_EN, UI_TEXT } from "@/engine/i18n";
+import type { LocaleMode } from "@/engine/storage";
 import type { ColorTone } from "@/types/inspector";
 import type { ScenarioBranch, TrafficEvent } from "@/types/scenario";
 
@@ -8,6 +10,7 @@ interface SequenceStageProps {
   branch: ScenarioBranch;
   visibleEvents: TrafficEvent[];
   inspectedEventId: string | null;
+  locale: LocaleMode;
   onInspectEvent: (eventId: string) => void;
 }
 
@@ -24,8 +27,10 @@ export function SequenceStage({
   branch,
   visibleEvents,
   inspectedEventId,
+  locale,
   onInspectEvent,
 }: SequenceStageProps) {
+  const t = UI_TEXT[locale];
   const colWidth = 100 / Math.max(branch.nodes.length, 1);
 
   return (
@@ -41,13 +46,14 @@ export function SequenceStage({
           {branch.nodes.map((nodeId) => {
             const meta = TOPOLOGY_NODES[nodeId];
             const override = branch.nodeLabels?.[nodeId];
+            const enFallback = locale === "en" ? TOPOLOGY_NODE_EN[nodeId] : undefined;
             return (
               <div key={nodeId} className="px-2">
                 <div className="text-xs font-extrabold text-(--ink-strong)">
-                  {override?.name ?? meta.defaultLabel}
+                  {override?.name ?? enFallback?.name ?? meta.defaultLabel}
                 </div>
                 <div className="font-mono-tech text-[11px] text-(--ink-soft)">
-                  {override?.address ?? meta.defaultAddress}
+                  {override?.address ?? enFallback?.address ?? meta.defaultAddress}
                 </div>
               </div>
             );
@@ -90,7 +96,7 @@ export function SequenceStage({
                 {showStepBand && stepMeta && (
                   <div className="well-3d my-2 flex items-center gap-2 rounded-xl px-3 py-1 text-[10px] font-bold tracking-widest text-(--ink-muted) uppercase">
                     <span>
-                      LANGKAH {stepMeta.index + 1} · {stepMeta.title}
+                      {t.stepWord.toUpperCase()} {stepMeta.index + 1} · {stepMeta.title}
                     </span>
                   </div>
                 )}

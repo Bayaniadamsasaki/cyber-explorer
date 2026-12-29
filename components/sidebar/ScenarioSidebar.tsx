@@ -1,6 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { COMPACT_CATEGORY_LABELS, UI_TEXT } from "@/engine/i18n";
+import type { LocaleMode } from "@/engine/storage";
 import type {
   ScenarioBranch,
   ScenarioDefinition,
@@ -18,20 +20,13 @@ interface ScenarioSidebarProps {
   done: boolean;
   activeBranch: ScenarioBranch;
   progressMap: Record<string, ScenarioProgress>;
+  locale: LocaleMode;
   onSelectScenario: (id: string, stepIndex?: number) => void;
   onCloseDrawer?: () => void;
 }
 
 type SeverityLevel = ScenarioDefinition["severity"];
 type SeverityFilter = "all" | SeverityLevel;
-
-const COMPACT_CAT_LABELS: Record<SecurityCategory, string> = {
-  web: "WEB",
-  network: "JAR",
-  auth: "AUTH",
-  cloud: "CLOUD",
-  defense: "DEF",
-};
 
 const SEVERITY_META: Record<
   SeverityLevel,
@@ -87,9 +82,12 @@ export function ScenarioSidebar({
   done,
   activeBranch,
   progressMap,
+  locale,
   onSelectScenario,
   onCloseDrawer,
 }: ScenarioSidebarProps) {
+  const t = UI_TEXT[locale];
+  const catLabels = COMPACT_CATEGORY_LABELS[locale];
   const [categoryFilter, setCategoryFilter] = useState<"all" | SecurityCategory>("all");
   const [severityFilter, setSeverityFilter] = useState<SeverityFilter>("all");
 
@@ -154,10 +152,10 @@ export function ScenarioSidebar({
     label: string;
     count: number;
   }> = [
-    { key: "all", label: "SEMUA", count: categoryCounts.total },
+    { key: "all", label: t.allCaps, count: categoryCounts.total },
     ...categoryOrder.map((cat) => ({
       key: cat,
-      label: COMPACT_CAT_LABELS[cat],
+      label: catLabels[cat],
       count: categoryCounts.byCategory[cat] ?? 0,
     })),
   ];
@@ -171,7 +169,7 @@ export function ScenarioSidebar({
   }> = [
     {
       key: "all",
-      label: "Semua",
+      label: t.allTitle,
       count: severityCounts.total,
       dotClass: "bg-(--active)",
       activeClass: "btn-3d-accent",
@@ -243,7 +241,7 @@ export function ScenarioSidebar({
               </svg>
             </span>
             <h2 className="text-xs font-bold tracking-tight text-(--ink-strong)">
-              Skenario Keamanan
+              {t.sidebarTitle}
             </h2>
           </div>
 
@@ -257,11 +255,11 @@ export function ScenarioSidebar({
               <button
                 type="button"
                 onClick={onCloseDrawer}
-                aria-label="Tutup daftar skenario"
+                aria-label={t.close}
                 className="btn-3d flex h-7 items-center gap-1 rounded-xl px-2.5 text-[11px] font-bold text-(--ink-strong) xl:hidden"
               >
                 <span>✕</span>
-                <span>Tutup</span>
+                <span>{t.close}</span>
               </button>
             )}
           </div>
@@ -271,7 +269,7 @@ export function ScenarioSidebar({
         <div
           className="well-3d grid grid-cols-3 gap-1.5 rounded-xl p-1.5"
           role="tablist"
-          aria-label="Kategori skenario"
+          aria-label={t.categoryTablistLabel}
         >
           {filterItems.map((tab) => {
             const active = categoryFilter === tab.key;
@@ -305,7 +303,7 @@ export function ScenarioSidebar({
         <div className="space-y-1.5">
           <div className="flex items-center justify-between px-0.5">
             <span className="text-[10px] font-bold tracking-wider text-(--ink-muted) uppercase">
-              Tingkat Risiko
+              {t.severityHeading}
             </span>
             {hasActiveFilter && (
               <button
@@ -313,7 +311,7 @@ export function ScenarioSidebar({
                 onClick={resetFilters}
                 className="btn-3d rounded-full px-2 py-0.5 text-[9.5px] font-bold text-(--active)"
               >
-                ↺ Reset
+                {t.resetFilter}
               </button>
             )}
           </div>
@@ -321,7 +319,7 @@ export function ScenarioSidebar({
           <div
             className="well-3d grid grid-cols-2 gap-1.5 rounded-xl p-1.5"
             role="group"
-            aria-label="Filter tingkat risiko"
+            aria-label={t.severityFilterLabel}
           >
             {severityItems.map((item) => {
               const active = severityFilter === item.key;
@@ -376,10 +374,10 @@ export function ScenarioSidebar({
             </span>
             <div className="space-y-1">
               <p className="text-xs font-bold text-(--ink-strong)">
-                Tidak ada skenario yang cocok
+                {t.emptyScenarioTitle}
               </p>
               <p className="text-[11px] text-(--ink-muted)">
-                Coba ubah kategori atau filter tingkat risiko.
+                {t.emptyScenarioDesc}
               </p>
             </div>
             <button
@@ -387,7 +385,7 @@ export function ScenarioSidebar({
               onClick={resetFilters}
               className="btn-3d-accent rounded-full px-3.5 py-1.5 text-[11px] font-bold"
             >
-              Tampilkan Semua
+              {t.showAll}
             </button>
           </div>
         ) : (
@@ -466,7 +464,7 @@ export function ScenarioSidebar({
                           {item.tags[0]}
                         </span>
                         <span
-                          title={atkDone ? "Mode Serangan selesai" : "Mode Serangan belum selesai"}
+                          title={atkDone ? t.attackDoneTitle : t.attackPendingTitle}
                           className={`rounded-md border px-1.5 py-0.5 ${
                             atkDone
                               ? "pill-3d border-[color-mix(in_srgb,var(--red)_42%,var(--line-mid))] bg-[color-mix(in_srgb,var(--red)_14%,var(--panel-hi))] text-(--red)"
@@ -476,7 +474,7 @@ export function ScenarioSidebar({
                           ⚔ {atkDone ? "✓" : "·"}
                         </span>
                         <span
-                          title={defDone ? "Mode Pertahanan selesai" : "Mode Pertahanan belum selesai"}
+                          title={defDone ? t.defendDoneTitle : t.defendPendingTitle}
                           className={`rounded-md border px-1.5 py-0.5 ${
                             defDone
                               ? "pill-3d border-[color-mix(in_srgb,var(--green)_42%,var(--line-mid))] bg-[color-mix(in_srgb,var(--green)_14%,var(--panel-hi))] text-(--green)"
@@ -598,7 +596,7 @@ export function ScenarioSidebar({
 
       {/* Compact 3D Footer */}
       <div className="flex items-center justify-between border-t border-(--line-mid) bg-(--panel-alt) px-3.5 py-2 text-[10px] text-(--ink-muted)">
-        <span>Ketuk langkah untuk lompat</span>
+        <span>{t.sidebarHint}</span>
         <span className="font-mono-tech hidden xl:inline">
           <kbd className="kbd-3d rounded px-1.5 py-0.2 font-bold text-(--ink-soft)">
             N
@@ -607,7 +605,7 @@ export function ScenarioSidebar({
           <kbd className="kbd-3d rounded px-1.5 py-0.2 font-bold text-(--ink-soft)">
             P
           </kbd>{" "}
-          ganti
+          {t.switchVerb}
         </span>
       </div>
     </aside>

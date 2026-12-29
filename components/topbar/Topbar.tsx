@@ -1,7 +1,7 @@
 "use client";
 
-import { KILL_CHAIN_PHASES } from "@/data/topology/nodes";
-import type { ThemeMode } from "@/engine/storage";
+import { KILL_CHAIN_PHASE_NAMES, UI_TEXT } from "@/engine/i18n";
+import type { LocaleMode, ThemeMode } from "@/engine/storage";
 import type { KillChainPhase } from "@/types/scenario";
 
 interface TopbarProps {
@@ -9,11 +9,13 @@ interface TopbarProps {
   isMobileDrawerOpen: boolean;
   isFocusMode: boolean;
   theme: ThemeMode;
+  locale: LocaleMode;
   onOpenSearch: () => void;
   onToggleList: () => void;
   onToggleFocus: () => void;
   onOpenShortcuts: () => void;
   onSetTheme: (theme: ThemeMode) => void;
+  onSetLocale: (locale: LocaleMode) => void;
 }
 
 export function Topbar({
@@ -21,14 +23,17 @@ export function Topbar({
   isMobileDrawerOpen,
   isFocusMode,
   theme,
+  locale,
   onOpenSearch,
   onToggleList,
   onToggleFocus,
   onOpenShortcuts,
   onSetTheme,
+  onSetLocale,
 }: TopbarProps) {
-  const activePhaseMeta =
-    KILL_CHAIN_PHASES.find((p) => p.phase === activePhase) ?? KILL_CHAIN_PHASES[0];
+  const t = UI_TEXT[locale];
+  const phaseNames = KILL_CHAIN_PHASE_NAMES[locale];
+  const activePhaseName = phaseNames[activePhase] ?? phaseNames[1];
 
   return (
     <header className="surface-3d mx-2 mt-2 flex h-13 shrink-0 items-center justify-between gap-2 rounded-2xl px-2.5 sm:mx-3 sm:mt-3 sm:h-14 sm:gap-3 sm:px-3.5">
@@ -38,8 +43,8 @@ export function Topbar({
           type="button"
           onClick={onToggleList}
           aria-pressed={isMobileDrawerOpen}
-          aria-label="Buka daftar skenario"
-          title="Buka daftar skenario"
+          aria-label={t.openScenarioList}
+          title={t.openScenarioList}
           className={`grid h-8 w-8 shrink-0 place-items-center rounded-xl sm:h-9 sm:w-9 xl:hidden ${
             isMobileDrawerOpen
               ? "btn-3d-accent"
@@ -82,7 +87,7 @@ export function Topbar({
             Cyber<span className="text-(--active)">Explorer</span>
           </h1>
           <p className="hidden truncate text-[10px] font-medium text-(--ink-muted) sm:block">
-            Studio Simulasi Serangan &amp; Pertahanan
+            {t.brandSubtitle}
           </p>
         </div>
       </div>
@@ -90,45 +95,45 @@ export function Topbar({
       {/* Center: Kill Chain Stepper Pill */}
       <div className="well-3d hidden lg:flex items-center gap-2 rounded-full px-3 py-1">
         <span className="text-[10px] font-bold tracking-wider text-(--ink-muted) uppercase">
-          Fase
+          {t.phase}
         </span>
-        <div className="flex items-center gap-1" role="group" aria-label="Fase Kill Chain">
-          {KILL_CHAIN_PHASES.map((item) => {
-            const isActive = item.phase === activePhase;
+        <div className="flex items-center gap-1" role="group" aria-label={t.phase}>
+          {([1, 2, 3, 4, 5, 6, 7] as const).map((phaseNum) => {
+            const isActive = phaseNum === activePhase;
             return (
               <span
-                key={item.phase}
-                title={`Fase ${item.phase}: ${item.name}`}
+                key={phaseNum}
+                title={`${t.phase} ${phaseNum}: ${phaseNames[phaseNum]}`}
                 className={`font-mono-tech grid h-5 min-w-5.5 place-items-center rounded-full px-1 text-[10px] font-bold transition-all ${
                   isActive
                     ? "btn-3d-accent text-white"
                     : "text-(--ink-muted)"
                 }`}
               >
-                {item.phase}
+                {phaseNum}
               </span>
             );
           })}
         </div>
         <span className="hidden xl:inline border-l border-(--line-mid) pl-2 text-[11px] font-semibold text-(--ink-strong)">
-          {activePhaseMeta.name}
+          {activePhaseName}
         </span>
       </div>
 
-      {/* Right: Desktop Search, Credit, View Tools & Theme */}
+      {/* Right: Desktop Search, Credit, View Tools, Language & Theme */}
       <div className="flex shrink-0 items-center gap-1.5">
         <button
           type="button"
           onClick={onOpenSearch}
-          aria-label="Cari skenario dan CWE"
+          aria-label={t.searchLong}
           className="btn-3d hidden xl:flex h-9 items-center gap-2 rounded-xl px-3 text-xs text-(--ink-soft) hover:text-(--ink-strong)"
         >
           <svg viewBox="0 0 20 20" className="h-3.5 w-3.5 shrink-0 text-(--active)" fill="none" aria-hidden="true">
             <circle cx="8.5" cy="8.5" r="5" stroke="currentColor" strokeWidth="1.9" />
             <path d="M12.5 12.5L16.5 16.5" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
           </svg>
-          <span className="2xl:hidden">Cari...</span>
-          <span className="hidden 2xl:inline">Cari skenario &amp; CWE...</span>
+          <span className="2xl:hidden">{t.searchShort}</span>
+          <span className="hidden 2xl:inline">{t.searchLong}</span>
           <kbd className="kbd-3d font-mono-tech rounded px-1.5 py-0.2 text-[10px] font-bold text-(--ink-muted)">
             Ctrl K
           </kbd>
@@ -138,12 +143,12 @@ export function Topbar({
           href="https://github.com/Bayaniadamsasaki"
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="Dirancang oleh Bayaniadamsasaki di GitHub"
-          title="Dirancang oleh Bayaniadamsasaki"
+          aria-label={`${t.craftedBy} Bayaniadamsasaki`}
+          title={`${t.craftedBy} Bayaniadamsasaki`}
           className="btn-3d grid h-8 w-8 place-items-center rounded-xl text-xs text-(--ink-soft) hover:text-(--ink-strong) sm:h-9 sm:w-9 md:flex md:w-auto md:items-center md:gap-1.5 md:px-2.5"
         >
           <span className="hidden xl:inline text-[11px] font-medium text-(--ink-muted)">
-            Dirancang oleh
+            {t.craftedBy}
           </span>
           <svg
             viewBox="0 0 24 24"
@@ -166,8 +171,8 @@ export function Topbar({
           type="button"
           onClick={onToggleFocus}
           aria-pressed={isFocusMode}
-          aria-label="Mode fokus kanvas"
-          title="Mode fokus kanvas (D)"
+          aria-label={t.focusModeTitle}
+          title={t.focusModeTitle}
           className={`hidden xl:grid h-9 w-9 place-items-center rounded-xl ${
             isFocusMode
               ? "btn-3d-accent"
@@ -195,12 +200,46 @@ export function Topbar({
         <button
           type="button"
           onClick={onOpenShortcuts}
-          aria-label="Pintasan keyboard"
-          title="Pintasan keyboard (?)"
+          aria-label={t.shortcutsTitle}
+          title={t.shortcutsTitle}
           className="btn-3d hidden lg:grid h-9 w-9 place-items-center rounded-xl font-mono-tech text-xs font-bold text-(--ink-soft) hover:text-(--ink-strong)"
         >
           ?
         </button>
+
+        {/* Language Switch (ID / EN) */}
+        <div
+          role="group"
+          aria-label={t.langSwitchLabel}
+          className="well-3d flex h-8 items-center gap-0.5 rounded-xl p-0.5 sm:h-9"
+        >
+          <button
+            type="button"
+            onClick={() => onSetLocale("id")}
+            aria-pressed={locale === "id"}
+            title="Bahasa Indonesia"
+            className={`font-mono-tech grid h-full min-w-7 place-items-center rounded-lg px-1.5 text-[10px] font-extrabold transition-all sm:min-w-8 ${
+              locale === "id"
+                ? "btn-3d-accent text-white"
+                : "text-(--ink-muted) hover:text-(--ink-strong)"
+            }`}
+          >
+            ID
+          </button>
+          <button
+            type="button"
+            onClick={() => onSetLocale("en")}
+            aria-pressed={locale === "en"}
+            title="English"
+            className={`font-mono-tech grid h-full min-w-7 place-items-center rounded-lg px-1.5 text-[10px] font-extrabold transition-all sm:min-w-8 ${
+              locale === "en"
+                ? "btn-3d-accent text-white"
+                : "text-(--ink-muted) hover:text-(--ink-strong)"
+            }`}
+          >
+            EN
+          </button>
+        </div>
 
         <div
           role="group"
@@ -211,8 +250,8 @@ export function Topbar({
             type="button"
             onClick={() => onSetTheme("light")}
             aria-pressed={theme === "light"}
-            aria-label="Tema terang"
-            title="Tema terang (T)"
+            aria-label={t.lightThemeTitle}
+            title={t.lightThemeTitle}
             className={`grid h-full w-7 place-items-center rounded-lg transition-all sm:w-8 ${
               theme === "light"
                 ? "btn-3d text-(--ink-strong)"
