@@ -22,11 +22,11 @@ function getThemeSnapshot(): ThemeMode {
   const stored = readStoredTheme();
   if (stored) return stored;
   const dom = document.documentElement.dataset.theme;
-  return dom === "light" ? "light" : "dark";
+  return dom === "dark" ? "dark" : "light";
 }
 
 function getServerThemeSnapshot(): ThemeMode {
-  return "dark";
+  return "light";
 }
 
 export function useTheme() {

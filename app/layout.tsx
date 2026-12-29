@@ -46,10 +46,10 @@ export const metadata: Metadata = {
 const THEME_INIT_SCRIPT = `
 try {
   const saved = localStorage.getItem('cyber-explorer:theme');
-  const dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
-  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  const theme = saved === 'dark' ? 'dark' : 'light';
+  document.documentElement.dataset.theme = theme;
 } catch {
-  document.documentElement.dataset.theme = 'dark';
+  document.documentElement.dataset.theme = 'light';
 }
 `;
 
