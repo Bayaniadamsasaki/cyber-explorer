@@ -19,9 +19,11 @@
   --active: #0d9488;
   --active-lip: #0f766e;
   --blue: #0284c7;
+  --blue-lip: #0369a1;
   --green: #059669;
   --green-lip: #047857;
   --amber: #d97706;
+  --amber-lip: #b45309;
   --red: #e11d48;
   --red-lip: #be123c;
   --violet: #7c3aed;
@@ -63,9 +65,11 @@
   --active: #14b8a6;
   --active-lip: #0d9488;
   --blue: #38bdf8;
+  --blue-lip: #0284c7;
   --green: #10b981;
   --green-lip: #059669;
   --amber: #fbbf24;
+  --amber-lip: #d97706;
   --red: #fb7185;
   --red-lip: #e11d48;
   --violet: #a78bfa;
@@ -227,6 +231,147 @@ body {
   box-shadow: 0 0.5px 0 var(--green-lip);
 }
 
+.btn-3d-amber {
+  background: linear-gradient(
+    180deg,
+    var(--amber) 0%,
+    var(--amber-lip) 100%
+  );
+  border: 1px solid var(--amber-lip);
+  color: #ffffff;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.36),
+    0 2.5px 0 var(--amber-lip),
+    0 6px 14px -3px color-mix(in srgb, var(--amber) 42%, transparent);
+  transition: transform 90ms ease, box-shadow 90ms ease, filter 120ms ease;
+}
+
+[data-theme="dark"] .btn-3d-amber {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--amber) 92%, white) 0%,
+    var(--amber) 100%
+  );
+  color: #0f172a;
+}
+
+.btn-3d-amber:hover:not(:disabled) {
+  filter: brightness(1.04);
+}
+
+.btn-3d-amber:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 0.5px 0 var(--amber-lip);
+}
+
+.btn-3d-blue {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--blue) 84%, white) 0%,
+    var(--blue) 100%
+  );
+  border: 1px solid var(--blue-lip);
+  color: #ffffff;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    0 2.5px 0 var(--blue-lip),
+    0 6px 14px -3px color-mix(in srgb, var(--blue) 42%, transparent);
+  transition: transform 90ms ease, box-shadow 90ms ease, filter 120ms ease;
+}
+
+.btn-3d-blue:hover:not(:disabled) {
+  filter: brightness(1.04);
+}
+
+.btn-3d-blue:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 0.5px 0 var(--blue-lip);
+}
+
+/* Tactile 3D Scenario List Card */
+.card-3d {
+  background: linear-gradient(180deg, var(--panel-hi) 0%, var(--panel) 100%);
+  border: 1px solid var(--line-mid);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    0 3px 0 var(--surface-rim),
+    0 6px 14px -4px rgba(15, 23, 42, 0.1);
+  transition:
+    transform 140ms var(--ease-out),
+    box-shadow 140ms var(--ease-out),
+    border-color 140ms ease;
+}
+
+[data-theme="dark"] .card-3d {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 3px 0 var(--surface-rim),
+    0 8px 16px -4px rgba(0, 0, 0, 0.45);
+}
+
+.card-3d:hover {
+  transform: translateY(-1.5px);
+  border-color: color-mix(in srgb, var(--active) 48%, var(--line-mid));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 4.5px 0 var(--surface-rim),
+    0 10px 20px -5px rgba(15, 23, 42, 0.15);
+}
+
+[data-theme="dark"] .card-3d:hover {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 4.5px 0 var(--surface-rim),
+    0 12px 22px -5px rgba(0, 0, 0, 0.6);
+}
+
+.card-3d-active {
+  background: linear-gradient(
+    180deg,
+    var(--panel-hi) 0%,
+    color-mix(in srgb, var(--panel-alt) 55%, var(--panel)) 100%
+  );
+  border: 1px solid var(--line-mid);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    0 4px 0 var(--surface-rim),
+    0 12px 24px -6px rgba(15, 23, 42, 0.18);
+}
+
+[data-theme="dark"] .card-3d-active {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 4px 0 var(--surface-rim),
+    0 14px 26px -6px rgba(0, 0, 0, 0.65);
+}
+
+/* Micro 3D Beveled Chiclet Badge */
+.pill-3d {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 1.5px 0 rgba(15, 23, 42, 0.14);
+}
+
+[data-theme="dark"] .pill-3d {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 1.5px 0 rgba(0, 0, 0, 0.5);
+}
+
+/* Glossy 3D Status Orb */
+.orb-3d {
+  background-image: radial-gradient(
+    circle at 32% 28%,
+    rgba(255, 255, 255, 0.85) 0%,
+    rgba(255, 255, 255, 0.18) 32%,
+    transparent 62%,
+    rgba(0, 0, 0, 0.28) 100%
+  );
+  box-shadow:
+    inset 0 -1px 1px rgba(0, 0, 0, 0.25),
+    0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
 /* Physical 3D Keycap */
 .kbd-3d {
   background: linear-gradient(180deg, var(--panel-hi) 0%, var(--panel-alt) 100%);
@@ -341,6 +486,16 @@ body {
   .animate-iso-enter,
   .animate-cable-enter {
     animation: none !important;
+  }
+
+  .card-3d,
+  .btn-3d,
+  .btn-3d-accent,
+  .btn-3d-red,
+  .btn-3d-green,
+  .btn-3d-amber,
+  .btn-3d-blue {
+    transition: none !important;
   }
 }
 
