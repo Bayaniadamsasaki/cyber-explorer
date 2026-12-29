@@ -1,71 +1,19 @@
 "use client";
 
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   createInitialPlaybackState,
   getStepFirstEventIndex,
   getStepLastEventIndex,
-  PLAYBACK_TIMINGS,
   type PlaybackState,
 } from "@/engine/playback";
-import {
-  readProgressMap,
-  readStoredSpeed,
-  writeProgressMap,
-  writeStoredSpeed,
-} from "@/engine/storage";
+import { computePlaybackDelayMs } from "@/engine/playbackSteps";
+import { usePlaybackStorage } from "@/hooks/usePlaybackStorage";
 import type {
-  PlaybackSpeed,
   ScenarioDefinition,
   ScenarioMode,
-  ScenarioProgress,
   StageViewMode,
 } from "@/types/scenario";
-
-const STORAGE_SYNC_EVENT = "cyber-explorer:storage-sync";
-const EMPTY_PROGRESS: Record<string, ScenarioProgress> = {};
-let cachedProgressRaw: string | null = null;
-let cachedProgressObj: Record<string, ScenarioProgress> = EMPTY_PROGRESS;
-
-function subscribeStorage(callback: () => void) {
-  window.addEventListener(STORAGE_SYNC_EVENT, callback);
-  window.addEventListener("storage", callback);
-  return () => {
-    window.removeEventListener(STORAGE_SYNC_EVENT, callback);
-    window.removeEventListener("storage", callback);
-  };
-}
-
-function getProgressSnapshot(): Record<string, ScenarioProgress> {
-  try {
-    const raw = window.localStorage.getItem("cyber-explorer:progress:v1");
-    if (raw === cachedProgressRaw) return cachedProgressObj;
-    cachedProgressRaw = raw;
-    cachedProgressObj = raw ? (JSON.parse(raw) as Record<string, ScenarioProgress>) : EMPTY_PROGRESS;
-    return cachedProgressObj;
-  } catch {
-    return EMPTY_PROGRESS;
-  }
-}
-
-function getServerProgressSnapshot(): Record<string, ScenarioProgress> {
-  return EMPTY_PROGRESS;
-}
-
-function getSpeedSnapshot(): PlaybackSpeed {
-  return readStoredSpeed();
-}
-
-function getServerSpeedSnapshot(): PlaybackSpeed {
-  return 1;
-}
 
 export function usePlayback(
   scenariosMap: Record<string, ScenarioDefinition>,
@@ -74,45 +22,11 @@ export function usePlayback(
   const [state, setState] = useState<PlaybackState>(() =>
     createInitialPlaybackState(defaultScenarioId)
   );
-  const progressMap = useSyncExternalStore(
-    subscribeStorage,
-    getProgressSnapshot,
-    getServerProgressSnapshot
-  );
-  const speed = useSyncExternalStore(
-    subscribeStorage,
-    getSpeedSnapshot,
-    getServerSpeedSnapshot
-  );
+  const { progressMap, speed, markVisited, setSpeed } = usePlaybackStorage();
   const timerRef = useRef<number | null>(null);
 
   const scenario = scenariosMap[state.scenarioId] ?? Object.values(scenariosMap)[0];
   const branch = scenario.branches[state.mode];
-
-  const markVisited = useCallback(
-    (scenarioId: string, stepIndex: number, mode: ScenarioMode, isDone: boolean) => {
-      const prev = readProgressMap();
-      const cur = prev[scenarioId] ?? {
-        visitedSteps: [],
-        completedAttack: false,
-        completedDefend: false,
-      };
-      const visited = cur.visitedSteps.includes(stepIndex)
-        ? cur.visitedSteps
-        : [...cur.visitedSteps, stepIndex];
-      const next: Record<string, ScenarioProgress> = {
-        ...prev,
-        [scenarioId]: {
-          visitedSteps: visited,
-          completedAttack: cur.completedAttack || (isDone && mode === "attack"),
-          completedDefend: cur.completedDefend || (isDone && mode === "defend"),
-        },
-      };
-      writeProgressMap(next);
-      window.dispatchEvent(new Event(STORAGE_SYNC_EVENT));
-    },
-    []
-  );
 
   const clearScheduled = useCallback(() => {
     if (timerRef.current !== null) {
@@ -155,40 +69,18 @@ export function usePlayback(
     }
   }, [scenariosMap, markVisited]);
 
-  // Timer loop for auto-playback
   useEffect(() => {
     clearScheduled();
     if (!state.playing) return;
+    if (state.visibleEventCount >= branch.events.length) return;
 
-    const currentEvents = branch.events;
-    if (state.visibleEventCount >= currentEvents.length) return;
-
-    const timing = PLAYBACK_TIMINGS[state.view];
-    const isInitialEvent = state.visibleEventCount === 0 && state.activeEventIndex === null;
-
-    let delayMs: number;
-    if (isInitialEvent) {
-      // Beri waktu kamera zoom-in ke perangkat pertama sebelum paket meluncur
-      delayMs = Math.round(650 / speed);
-    } else {
-      const currentShowing =
-        state.activeEventIndex !== null ? currentEvents[state.activeEventIndex] : null;
-      const upcoming = currentEvents[state.visibleEventCount];
-
-      const flightBase = currentShowing
-        ? currentShowing.quick
-          ? timing.quickFlightMs
-          : currentShowing.via && currentShowing.via.length > 0
-            ? timing.multiHopFlightMs
-            : timing.flightMs
-        : timing.flightMs;
-
-      let baseTotal = flightBase + timing.dwellMs;
-      if (currentShowing && upcoming.stepIndex !== currentShowing.stepIndex) {
-        baseTotal += timing.stepPauseMs;
-      }
-      delayMs = Math.round(baseTotal / speed);
-    }
+    const delayMs = computePlaybackDelayMs({
+      view: state.view,
+      visibleEventCount: state.visibleEventCount,
+      activeEventIndex: state.activeEventIndex,
+      events: branch.events,
+      speed,
+    });
 
     timerRef.current = window.setTimeout(() => {
       advanceOneEvent();
@@ -235,9 +127,7 @@ export function usePlayback(
       clearScheduled();
       setState((prev) => {
         if (prev.mode === mode) return prev;
-        return {
-          ...createInitialPlaybackState(prev.scenarioId, mode, prev.view, speed),
-        };
+        return createInitialPlaybackState(prev.scenarioId, mode, prev.view, speed);
       });
     },
     [clearScheduled, speed]
@@ -245,11 +135,6 @@ export function usePlayback(
 
   const setView = useCallback((view: StageViewMode) => {
     setState((prev) => ({ ...prev, view }));
-  }, []);
-
-  const setSpeed = useCallback((nextSpeed: PlaybackSpeed) => {
-    writeStoredSpeed(nextSpeed);
-    window.dispatchEvent(new Event(STORAGE_SYNC_EVENT));
   }, []);
 
   const togglePlay = useCallback(() => {
