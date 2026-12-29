@@ -27,7 +27,8 @@ export function computeFocusViewBox(
   stageWidth: number,
   stageHeight: number,
   isTightFocus = false,
-  padding = DEFAULT_PADDING
+  padding = DEFAULT_PADDING,
+  nodePositions?: Partial<Record<TopologyNodeId, { x: number; y: number }>>
 ): ViewBoxRect {
   const safeW = Math.max(stageWidth, 1);
   const safeH = Math.max(stageHeight, 1);
@@ -46,15 +47,16 @@ export function computeFocusViewBox(
 
   for (const id of targets) {
     const meta = TOPOLOGY_NODES[id];
+    const pos = nodePositions?.[id] ?? meta.position;
     // Jangkauan visual aktual: lebar ikon 1.52x (±84), puncak atas menara/laptop (-124), dasar label+badge (+116)
     const halfW = isTightFocus ? 84 : Math.max(meta.bounds.width / 2, 86);
     const reachTop = isTightFocus ? 124 : Math.max(meta.bounds.height / 2 + 22, 122);
     const reachBottom = isTightFocus ? 116 : Math.max(meta.bounds.height / 2 + 16, 114);
 
-    minX = Math.min(minX, meta.position.x - halfW);
-    minY = Math.min(minY, meta.position.y - reachTop);
-    maxX = Math.max(maxX, meta.position.x + halfW);
-    maxY = Math.max(maxY, meta.position.y + reachBottom);
+    minX = Math.min(minX, pos.x - halfW);
+    minY = Math.min(minY, pos.y - reachTop);
+    maxX = Math.max(maxX, pos.x + halfW);
+    maxY = Math.max(maxY, pos.y + reachBottom);
   }
 
   const effectivePad = isTightFocus ? 24 : padding;

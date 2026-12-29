@@ -49,7 +49,8 @@ function easePacket(t: number): number {
 
 function computePacketMotion(
   activeEvent: TrafficEvent | null,
-  flightProgress: number
+  flightProgress: number,
+  nodePositions?: ScenarioBranch["nodePositions"]
 ): {
   x: number;
   y: number;
@@ -59,7 +60,7 @@ function computePacketMotion(
 } | null {
   if (!activeEvent) return null;
   const hops = [activeEvent.from, ...(activeEvent.via ?? []), activeEvent.to]
-    .map((id) => TOPOLOGY_NODES[id]?.position)
+    .map((id) => nodePositions?.[id] ?? TOPOLOGY_NODES[id]?.position)
     .filter((pos): pos is { x: number; y: number } => Boolean(pos));
   if (hops.length < 2) return null;
 
@@ -199,10 +200,18 @@ export function IsometricStage({
   const flightT = easePacket(rawFlightT);
 
   const isPacketInFlight = Boolean(activeEvent && (isQuick || effectiveProgress >= 0.26));
-  const packetPos = computePacketMotion(activeEvent, flightT);
+  const packetPos = computePacketMotion(activeEvent, flightT, branch.nodePositions);
   const activeHopIndex = packetPos?.hopIndex ?? 0;
-  const trail1 = computePacketMotion(activeEvent, Math.max(0, flightT - 0.055));
-  const trail2 = computePacketMotion(activeEvent, Math.max(0, flightT - 0.11));
+  const trail1 = computePacketMotion(
+    activeEvent,
+    Math.max(0, flightT - 0.055),
+    branch.nodePositions
+  );
+  const trail2 = computePacketMotion(
+    activeEvent,
+    Math.max(0, flightT - 0.11),
+    branch.nodePositions
+  );
   const showImpact = Boolean(
     activeEvent && (isQuick ? effectiveProgress >= 0.76 : effectiveProgress >= 0.8)
   );
@@ -269,7 +278,9 @@ export function IsometricStage({
         branch.nodes,
         stageSize.width,
         stageSize.height,
-        false
+        false,
+        undefined,
+        branch.nodePositions
       );
     }
 
@@ -281,7 +292,9 @@ export function IsometricStage({
         branch.nodes,
         stageSize.width,
         stageSize.height,
-        true
+        true,
+        undefined,
+        branch.nodePositions
       );
     }
 
@@ -291,7 +304,9 @@ export function IsometricStage({
         branch.nodes,
         stageSize.width,
         stageSize.height,
-        true
+        true,
+        undefined,
+        branch.nodePositions
       );
     }
 
@@ -301,7 +316,9 @@ export function IsometricStage({
         branch.nodes,
         stageSize.width,
         stageSize.height,
-        true
+        true,
+        undefined,
+        branch.nodePositions
       );
     }
 
@@ -311,7 +328,9 @@ export function IsometricStage({
         branch.nodes,
         stageSize.width,
         stageSize.height,
-        true
+        true,
+        undefined,
+        branch.nodePositions
       );
     }
 
@@ -324,7 +343,9 @@ export function IsometricStage({
       branch.nodes,
       stageSize.width,
       stageSize.height,
-      true
+      true,
+      undefined,
+      branch.nodePositions
     );
   })();
 
@@ -550,8 +571,8 @@ export function IsometricStage({
           {/* 3D Connection Cables with Projected Floor Trace Shadows */}
           <g className="animate-cable-enter" style={{ animationDelay: "90ms" }}>
             {edges.map(({ from, to }) => {
-              const p1 = TOPOLOGY_NODES[from].position;
-              const p2 = TOPOLOGY_NODES[to].position;
+              const p1 = branch.nodePositions?.[from] ?? TOPOLOGY_NODES[from].position;
+              const p2 = branch.nodePositions?.[to] ?? TOPOLOGY_NODES[to].position;
               const isEdgeRevealed = revealedNodes.has(from) && revealedNodes.has(to);
               const isActiveEdge =
                 activeEvent !== null &&
@@ -611,6 +632,7 @@ export function IsometricStage({
           <g>
             {branch.nodes.map((nodeId, idx) => {
               const meta = TOPOLOGY_NODES[nodeId];
+              const nodePos = branch.nodePositions?.[nodeId] ?? meta.position;
               const override = branch.nodeLabels?.[nodeId];
               const label = override?.name ?? meta.defaultLabel;
               const address = override?.address ?? meta.defaultAddress;
@@ -632,7 +654,7 @@ export function IsometricStage({
               return (
                 <g
                   key={nodeId}
-                  transform={`translate(${meta.position.x} ${meta.position.y})`}
+                  transform={`translate(${nodePos.x} ${nodePos.y})`}
                 >
                   <g
                     style={{

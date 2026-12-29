@@ -59,6 +59,9 @@ export interface ScenarioBranch {
   nodeLabels?: Partial<
     Record<TopologyNodeId, { name: string; address: string }>
   >;
+  nodePositions?: Partial<
+    Record<TopologyNodeId, { x: number; y: number }>
+  >;
   latency: Partial<Record<LinkKey, number>>;
   steps: ScenarioStep[];
   events: TrafficEvent[];

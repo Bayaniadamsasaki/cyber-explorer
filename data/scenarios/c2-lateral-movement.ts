@@ -41,6 +41,13 @@ policy:
   branches: {
     attack: {
       nodes: ["victim-browser", "router", "internet", "c2-server", "domain-controller"],
+      nodePositions: {
+        "victim-browser": { x: 160, y: 350 },
+        router: { x: 420, y: 210 },
+        internet: { x: 680, y: 150 },
+        "c2-server": { x: 940, y: 210 },
+        "domain-controller": { x: 720, y: 470 },
+      },
       nodeLabels: {
         "victim-browser": { name: "Endpoint Terinfeksi", address: "192.0.2.15" },
         router: { name: "Router Tepi", address: "192.0.2.1" },
@@ -164,6 +171,12 @@ policy:
     },
     defend: {
       nodes: ["victim-browser", "router", "siem", "domain-controller"],
+      nodePositions: {
+        "victim-browser": { x: 160, y: 350 },
+        router: { x: 450, y: 200 },
+        siem: { x: 760, y: 200 },
+        "domain-controller": { x: 640, y: 460 },
+      },
       nodeLabels: {
         "victim-browser": { name: "Endpoint (Diisolasi)", address: "192.0.2.15" },
         router: { name: "ZTNA / Firewall", address: "192.0.2.1" },
