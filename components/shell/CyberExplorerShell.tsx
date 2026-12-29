@@ -111,12 +111,9 @@ export function CyberExplorerShell({ scenarios }: CyberExplorerShellProps) {
     <div className="flex min-h-dvh w-full flex-col overflow-x-hidden bg-(--bg) text-(--ink) xl:h-dvh xl:w-screen xl:overflow-hidden">
       <Topbar
         activePhase={activeKillChainPhase}
-        scenarioCount={scenarios.length}
-        progressMap={progressMap}
-        isListOpen={mobileDrawerOpen || isListOpen}
+        isMobileDrawerOpen={mobileDrawerOpen}
         isFocusMode={isFocusMode}
         theme={theme}
-        onOpenSearch={() => setSearchOpen(true)}
         onToggleList={handleToggleList}
         onToggleFocus={() => setIsFocusMode((v) => !v)}
         onOpenShortcuts={() => setShortcutsOpen(true)}
@@ -146,33 +143,34 @@ export function CyberExplorerShell({ scenarios }: CyberExplorerShellProps) {
             </div>
           )}
 
-          {/* Mobile Active Scenario Quick Switcher (< md) */}
+          {/* Mobile & Tablet Search Bar (< xl) */}
           <button
             type="button"
-            onClick={() => setMobileDrawerOpen(true)}
-            className="surface-3d flex min-h-11 items-center justify-between gap-2 rounded-2xl px-3.5 py-2 text-left md:hidden"
+            onClick={() => setSearchOpen(true)}
+            aria-label="Cari skenario dan CWE"
+            className="surface-3d flex min-h-11 items-center justify-between gap-2.5 rounded-2xl px-3 py-2 text-left transition-colors hover:border-(--active) md:col-span-2 xl:hidden"
           >
-            <div className="min-w-0">
-              <div className="flex items-center gap-1.5">
-                <span
-                  className={`h-2 w-2 shrink-0 rounded-full ${
-                    state.mode === "attack" ? "bg-(--red)" : "bg-(--green)"
-                  }`}
-                />
-                <span className="truncate text-xs font-bold text-(--ink-strong)">
-                  {scenario.name}
-                </span>
-              </div>
-              <div className="mt-0.5 truncate text-[10px] text-(--ink-soft)">
-                {state.started
-                  ? `Langkah ${state.activeStep + 1}/${branch.steps.length} · ${
-                      branch.steps[state.activeStep]?.title ?? ""
-                    }`
-                  : scenario.subtitle}
-              </div>
+            <div className="flex min-w-0 items-center gap-2.5">
+              <span
+                aria-hidden="true"
+                className="btn-3d grid h-7 w-7 shrink-0 place-items-center rounded-xl text-(--active)"
+              >
+                <svg viewBox="0 0 20 20" className="h-3.5 w-3.5" fill="none">
+                  <circle cx="8.5" cy="8.5" r="5" stroke="currentColor" strokeWidth="1.9" />
+                  <path
+                    d="M12.5 12.5L16.5 16.5"
+                    stroke="currentColor"
+                    strokeWidth="1.9"
+                    strokeLinecap="round"
+                  />
+                </svg>
+              </span>
+              <span className="truncate text-xs font-medium text-(--ink-muted)">
+                Cari skenario, CWE, OWASP, atau MITRE...
+              </span>
             </div>
             <span className="btn-3d shrink-0 rounded-full px-2.5 py-1 text-[10px] font-bold text-(--active)">
-              Ganti ▾
+              Cari
             </span>
           </button>
 
@@ -270,18 +268,38 @@ export function CyberExplorerShell({ scenarios }: CyberExplorerShellProps) {
 
             {/* Playback Dock (docked bar on phone, floating 3D pill on md+/desktop) */}
             <div className="flex shrink-0 items-center justify-center gap-2 border-t border-(--line-soft) bg-(--panel-alt) px-2 py-2 md:surface-3d-floating md:absolute md:bottom-4 md:left-1/2 md:z-10 md:-translate-x-1/2 md:rounded-full md:px-3 md:py-1.5">
-              <select
-                aria-label="Kecepatan simulasi"
-                value={state.speed}
-                onChange={(e) => setSpeed(Number(e.target.value) as PlaybackSpeed)}
-                className="btn-3d font-mono-tech h-9 rounded-full px-2.5 text-[11px] font-bold text-(--ink-strong) outline-none md:h-7 md:px-2.5"
-              >
-                {PLAYBACK_SPEEDS.map((s) => (
-                  <option key={s} value={s}>
-                    {s}×
-                  </option>
-                ))}
-              </select>
+              <div className="relative inline-flex items-center">
+                <select
+                  aria-label="Kecepatan simulasi"
+                  value={state.speed}
+                  onChange={(e) => setSpeed(Number(e.target.value) as PlaybackSpeed)}
+                  className="btn-3d font-mono-tech h-9 cursor-pointer appearance-none rounded-full pl-3 pr-6.5 text-[11px] font-bold leading-none text-(--ink-strong) outline-none md:h-7 md:pl-2.5 md:pr-6"
+                >
+                  {PLAYBACK_SPEEDS.map((s) => (
+                    <option
+                      key={s}
+                      value={s}
+                      className="bg-(--panel) text-(--ink-strong)"
+                    >
+                      {s}×
+                    </option>
+                  ))}
+                </select>
+                <svg
+                  viewBox="0 0 12 12"
+                  fill="none"
+                  aria-hidden="true"
+                  className="pointer-events-none absolute right-2.5 top-1/2 h-2.5 w-2.5 -translate-y-1/2 text-(--ink-muted) md:right-2"
+                >
+                  <path
+                    d="M2.5 4.25L6 7.75L9.5 4.25"
+                    stroke="currentColor"
+                    strokeWidth="1.75"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </div>
 
               <button
                 type="button"
@@ -421,14 +439,14 @@ export function CyberExplorerShell({ scenarios }: CyberExplorerShellProps) {
       {/* Slide-over Scenario Drawer for Mobile & Tablet (< xl) */}
       {mobileDrawerOpen && (
         <div
-          className="fixed inset-0 z-40 flex bg-black/55 backdrop-blur-xs xl:hidden"
+          className="fixed inset-0 z-40 flex justify-center bg-black/55 backdrop-blur-xs md:justify-start xl:hidden"
           onClick={() => setMobileDrawerOpen(false)}
           role="dialog"
           aria-modal="true"
           aria-label="Daftar skenario keamanan"
         >
           <div
-            className="h-dvh w-[min(360px,92vw)] p-2.5 pb-4 sm:p-3 sm:pb-4"
+            className="h-dvh w-full max-w-105 p-2.5 pb-4 sm:p-3 sm:pb-4 md:w-90 md:max-w-none"
             onClick={(e) => e.stopPropagation()}
           >
             <ScenarioSidebar

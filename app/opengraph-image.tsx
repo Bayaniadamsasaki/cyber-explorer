@@ -46,30 +46,30 @@ export default function OpenGraphImage() {
                   width: "68px",
                   height: "68px",
                   borderRadius: "18px",
-                  backgroundColor: "#0c121e",
-                  border: "2px solid rgba(20, 184, 166, 0.55)",
+                  background: "linear-gradient(145deg, #2dd4bf 0%, #0d9488 58%, #0f766e 100%)",
+                  border: "2px solid rgba(153, 246, 228, 0.7)",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
-                  boxShadow: "0 12px 28px rgba(0, 0, 0, 0.5)",
+                  boxShadow: "0 12px 28px rgba(13, 148, 136, 0.38)",
                 }}
               >
                 <svg width="46" height="46" viewBox="0 0 64 64" fill="none">
                   <path
                     d="M32 10L50 20.5V41.5L32 52L14 41.5V20.5L32 10Z"
-                    fill="rgba(20, 184, 166, 0.16)"
-                    stroke="#14B8A6"
+                    fill="rgba(255, 255, 255, 0.18)"
+                    stroke="#FFFFFF"
                     strokeWidth="3.6"
                     strokeLinejoin="round"
                   />
                   <path
                     d="M22 32.5L29.5 25L35 30.5L43 22.5"
-                    stroke="#F8FAFC"
+                    stroke="#FFFFFF"
                     strokeWidth="3.6"
                     strokeLinecap="round"
                     strokeLinejoin="round"
                   />
-                  <circle cx="43" cy="22.5" r="4" fill="#14B8A6" />
+                  <circle cx="43" cy="22.5" r="4" fill="#CCFBF1" />
                 </svg>
               </div>
 
